@@ -95,6 +95,32 @@ function registerSettings() {
   });
 }
 
+/**
+ * The size and position the sheet should open at, measured against the viewport as it
+ * is right now.
+ *
+ * Lives at module scope because both consumers need it and neither can reach the
+ * other: `defaultOptions` is static, and the first-render correction is not.
+ *
+ * @returns {{width: number, height: number, left: number, top: number}}
+ */
+function openingGeometry() {
+  const margin = 80;
+  const preferredWidth = window.innerWidth - margin;
+  const preferredHeight = window.innerHeight - margin;
+  // The viewport cap is applied last, after the floor. Clamping in the other order
+  // can hand back a window larger than the screen it has to fit on — a 640 floor
+  // against an available 560 gives 640.
+  const width = Math.min(Math.max(640, Math.min(preferredWidth, 1180)), window.innerWidth);
+  const height = Math.min(Math.max(480, Math.min(preferredHeight, 880)), window.innerHeight);
+  return {
+    width,
+    height,
+    left: Math.max(0, Math.round((window.innerWidth - width) / 2)),
+    top: Math.max(0, Math.round((window.innerHeight - height) / 2)),
+  };
+}
+
 /** Set once registration succeeds, so the retry below is a no-op afterwards. */
 let sheetRegistered = false;
 
@@ -125,36 +151,69 @@ function registerSheet(phase) {
 
   class StyledCharacterSheetPF2e extends SystemSheet {
     /**
-     * Size *and position*, both decided up front.
+     * The intended geometry, declared the way ApplicationV1 asks for it.
      *
-     * Three earlier attempts tried to correct the position after rendering — clamping
-     * the size, then re-centring on measured dimensions, then waiting two animation
-     * frames before measuring. All of them still opened in the top-left corner, because
-     * they all shared the same flaw: they depended on measuring an element mid-layout,
-     * and no amount of waiting makes that reliable when a portrait is still decoding.
-     *
-     * ApplicationV1 accepts `left` and `top` as options and uses them as the initial
-     * position, so there is nothing to measure and nothing to correct. Foundry only
-     * computes its own centring when these are null — supplying them takes that path
-     * out of play entirely, and the window is in the right place on the first paint.
+     * Kept because it is what seeds `this.position`, which drag and resize carry on
+     * from — but on its own it has never been enough. See `#applyOpeningGeometry`.
      */
     static get defaultOptions() {
       const options = super.defaultOptions;
-      const margin = 80;
-      // Floor first, then cap. Capping first and flooring after can hand back a size
-      // larger than the viewport — a 640 floor applied to an available 560 gives 640.
-      const fit = (available, min, max) => Math.min(max, Math.max(min, available));
-      const width = fit(window.innerWidth - margin, 640, 1180);
-      const height = fit(window.innerHeight - margin, 480, 880);
-
       return foundry.utils.mergeObject(options, {
         classes: [...(options.classes ?? []), "pf2e-styled-sheet"],
-        width,
-        height,
-        left: Math.max(0, Math.round((window.innerWidth - width) / 2)),
-        top: Math.max(0, Math.round((window.innerHeight - height) / 2)),
+        ...openingGeometry(),
         resizable: true,
       });
+    }
+
+    /** Set once the opening geometry has been forced onto the element. */
+    #positioned = false;
+
+    /**
+     * Forces the opening geometry onto the window element, bypassing `setPosition`.
+     *
+     * Four earlier versions tried to get this right *through* Foundry: clamping the
+     * size in `defaultOptions`, re-centring after `_render`, waiting two animation
+     * frames before measuring, then supplying `left`/`top` as options so there was
+     * nothing to measure at all. Every one of them still opened in the top-left corner,
+     * and they all shared exactly one assumption — that `Application#setPosition` would
+     * honour what it was handed.
+     *
+     * The symptom says it does not. The window opens *narrower than the 640px floor*
+     * and *taller than the viewport*, which is not a mispositioned window: it is a
+     * window with no inline `width`/`height` at all, sizing to its content, with the
+     * absolute positioning falling back to the top-left. `setPosition` clamps against
+     * `el.style.maxWidth || innerWidth / scale` and writes the result as a template
+     * string, so a single non-finite intermediate produces `"NaNpx"` — which the
+     * browser discards outright, leaving no declaration behind. Nothing downstream of
+     * that call can tell the difference between "not applied" and "applied badly", which
+     * is why four rounds of adjusting *what* was passed to it changed nothing.
+     *
+     * So this writes the four values directly and keeps `this.position` in step, so
+     * dragging and the resize handle still start from the right numbers. Applied once
+     * per instance and never on re-renders, which would yank a window the user has
+     * since moved; applied again on the next frame in case anything repositions the
+     * window after this render resolves.
+     */
+    #applyOpeningGeometry() {
+      // jQuery under ApplicationV1, but unwrapped defensively — and null altogether if
+      // the sheet was closed between the render and the queued frame.
+      const el = this.element?.[0] ?? this.element;
+      if (!(el instanceof HTMLElement)) return;
+
+      const geometry = openingGeometry();
+      el.style.width = `${geometry.width}px`;
+      el.style.height = `${geometry.height}px`;
+      el.style.left = `${geometry.left}px`;
+      el.style.top = `${geometry.top}px`;
+      Object.assign(this.position, geometry);
+    }
+
+    async _render(force, options) {
+      await super._render(force, options);
+      if (this.#positioned) return;
+      this.#positioned = true;
+      this.#applyOpeningGeometry();
+      requestAnimationFrame(() => this.#applyOpeningGeometry());
     }
 
     /**
