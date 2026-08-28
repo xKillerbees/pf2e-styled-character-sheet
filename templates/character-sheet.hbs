@@ -176,11 +176,14 @@
                     </a>
                 </div>
 
+                {{!-- Label above, score, then modifier — the reference's order. The score
+                      is derived in getData; see the note there. --}}
                 <div class="pss-tiles pss-tiles-abilities">
-                    {{#each data.abilities as |attribute slug|}}
+                    {{#each pss.abilities as |attribute|}}
                         <div class="pss-tile pss-tile-ability">
-                            <b>{{numberFormat attribute.mod decimals=0 sign=true}}</b>
-                            <span>{{slug}}</span>
+                            <span class="pss-ability-slug">{{attribute.slug}}</span>
+                            <b>{{attribute.score}}</b>
+                            <em>{{numberFormat attribute.mod decimals=0 sign=true}}</em>
                         </div>
                     {{/each}}
                 </div>
@@ -232,21 +235,33 @@
                     <span class="pss-xp-max">/ {{pss.xp.max}}</span>
                 </div>
 
-                <div class="pss-tiles pss-tiles-saves">
+                {{!-- Rows, not tiles. The reference lists the saves as a labelled ledger
+                      with the value flush right, which reads faster than three boxes and
+                      leaves room for the proficiency rank inline. --}}
+                <h3 class="pss-section-title pss-rule"><span>{{localize "PF2E.SavesHeader"}}</span></h3>
+                <div class="pss-rows pss-rows-saves">
                     {{#each data.saves as |save slug|}}
-                        <a class="pss-tile pss-tile-roll pss-tile-save"
-                           data-action="roll-check" data-statistic="{{save.slug}}">
-                            <b>{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
-                            <span>{{localize save.label}}</span>
+                        <a class="pss-row pss-row-roll" data-action="roll-check" data-statistic="{{save.slug}}">
+                            <i class="pss-gem" data-save="{{save.slug}}"></i>
+                            <span class="pss-row-label">{{localize save.label}}</span>
                             <em class="pf-rank" data-rank="{{save.rank}}">{{lookup @root.numberToRank save.rank}}</em>
+                            <b class="pss-row-value">{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
                         </a>
                     {{/each}}
-                    {{#if pss.classDC}}
-                        <div class="pss-tile pss-tile-save">
-                            <b>{{pss.classDC}}</b><span>{{localize "PF2E.Actor.Character.ClassDC.Label"}}</span>
-                        </div>
-                    {{/if}}
                 </div>
+
+                {{#if pss.classDC}}
+                    <h3 class="pss-section-title pss-rule">
+                        <span>{{localize "PF2E.Actor.Character.ClassDC.Label"}}</span>
+                    </h3>
+                    <div class="pss-rows">
+                        <div class="pss-row">
+                            <i class="pss-gem"></i>
+                            <span class="pss-row-label">{{pss.className}}</span>
+                            <b class="pss-row-value">{{pss.classDC}}</b>
+                        </div>
+                    </div>
+                {{/if}}
 
                 <div class="pss-defenses">
                     <a data-action="edit-immunities"><i class="fa-solid fa-shield"></i>{{localize "PF2E.ImmunitiesLabel"}}</a>
@@ -259,6 +274,12 @@
                   `height: 100%`, which needs a definite height from every ancestor;
                   an intermediate grid whose row sized to content collapsed it to zero
                   and made the sheet look like the navigation had stopped working. --}}
+                {{!-- The reference heads the content column with the active tab's name.
+                      That name lives in the nav's `.panel-title`, which the system owns and
+                      writes to — so this is filled by mirroring it (see `activateListeners`)
+                      rather than by duplicating the system's bookkeeping here. --}}
+                <h2 class="pss-content-title pss-rule"><span></span></h2>
+
                 <section class="sheet-body pss-panel pss-body">
                     <section class="sheet-content">
                         {{> (resolvePath "templates/actors/character/tabs/character.hbs")}}

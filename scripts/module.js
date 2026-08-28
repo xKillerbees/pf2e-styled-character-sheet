@@ -227,6 +227,35 @@ function registerSheet(phase) {
      * rather than swallowed, so it still reaches the console and Foundry's own handler —
      * the sheet just ends up somewhere usable while it is being diagnosed.
      */
+    /**
+     * Mirrors the nav's panel title into the heading above the tab content.
+     *
+     * The reference heads the content column with the active tab's name. That name is
+     * the system's to maintain — it writes it into `nav > .panel-title` on render and
+     * again on every nav click — so this copies from there rather than tracking the
+     * active tab a second time and risking the two disagreeing.
+     *
+     * The listener is attached after `super.activateListeners`, so it runs after the
+     * system's own click handler has updated the source.
+     */
+    activateListeners(html) {
+      super.activateListeners(html);
+
+      const root = html?.[0] ?? html;
+      if (!(root instanceof HTMLElement)) return;
+
+      const nav = root.querySelector("nav.sheet-navigation");
+      const source = nav?.querySelector(":scope > .panel-title");
+      const target = root.querySelector(".pss-content-title > span");
+      if (!nav || !source || !target) return;
+
+      const mirror = () => {
+        target.textContent = source.textContent ?? "";
+      };
+      mirror();
+      nav.addEventListener("click", mirror);
+    }
+
     async _render(force, options) {
       try {
         await super._render(force, options);
@@ -272,6 +301,16 @@ function registerSheet(phase) {
         // saves, perception, initiative — is read straight from PF2e's context using
         // the same expressions its own partials use, so it cannot drift out of sync.
         speed: actor.system?.attributes?.speed?.total ?? actor.system?.attributes?.speed?.value ?? 0,
+
+        // The reference shows each attribute as a score above its modifier. PF2e stores
+        // only the modifier — the score stopped being a stored field when the system
+        // moved to modifier-first data — so it is derived here with the rule the system
+        // itself uses: a score is 10 + twice its modifier. Derived rather than read from
+        // `value` so it cannot silently become `undefined` if that field goes away.
+        abilities: Object.entries(actor.system?.abilities ?? {}).map(([slug, ability]) => {
+          const mod = Number(ability?.mod) || 0;
+          return { slug, mod, score: 10 + mod * 2 };
+        }),
         classDC: actor.classDC?.value ?? null,
         // Percentage for the HP bar's width. Clamped because temporary overheal and
         // a zero max both produce values that break the bar.

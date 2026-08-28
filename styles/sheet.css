@@ -32,10 +32,31 @@
   --pss-blood: #7c1f1f;
   --pss-blood-bright: #c0392b;
 
-  --pss-bracket: 13px;
+  --pss-bracket: 16px;
   --pss-hair: 1px;
 
-  --pss-serif: "Modesto Condensed", "Trajan Pro", "Palatino Linotype", Palatino, Georgia, serif;
+  /*
+   * Two faces, because the reference sets words and numbers differently.
+   *
+   * "Modesto Condensed" led this stack and is the single reason the caps never matched
+   * the mockup: it is Foundry's bundled *condensed* face, so every label came out
+   * narrow where the reference is wide and classical. Dropping it is the fix —
+   * reordering cannot help, because a fallback chain has no way to say "this face, but
+   * not condensed".
+   *
+   * Trajan and Cinzel are the reference's actual letterforms and are used when the
+   * machine has them. Neither is shipped here: bundling a font is a licensing decision,
+   * not a styling one, and Trajan in particular is not redistributable. The chain then
+   * falls to Palatino and Book Antiqua — the widest classical serifs that are on
+   * essentially every machine — before the generic serif.
+   */
+  --pss-display: "Trajan Pro", "Trajan Pro 3", Cinzel, "Palatino Linotype", "Book Antiqua",
+    Palatino, Georgia, serif;
+  --pss-numeral: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+
+  /* Alias: the rules below were written against this name and all of them want the
+     display face. Kept so the two concerns stay separable later. */
+  --pss-serif: var(--pss-display);
 }
 
 /* ---------------------------------------- */
@@ -237,7 +258,6 @@
 
 .pf2e-styled-sheet .pss-tiles-primary { grid-template-columns: repeat(4, 1fr); }
 .pf2e-styled-sheet .pss-tiles-abilities { grid-template-columns: repeat(6, 1fr); }
-.pf2e-styled-sheet .pss-tiles-saves { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 
 .pf2e-styled-sheet .pss-tile {
   position: relative;
@@ -253,9 +273,12 @@
   text-decoration: none;
 }
 
+/* Numbers take the numeral face, not the display one. Trajan and Cinzel are
+   caps-only designs — their digits are serviceable but their proportions are built for
+   inscriptions, and at tile size they read as decoration rather than as values. */
 .pf2e-styled-sheet .pss-tile > b {
-  font-family: var(--pss-serif);
-  font-size: 1.35rem;
+  font-family: var(--pss-numeral);
+  font-size: 1.5rem;
   line-height: 1.05;
   color: var(--pss-text);
   font-weight: normal;
@@ -268,6 +291,7 @@
   color: var(--pss-text-dim);
   text-align: center;
   line-height: 1.2;
+  font-family: var(--pss-display);
 }
 
 /* Only the tiles that actually roll get affordances — the rest must not look clickable. */
@@ -280,15 +304,184 @@
 
 .pf2e-styled-sheet a.pss-tile-roll:hover > b { color: var(--pss-gold); }
 
-.pf2e-styled-sheet .pss-tile-ability > span { color: var(--pss-gold-soft); }
+/*
+ * Abilities read label / score / modifier, top to bottom, which is the reference's
+ * order and the order the numbers are actually used in: the score names the attribute,
+ * the modifier is what goes on the die.
+ */
+.pf2e-styled-sheet .pss-tile-ability {
+  gap: 0;
+  padding: 6px 4px 5px;
+}
 
-.pf2e-styled-sheet .pss-tile-save > .pf-rank {
-  font-size: 0.5rem;
-  letter-spacing: 0.12em;
+.pf2e-styled-sheet .pss-ability-slug {
+  font-family: var(--pss-display);
+  font-size: 0.52rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pss-gold-soft);
+  line-height: 1.4;
+}
+
+.pf2e-styled-sheet .pss-tile-ability > b {
+  font-size: 1.45rem;
+  letter-spacing: 0.02em;
+}
+
+.pf2e-styled-sheet .pss-tile-ability > em {
+  font-family: var(--pss-numeral);
+  font-style: normal;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--pss-text-dim);
+}
+
+/* ---------------------------------------- */
+/*  Ornate rules and section headings       */
+/* ---------------------------------------- */
+/*
+ * The reference separates every block with a hairline broken by a small lozenge rather
+ * than running the line edge to edge. It is the motif that ties the sheet together, so
+ * it is one class used in three places: the tab heading, the section headings, and on
+ * its own as a divider.
+ *
+ * Built as a flex row where the rules are pseudo-elements that grow, so the lozenge
+ * stays centred on the *text* regardless of how long the label is — a centred
+ * background gradient would drift as the heading changed between tabs.
+ */
+.pf2e-styled-sheet .pss-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0;
+  font-weight: normal;
+  border: none;
+}
+
+.pf2e-styled-sheet .pss-rule::before,
+.pf2e-styled-sheet .pss-rule::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(138, 109, 59, 0.55));
+}
+
+.pf2e-styled-sheet .pss-rule::after {
+  background: linear-gradient(90deg, rgba(138, 109, 59, 0.55), transparent);
+}
+
+.pf2e-styled-sheet .pss-rule > span {
+  flex: 0 0 auto;
+  font-family: var(--pss-display);
+  text-transform: uppercase;
+  color: var(--pss-gold);
+  white-space: nowrap;
+}
+
+/* The tab heading, which is the largest piece of type on the sheet after the nameplate. */
+.pf2e-styled-sheet .pss-content-title {
+  flex: 0 0 auto;
+  margin: 4px 0 2px;
+}
+
+.pf2e-styled-sheet .pss-content-title > span {
+  font-size: 1.05rem;
+  letter-spacing: 0.28em;
+  /* Uppercase tracking pushes the last letter off its optical centre; the padding is
+     the standard correction so the word stays centred between its rules. */
+  padding-left: 0.28em;
+  text-shadow: 0 0 18px rgba(201, 162, 39, 0.35);
+}
+
+/* Empty until the nav title is mirrored in. Collapsed rather than left as two floating
+   rules around nothing, which is what a limited-permission actor would otherwise show. */
+.pf2e-styled-sheet .pss-content-title > span:empty { display: none; }
+.pf2e-styled-sheet .pss-content-title:has(> span:empty) { display: none; }
+
+.pf2e-styled-sheet .pss-section-title > span {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: var(--pss-gold-soft);
+}
+
+/* ---------------------------------------- */
+/*  Ledger rows — saves, class DC           */
+/* ---------------------------------------- */
+/*
+ * Rows rather than tiles. Three boxed saves side by side gave each one equal visual
+ * weight and no room for the proficiency rank; the reference lists them, which reads
+ * faster and leaves the rank inline where it belongs.
+ */
+
+.pf2e-styled-sheet .pss-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pf2e-styled-sheet .pss-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 2px;
+  text-decoration: none;
+  color: var(--pss-text);
+}
+
+.pf2e-styled-sheet a.pss-row-roll { cursor: pointer; }
+
+.pf2e-styled-sheet a.pss-row-roll:hover {
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.pf2e-styled-sheet a.pss-row-roll:hover .pss-row-value,
+.pf2e-styled-sheet a.pss-row-roll:hover .pss-row-label {
+  color: var(--pss-gold);
+}
+
+/* The gem marks the row without spending a colour on it — the reference uses a small
+   faceted dot, which a rotated square with a lit edge approximates closely enough. */
+.pf2e-styled-sheet .pss-gem {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--pss-gold) 0%, var(--pss-gold-dim) 100%);
+  box-shadow: 0 0 5px rgba(201, 162, 39, 0.5);
+}
+
+.pf2e-styled-sheet .pss-row-label {
+  flex: 1 1 auto;
+  font-family: var(--pss-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pss-text);
+}
+
+/* Bronze measured 3.9:1 here, under the 4.5:1 floor this size of text needs. The dim
+   text colour keeps the rank subordinate to the label without going illegible. */
+.pf2e-styled-sheet .pss-rows .pf-rank {
+  flex: 0 0 auto;
+  font-family: var(--pss-display);
+  font-size: 0.54rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-style: normal;
-  color: var(--pss-bronze);
-  margin-top: 1px;
+  color: var(--pss-text-dim);
+}
+
+.pf2e-styled-sheet .pss-row-value {
+  flex: 0 0 auto;
+  min-width: 2.4rem;
+  text-align: right;
+  font-family: var(--pss-numeral);
+  font-size: 1.05rem;
+  font-weight: normal;
+  line-height: 1;
+  color: var(--pss-text);
 }
 
 /* ---------------------------------------- */
@@ -517,25 +710,38 @@
  * only give two corners, and the panels need all four while keeping both pseudos
  * free for content. Each corner is one horizontal and one vertical bar, sized by
  * --pss-bracket, so the whole motif scales from one variable.
+ *
+ * They were drawn in `--pss-gold-soft` and read as almost nothing against the panel
+ * fill — present in the stylesheet, invisible on screen, which is why the sheet looked
+ * flat next to the reference. Now full gold, and the motif is shared with the inner
+ * blocks: the reference frames the ability row, the vitals and each ledger separately,
+ * and that repetition is most of what makes it look built rather than laid out.
+ *
+ * `--pss-fill` is the seam. The bracket geometry is written once and each consumer
+ * supplies its own base layer through that variable.
  */
 
-.pf2e-styled-sheet .pss-panel {
+.pf2e-styled-sheet .pss-panel,
+.pf2e-styled-sheet .pss-tiles-abilities,
+.pf2e-styled-sheet .pss-hp,
+.pf2e-styled-sheet .pss-conditions,
+.pf2e-styled-sheet .pss-rows {
+  --pss-fill: linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-panel) 100%);
   position: relative;
-  background: linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-panel) 100%);
   border: var(--pss-hair) solid rgba(138, 109, 59, 0.35);
   border-radius: 2px;
   min-height: 0;
 
   background-image:
-    linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-panel) 100%),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft)),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft)),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft)),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft)),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft)),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft)),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft)),
-    linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft));
+    var(--pss-fill),
+    linear-gradient(var(--pss-gold), var(--pss-gold)),
+    linear-gradient(var(--pss-gold), var(--pss-gold)),
+    linear-gradient(var(--pss-gold), var(--pss-gold)),
+    linear-gradient(var(--pss-gold), var(--pss-gold)),
+    linear-gradient(var(--pss-gold), var(--pss-gold)),
+    linear-gradient(var(--pss-gold), var(--pss-gold)),
+    linear-gradient(var(--pss-gold), var(--pss-gold)),
+    linear-gradient(var(--pss-gold), var(--pss-gold));
   background-repeat: no-repeat;
   background-size:
     100% 100%,
@@ -549,6 +755,21 @@
     calc(100% - 4px) 4px, calc(100% - 4px) 4px,
     4px calc(100% - 4px), 4px calc(100% - 4px),
     calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px);
+}
+
+/*
+ * The inner blocks sit inside a panel that is already carrying the fill, so they take a
+ * recessed one instead — the reference reads as boxes cut into the panel rather than
+ * boxes stacked on it. Padding clears the bracket arms, which would otherwise cross
+ * the content.
+ */
+.pf2e-styled-sheet .pss-tiles-abilities,
+.pf2e-styled-sheet .pss-hp,
+.pf2e-styled-sheet .pss-conditions,
+.pf2e-styled-sheet .pss-rows {
+  --pss-fill: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.18) 100%);
+  border-color: rgba(138, 109, 59, 0.28);
+  padding: 9px;
 }
 
 /* ---------------------------------------- */
@@ -647,20 +868,45 @@
   transition: color 120ms ease;
 }
 
+/*
+ * Hover and active fills are restated at the reset's own weight, not written in the
+ * ordinary section below it.
+ *
+ * The reset a few hundred lines up clears the system's circular nav badge with
+ * `background-image: none` at 9 classes and 3 elements. Any fill declared at ordinary
+ * weight loses to it — silently, because `background-image: none` is not a visible
+ * failure, it just leaves the element flat. Both of these were written that way and
+ * neither had ever rendered: the active entry was distinguishable only by its border
+ * and text colour. Confirmed by reading the computed backgroundImage, which came back
+ * `none` for the active row while the icon beside it painted correctly.
+ */
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style nav.sheet-navigation.pss-nav > a.item:hover {
+  color: var(--pss-text);
+  background-image: linear-gradient(90deg, rgba(201, 162, 39, 0.16), rgba(201, 162, 39, 0.03));
+  border-color: rgba(201, 162, 39, 0.3);
+}
+
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style nav.sheet-navigation.pss-nav > a.item.active {
+  color: #f7ecd4;
+  background-image: linear-gradient(90deg, rgba(201, 162, 39, 0.42) 0%, rgba(201, 162, 39, 0.06) 100%);
+  border-color: var(--pss-gold);
+}
+
 .pf2e-styled-sheet nav.pss-nav > a.item:hover {
   color: var(--pss-text);
-  background: rgba(201, 162, 39, 0.07);
-  border-color: rgba(201, 162, 39, 0.25);
+  border-color: rgba(201, 162, 39, 0.3);
 }
 
 .pf2e-styled-sheet nav.pss-nav > a.item:hover > i {
   color: var(--pss-gold-soft);
 }
 
+/* Fill and border for the active entry live in the high-specificity block above; only
+   the glow is safe to declare here, because nothing resets text-shadow. */
 .pf2e-styled-sheet nav.pss-nav > a.item.active {
-  color: #f3e7cd;
-  background: linear-gradient(90deg, rgba(201, 162, 39, 0.22), rgba(201, 162, 39, 0.04));
-  border-color: var(--pss-gold-soft);
+  text-shadow: 0 0 10px rgba(201, 162, 39, 0.4);
 }
 
 /* A lit gold edge on the active entry — the rail reads as a menu rather than a list. */
@@ -677,8 +923,14 @@
 
 .pf2e-styled-sheet nav.pss-nav > a.item { position: relative; }
 
+/* The icon gets its own lit box on the active row, as in the reference. */
 .pf2e-styled-sheet nav.pss-nav > a.item.active > i {
-  color: var(--pss-gold);
+  color: #1a1409;
+  background: linear-gradient(180deg, var(--pss-gold) 0%, var(--pss-gold-soft) 100%);
+  border-radius: 2px;
+  padding: 3px;
+  margin: -3px 0;
+  box-shadow: 0 0 8px rgba(201, 162, 39, 0.45);
 }
 
 .pf2e-styled-sheet nav.pss-nav > a.item.hidden {
