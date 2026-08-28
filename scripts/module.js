@@ -196,9 +196,10 @@ function registerSheet(phase) {
      */
     #applyOpeningGeometry() {
       // jQuery under ApplicationV1, but unwrapped defensively — and null altogether if
-      // the sheet was closed between the render and the queued frame.
+      // the render failed before the element existed, or if the sheet was closed
+      // between the render and the queued frame.
       const el = this.element?.[0] ?? this.element;
-      if (!(el instanceof HTMLElement)) return;
+      if (!(el instanceof HTMLElement)) return false;
 
       const geometry = openingGeometry();
       el.style.width = `${geometry.width}px`;
@@ -206,14 +207,37 @@ function registerSheet(phase) {
       el.style.left = `${geometry.left}px`;
       el.style.top = `${geometry.top}px`;
       Object.assign(this.position, geometry);
+      return true;
     }
 
+    /**
+     * The `finally` is the whole point of this override.
+     *
+     * Five releases of positioning fixes did nothing because a system exception was
+     * being thrown partway through `super._render` — `#activateNavListeners`, on a
+     * `.panel-title` this template did not provide. That unwound the render chain
+     * before anything sequenced after it could run, Foundry's own
+     * `setPosition(this.position)` included, which is why the window opened unsized in
+     * the corner while `this.position` held perfectly good numbers.
+     *
+     * The template supplies that element now, so the specific throw is gone. This stays
+     * because the general shape of it will not be: any future system or module error in
+     * the render path would silently take the geometry with it again, and the symptom
+     * (a window in the corner) points nowhere near the cause. The error is re-thrown
+     * rather than swallowed, so it still reaches the console and Foundry's own handler —
+     * the sheet just ends up somewhere usable while it is being diagnosed.
+     */
     async _render(force, options) {
-      await super._render(force, options);
-      if (this.#positioned) return;
-      this.#positioned = true;
-      this.#applyOpeningGeometry();
-      requestAnimationFrame(() => this.#applyOpeningGeometry());
+      try {
+        await super._render(force, options);
+      } finally {
+        if (!this.#positioned && this.#applyOpeningGeometry()) {
+          this.#positioned = true;
+          // Once more next frame, in case anything repositions the window after this
+          // render resolves.
+          requestAnimationFrame(() => this.#applyOpeningGeometry());
+        }
+      }
     }
 
     /**

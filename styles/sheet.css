@@ -685,19 +685,49 @@
   display: none;
 }
 
-.pf2e-styled-sheet .pss-rail-footer {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: center;
-  padding: 4px;
+/*
+ * The system writes the active tab's name into `.panel-title`. Its own rail is
+ * icons-only and needs that label; this one spells out every entry, so the title would
+ * only repeat what is already on screen.
+ *
+ * Hidden the accessible way rather than with `display: none`. The element has to stay
+ * in the layout tree for the system's `innerText` write to mean anything to a screen
+ * reader, and `aria-live` on it turns the tab change into an announcement — so this
+ * ends up better for assistive tech than simply dropping the element would be.
+ */
+.pf2e-styled-sheet .pss-nav .pss-nav-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
-.pf2e-styled-sheet .pss-rail-footer .manage-tabs {
+/*
+ * Moved inside the nav so the system's `:scope >` query finds it — see the note in the
+ * template. `margin-top: auto` keeps it pinned to the foot of the rail, which is where
+ * the old `.pss-rail-footer` wrapper used to put it.
+ */
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style nav.sheet-navigation.pss-nav > a.pss-manage-tabs {
+  margin-top: auto;
+  align-self: center;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 6px 10px;
   color: var(--pss-bronze);
-  padding: 4px 10px;
+  background-image: none;
+  box-shadow: none;
+  border-radius: 2px;
 }
 
-.pf2e-styled-sheet .pss-rail-footer .manage-tabs:hover {
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style nav.sheet-navigation.pss-nav > a.pss-manage-tabs:hover {
   color: var(--pss-gold);
 }
 
@@ -931,6 +961,65 @@
   background: linear-gradient(180deg, #7a2a2a 0%, #8f2626 100%);
   border-color: var(--pss-blood-bright);
   color: #fff;
+}
+
+/*
+ * The auxiliary strike actions — DRAW, SHEATHE, DROP, PICK UP and the grip changes —
+ * are a different control from the STRIKE / MAP / DAMAGE row above them. The system
+ * renders them as bare buttons in their own container, outside both `.button-group`
+ * and `.tags`, so neither rule above ever reached them and they were left on the
+ * system's own fill: a dark chip carrying dark text, which is the one combination this
+ * theme cannot survive.
+ *
+ * Several hooks are listed rather than one. The container class for these has moved
+ * between system releases, and a selector that quietly stops matching reproduces
+ * exactly the bug being fixed here — an unreadable button and no indication why.
+ * Over-matching costs nothing, because every control in this family wants the same
+ * treatment.
+ *
+ * Deliberately dimmer than the strike buttons. These are the secondary half of the
+ * row and should not compete with STRIKE and DAMAGE for attention; the fix is
+ * legibility, not prominence. Text on the darker fill measures 13.2:1.
+ */
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body .auxiliary-actions button,
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body [data-action="auxiliary-action"],
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body button.tag,
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body button.auxiliary {
+  background: linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-black) 100%);
+  border: 1px solid rgba(138, 109, 59, 0.4);
+  border-radius: 2px;
+  color: var(--pss-text);
+  text-shadow: none;
+  /* The system sizes these from a light-theme chip; the glyph sat off-centre once the
+     fill changed. Setting the box explicitly keeps the label and action glyph aligned. */
+  line-height: 1.4;
+  opacity: 1;
+}
+
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body .auxiliary-actions button:hover,
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body [data-action="auxiliary-action"]:hover,
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body button.tag:hover,
+.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
+  form.crb-style .pss-body button.auxiliary:hover {
+  border-color: var(--pss-gold);
+  color: var(--pss-gold);
+}
+
+/*
+ * The action glyph inside those buttons is a separate element and the system colours
+ * it independently, so it stayed dark when the label was fixed.
+ */
+.pf2e-styled-sheet .pss-body .auxiliary-actions button .action-glyph,
+.pf2e-styled-sheet .pss-body [data-action="auxiliary-action"] .action-glyph,
+.pf2e-styled-sheet .pss-body button.tag .action-glyph {
+  color: inherit;
 }
 
 /* ---------------------------------------- */

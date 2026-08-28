@@ -5,11 +5,26 @@
     system's own partial, included verbatim, so the tabs keep all their behaviour and
     stay current with the system automatically.
 
-    Three contracts must be preserved or the sheet stops working:
+    Contracts that must be preserved or the sheet stops working:
       1. `crb-style` on the form — the system's partials are styled through it.
       2. `nav.sheet-navigation` and `.sheet-content` — the tab controller is configured
          with exactly those selectors (see the system's sheet.ts defaultOptions).
       3. `data-tab` values must match the partials' own tab names.
+      4. The nav needs a direct-child `.panel-title` and a direct-child
+         `a[data-action=manage-tabs]`. Both are queried with `:scope >`, so nesting them
+         one level deeper is the same as omitting them.
+
+    On 4, because it cost five releases to find: `#activateNavListeners` *throws* when
+    `.panel-title` is absent (sheet.ts, "Sheet navigation not found"). It runs inside
+    `activateListeners`, which runs inside `_render` — so the throw unwound the entire
+    render chain, and everything sequenced after it was silently skipped. That included
+    Foundry's own `setPosition(this.position)`, which is why the window opened unsized
+    in the corner with a correct `position` object and an empty `style` attribute, and
+    why five separate positioning fixes all appeared to do nothing: every one of them
+    was downstream of the throw.
+
+    The missing `manage-tabs` did not throw — it is guarded — so it failed silently
+    instead, leaving that button inert since v0.1.0.
 
     `tabVisibility` and `resolvePath` come from the system's context and helpers.
 --}}
@@ -30,54 +45,74 @@
             </div>
 
             <nav class="sheet-navigation pss-nav" data-group="primary" role="tablist">
+                {{!-- Required by `#activateNavListeners`, which throws without it and takes
+                      the rest of the render — including the window positioning — with it.
+                      The system fills it with the active tab's name because its own rail is
+                      icons-only; this rail already labels every entry, so it is kept in the
+                      DOM but visually hidden. Screen readers still announce the tab change,
+                      which is a better outcome than the system's own sheet manages. --}}
+                <div class="panel-title pss-nav-title" aria-live="polite"></div>
+
                 <a class="item{{#unless tabVisibility.character}} hidden{{/unless}}" data-tab="character"
-                   role="tab" aria-selected="true" aria-label="{{localize "PF2E.TabCharacterLabel"}}">
+                   role="tab" aria-selected="true"
+                   data-tooltip="PF2E.TabCharacterLabel" aria-label="{{localize "PF2E.TabCharacterLabel"}}">
                     <i class="fa-solid fa-fw fa-address-card"></i><span>{{localize "PF2E.TabCharacterLabel"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.proficiencies}} hidden{{/unless}}" data-tab="proficiencies"
-                   role="tab" aria-label="{{localize "PF2E.TabSkillsLabel"}}">
+                   role="tab"
+                   data-tooltip="PF2E.TabSkillsLabel" aria-label="{{localize "PF2E.TabSkillsLabel"}}">
                     <i class="fa-solid fa-fw fa-bullseye"></i><span>{{localize "PF2E.TabSkillsLabel"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.actions}} hidden{{/unless}}" data-tab="actions"
-                   role="tab" aria-label="{{localize "PF2E.TabActionsLabel"}}">
+                   role="tab"
+                   data-tooltip="PF2E.TabActionsLabel" aria-label="{{localize "PF2E.TabActionsLabel"}}">
                     <i class="fa-solid fa-fw fa-hand-fist"></i><span>{{localize "PF2E.TabActionsLabel"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.inventory}} hidden{{/unless}}" data-tab="inventory"
-                   role="tab" aria-label="{{localize "PF2E.TabInventoryLabel"}}">
+                   role="tab"
+                   data-tooltip="PF2E.TabInventoryLabel" aria-label="{{localize "PF2E.TabInventoryLabel"}}">
                     <i class="fa-solid fa-fw fa-box-open"></i><span>{{localize "PF2E.TabInventoryLabel"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.spellcasting}} hidden{{/unless}}" data-tab="spellcasting"
-                   role="tab" aria-label="{{localize "PF2E.TabSpellbookLabel"}}">
+                   role="tab"
+                   data-tooltip="PF2E.TabSpellbookLabel" aria-label="{{localize "PF2E.TabSpellbookLabel"}}">
                     <i class="fa-solid fa-fw fa-wand-sparkles"></i><span>{{localize "PF2E.TabSpellbookLabel"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.crafting}} hidden{{/unless}}" data-tab="crafting"
-                   role="tab" aria-label="{{localize "PF2E.TabCraftingLabel"}}">
+                   role="tab"
+                   data-tooltip="PF2E.TabCraftingLabel" aria-label="{{localize "PF2E.TabCraftingLabel"}}">
                     <i class="fa-solid fa-fw fa-hammer"></i><span>{{localize "PF2E.TabCraftingLabel"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.feats}} hidden{{/unless}}" data-tab="feats"
-                   role="tab" aria-label="{{localize "PF2E.Item.Feat.Plural"}}">
+                   role="tab"
+                   data-tooltip="PF2E.Item.Feat.Plural" aria-label="{{localize "PF2E.Item.Feat.Plural"}}">
                     <i class="fa-solid fa-fw fa-medal"></i><span>{{localize "PF2E.Item.Feat.Plural"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.biography}} hidden{{/unless}}" data-tab="biography"
-                   role="tab" aria-label="{{localize "PF2E.Biography"}}">
+                   role="tab"
+                   data-tooltip="PF2E.Biography" aria-label="{{localize "PF2E.Biography"}}">
                     <i class="fa-solid fa-fw fa-book-open"></i><span>{{localize "PF2E.Biography"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.effects}} hidden{{/unless}}" data-tab="effects"
-                   role="tab" aria-label="{{localize "PF2E.Item.Effect.Plural"}}">
+                   role="tab"
+                   data-tooltip="PF2E.Item.Effect.Plural" aria-label="{{localize "PF2E.Item.Effect.Plural"}}">
                     <i class="fa-solid fa-fw fa-skull"></i><span>{{localize "PF2E.Item.Effect.Plural"}}</span>
                 </a>
                 <a class="item{{#unless tabVisibility.pfs}} hidden{{/unless}}" data-tab="pfs"
-                   role="tab" aria-label="{{localize "PF2E.TabPathfinderSociety"}}">
+                   role="tab"
+                   data-tooltip="PF2E.TabPathfinderSociety" aria-label="{{localize "PF2E.TabPathfinderSociety"}}">
                     <i class="fa-solid fa-fw fa-id-badge"></i><span>{{localize "PF2E.TabPathfinderSociety"}}</span>
                 </a>
-            </nav>
-
-            <div class="pss-rail-footer">
-                <a class="manage-tabs" data-action="manage-tabs"
+                {{!-- Inside the nav, not below it. The system binds PCSheetTabManager to
+                      `:scope > a[data-action=manage-tabs]`, so while this sat in a sibling
+                      wrapper the query missed it and the button did nothing at all. That
+                      failure is guarded rather than thrown, which is why it went unnoticed
+                      where the missing panel title did not. --}}
+                <a class="manage-tabs pss-manage-tabs" data-action="manage-tabs"
                    data-tooltip="PF2E.TabManageTabsLabel" aria-label="{{localize "PF2E.TabManageTabsLabel"}}">
                     <i class="fa-solid fa-fw fa-ellipsis-v"></i>
                 </a>
-            </div>
+            </nav>
         </aside>
 
         {{!-- CENTRE: the portrait, and nothing else.
