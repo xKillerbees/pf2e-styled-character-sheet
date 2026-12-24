@@ -82,6 +82,35 @@
                 </a>
             </nav>
 
+            {{!-- Replaces the Speeds and Languages sections of the system's Character tab, which
+                  return in windows too narrow for these. --}}
+            <section class="pss-facts">
+                <h3>{{localize "PF2E.Actor.Speed.Plural"}}</h3>
+                <ul class="pss-speeds">
+                    {{#each speeds as |speed|}}
+                        {{#if speed.value}}
+                            <li data-tooltip="{{speed.breakdown}}">{{localize speed.label}} <b>{{speed.value}} {{localize "PF2E.TravelSpeed.FeetAcronym"}}</b></li>
+                        {{else if speed.action}}
+                            <li><a data-action="use-action" data-action-slug="{{speed.action}}">{{localize speed.label}} <i class="fa-solid fa-dice-d20"></i></a></li>
+                        {{/if}}
+                    {{/each}}
+                </ul>
+                <h3>
+                    {{localize "PF2E.Actor.Creature.Language.Plural"}}
+                    {{#if editable}}
+                        <button type="button" class="crb-tag-selector{{#if (lt data.build.languages.value data.build.languages.max)}} has-unallocated{{/if}}"
+                                data-tag-selector="languages" data-tooltip="PF2E.Edit" aria-label="{{localize "PF2E.Edit"}}"><i class="fa-solid fa-fw fa-edit"></i></button>
+                    {{/if}}
+                </h3>
+                <ul class="pss-languages">
+                    {{#each languages as |language|}}
+                        <li class="{{#if language.overLimit}}over-limit{{/if}}{{#unless language.slug}} unallocated{{/unless}}"
+                            {{#if language.tooltip}}data-tooltip="{{language.tooltip}}"{{/if}}>{{language.label}}</li>
+                    {{/each}}
+                </ul>
+                {{#if data.details.languages.details}}<p>{{data.details.languages.details}}</p>{{/if}}
+            </section>
+
             {{!-- `manage-tabs` has to live in the nav, so it is positioned into this row. --}}
             <footer class="pss-tools">
                 {{#if editable}}
@@ -122,6 +151,26 @@
                     {{#if ancestry}}{{ancestry.name}} {{/if}}{{#if class}}{{class.name}} {{/if}}
                     <span>&middot; {{localize "PF2E.LevelLabel"}} {{data.details.level.value}}</span>
                 </p>
+            </div>
+        </section>
+
+        {{!-- Under the portrait, on every tab: the initiative statistic changes often in play. --}}
+        <section class="pss-perception">
+            <div class="pss-perception-roll">
+                <a data-action="roll-check" data-statistic="perception" data-tooltip="PF2E.Check.Specific.Perception.Label">
+                    <i class="fa-solid fa-eye"></i><span>{{localize "PF2E.PerceptionLabel"}}</span>
+                    <b>{{numberFormat data.perception.value decimals=0 sign=true}}</b>
+                </a>
+                {{> pssModifiers slug="perception"}}
+            </div>
+            <label class="pss-perception-init">
+                <span>{{localize "PF2E.InitiativeLabel"}}</span>
+                <select name="system.initiative.statistic">
+                    {{selectOptions initiativeOptions selected=data.initiative.statistic localize=true sort=true}}
+                </select>
+            </label>
+            <div class="pss-tags" aria-label="{{localize "PF2E.Actor.Creature.Sense.Plural"}}">
+                {{#each senses as |sense|}}{{#if sense.label}}<span class="pss-tag">{{sense.label}}</span>{{/if}}{{/each}}
             </div>
         </section>
 
@@ -311,22 +360,6 @@
                                     {{/if}}
                                 </div>
                             {{/each}}
-                        </div>
-
-                        <h3 class="pss-heading">{{localize "PF2E.PerceptionLabel"}}</h3>
-                        <div class="pss-rows">
-                            <div class="pss-field">
-                                <span>{{localize "PF2E.InitiativeLabel"}}</span>
-                                <select name="system.initiative.statistic" aria-label="{{localize "PF2E.InitiativeLabel"}}">
-                                    {{selectOptions initiativeOptions selected=data.initiative.statistic localize=true sort=true}}
-                                </select>
-                            </div>
-                            <div class="pss-field">
-                                <span>{{localize "PF2E.Actor.Creature.Sense.Plural"}}</span>
-                                <div class="pss-tags">
-                                    {{#each senses as |sense|}}{{#if sense.label}}<span class="pss-tag">{{sense.label}}</span>{{/if}}{{else}}<span class="pss-none">&mdash;</span>{{/each}}
-                                </div>
-                            </div>
                         </div>
 
                         {{#if specialResources}}

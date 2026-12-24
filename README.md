@@ -116,7 +116,11 @@ Foundry.
 The panel above PF2e's own Character tab is this module's markup. It replaces the
 system's sidebar, so everything in that sidebar has to be offered here: defenses,
 hit points, stamina and resolve, conditions, saves, class DCs, immunities, weaknesses
-and resistances, senses, the initiative statistic and special resources.
+and resistances, and special resources. Perception, senses and the initiative statistic
+sit under the portrait, on every tab.
+
+Speeds and languages are at the foot of the navigation. The system's own sections for
+them are hidden, and return below 940px, where the navigation has no room.
 
 Controls carry the system's own hooks, such as `data-action="roll-check"` with a
 `data-statistic`, so the inherited handlers run them. **If you add one, copy its hook

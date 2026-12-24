@@ -58,6 +58,10 @@
   --pss-rank-3: #e6a94a;
   --pss-rank-4: #ef6d60;
 
+  --pss-uncommon: #e8895f;
+  --pss-rare: #78a9ff;
+  --pss-unique: #cd8df2;
+
   --pss-display: "PSS Cinzel", "Palatino Linotype", Palatino, serif;
   --pss-title: "PSS Cinzel Decorative", var(--pss-display);
 
@@ -165,7 +169,7 @@
 
   .pss-frame {
     display: grid;
-    grid-template: minmax(0, 1fr) / 13.75rem minmax(15rem, 30%) minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) auto / 13.75rem minmax(15rem, 30%) minmax(0, 1fr);
     height: 100%;
     padding: 6px;
 
@@ -176,6 +180,10 @@
       border: 1px solid var(--pss-line);
     }
     > * + * { border-left: 3px double var(--pss-gold-dim); }
+    > .pss-rail { grid-area: 1 / 1 / 3; }
+    > .pss-portrait-col { grid-area: 1 / 2; border-bottom: none; }
+    > .pss-perception { grid-area: 2 / 2; }
+    > .pss-content { grid-area: 1 / 3 / 3; }
   }
 
   /* L-shaped gold corners: eight gradients, so both pseudo-elements stay free. */
@@ -212,8 +220,26 @@
 
   a:hover { text-shadow: 0 0 8px var(--color-shadow-primary); }
 
+  .pss-mods, .pss-secret {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    font-size: 0.6875rem;
+    color: var(--pss-gold-soft);
+    opacity: 0.6;
+    &:hover { opacity: 1; color: var(--pss-gold); }
+  }
+  .pss-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pss-tag {
+    padding: 2px 7px;
+    border: 1px solid var(--pss-gold-dim);
+    background: var(--pss-raised);
+    font: 0.8125rem var(--body-serif);
+  }
+
   /* Shared by every field that sits inside running text rather than in a form row. */
-  .pss-rail, .pss-portrait-col, .pss-attributes {
+  .pss-rail, .pss-portrait-col, .pss-perception, .pss-attributes {
     font-family: var(--pss-display);
 
     input, textarea {
@@ -297,7 +323,7 @@
 
   nav.pss-nav {
     position: static;
-    flex: 1;
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -383,6 +409,57 @@
     padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  /* Speeds and languages. Gives way, by scrolling, before the navigation does. */
+  .pss-facts {
+    flex: 0 1000 auto;
+    min-height: 4.5rem;
+    overflow: hidden auto;
+    margin: 6px 8px 0;
+    padding: 8px 10px 0;
+    border-top: 1px solid var(--pss-line);
+    font-size: 0.8125rem;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 4px;
+      font: 600 0.75rem / 20px var(--pss-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pss-gold);
+    }
+    button {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      box-shadow: none;
+      font-size: 0.75rem;
+      color: var(--pss-gold-soft);
+      &:hover { color: var(--pss-gold); }
+      &.has-unallocated { color: #f0917f; }
+    }
+    ul { display: flex; flex-wrap: wrap; margin: 0 0 8px; padding: 0; list-style: none; }
+    li { margin: 0; font-family: var(--body-serif); }
+    p { margin: 0 0 8px; font-family: var(--body-serif); color: var(--pss-text-dim); }
+    .pss-speeds {
+      gap: 1px 14px;
+      li { color: var(--pss-text-dim); }
+      b { color: var(--pss-text); }
+      i { font-size: 0.75rem; color: var(--pss-gold-soft); }
+    }
+    .pss-languages {
+      column-gap: 0.4em;
+      li:not(:last-child)::after { content: ","; }
+      .over-limit { color: #f0917f; }
+      .unallocated { color: var(--pss-text-dim); font-style: italic; }
+    }
   }
 
   .pss-tools {
@@ -506,6 +583,50 @@
   }
 }
 
+/* Perception, under the portrait. */
+.pf2e-styled-sheet form.pss-sheet .pss-perception {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px 12px;
+  background: var(--pss-black);
+  font-size: 0.8125rem;
+
+  .pss-perception-roll {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    a:first-child { display: flex; align-items: center; gap: 7px; }
+    span { letter-spacing: 0.06em; text-transform: uppercase; }
+    i { color: var(--pss-gold-soft); }
+    b { font-size: 1.05rem; font-weight: 600; }
+  }
+  .pss-perception-init {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    span { color: var(--pss-text-dim); }
+    flex: 1 1 11rem;
+    select {
+      appearance: auto;
+      flex: 1;
+      width: auto;
+      min-width: 7rem;
+      max-width: 14rem;
+      height: 26px;
+      border: 1px solid var(--pss-gold-dim);
+      border-radius: 0;
+      background: var(--pss-raised);
+      color: var(--pss-text);
+      font: 0.8125rem var(--body-serif);
+      option { background: var(--pss-raised); color: var(--pss-text); }
+    }
+  }
+  .pss-tags { flex: 1 0 100%; &:empty { display: none; } }
+}
+
 /* The Character tab already shows these. */
 .pf2e-styled-sheet form.pss-sheet:has(.sheet-content > .tab.character.active) .pss-vitals { display: none; }
 
@@ -593,16 +714,6 @@
   }
   a.pss-tile-main.disabled { cursor: default; }
 
-  .pss-mods, .pss-secret {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    font-size: 0.6875rem;
-    color: var(--pss-gold-soft);
-    opacity: 0.6;
-    &:hover { opacity: 1; color: var(--pss-gold); }
-  }
   .pss-tile > .pss-mods { position: absolute; top: 1px; right: 1px; }
   .pss-tile > .pss-secret { position: absolute; top: 1px; left: 1px; }
 
@@ -824,13 +935,6 @@
     select { justify-self: start; width: auto; min-width: 10rem; }
     input { width: 2.5rem; height: 22px; border-bottom: 1px solid var(--pss-line); }
   }
-  .pss-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-  .pss-tag {
-    padding: 2px 7px;
-    border: 1px solid var(--pss-gold-dim);
-    background: var(--pss-raised);
-    font: 0.8125rem var(--body-serif);
-  }
   .pss-none { color: var(--pss-text-dim); }
   .pss-shield {
     display: flex;
@@ -954,9 +1058,18 @@
   /* Inventory */
   .currency { background: var(--pss-raised); }
   .currency li > button { color: var(--pss-gold-soft); }
-  .rarity-uncommon { color: #e8895f; }
-  .rarity-rare { color: #78a9ff; }
-  .rarity-unique { color: #cd8df2; }
+  .rarity-uncommon { color: var(--pss-uncommon); }
+  .rarity-rare { color: var(--pss-rare); }
+  .rarity-unique { color: var(--pss-unique); }
+  /*
+   * PF2e Workbench can colour item names by rarity, using colours meant for parchment.
+   * Set as variables on the names alone, so rarity tags keep their dark backgrounds.
+   * Dorako UI recolours the same classes through the second set.
+   */
+  .xdy-pf2e-workbench-rarity-common { --color-rarity-common: var(--pss-text); --rarity-common: var(--pss-text); }
+  .xdy-pf2e-workbench-rarity-uncommon { --color-rarity-uncommon: var(--pss-uncommon); --rarity-uncommon: var(--pss-uncommon); }
+  .xdy-pf2e-workbench-rarity-rare { --color-rarity-rare: var(--pss-rare); --rarity-rare: var(--pss-rare); }
+  .xdy-pf2e-workbench-rarity-unique { --color-rarity-unique: var(--pss-unique); --rarity-unique: var(--pss-unique); }
   .item-controls :is(.invested, .item-carry-type) {
     color: #7d7060;
     &.active { color: var(--pss-gold); }
@@ -996,6 +1109,7 @@
       .detail h3 { width: 100%; background: var(--tertiary); }
       .deity.selected { min-width: 0; }
     }
+    .subsection:is(.languages, .speeds) { display: none; } /* in the rail */
     .subsection.speeds .speed + .speed { border-left-color: var(--pss-line); }
   }
 }
@@ -1004,15 +1118,23 @@
 /* 8. Narrow windows                                                   */
 /* ------------------------------------------------------------------ */
 
-/* First the portrait moves under the navigation. */
+/*
+ * First the portrait moves under the navigation, perception under the content, and the
+ * speeds and languages back into the Character tab.
+ */
 @container pss (max-width: 940px) {
   .pf2e-styled-sheet form.pss-sheet {
     .pss-frame {
-      grid-template: minmax(0, max-content) minmax(8.5rem, 1fr) / 13.25rem minmax(0, 1fr);
+      grid-template: minmax(0, max-content) minmax(5rem, 1fr) auto / 13.25rem minmax(0, 1fr);
       > .pss-rail { grid-area: 1 / 1; }
-      > .pss-portrait-col { grid-area: 2 / 1; border-left-width: 1px; }
+      > .pss-portrait-col { grid-area: 2 / 1 / 4; border-left-width: 1px; border-bottom: 1px solid var(--pss-line); }
       > .pss-content { grid-area: 1 / 2 / 3; }
+      > .pss-perception { grid-area: 3 / 2; }
     }
+    .pss-rail .pss-facts { display: none; }
+    .sheet-content > .tab.character .subsection:is(.languages, .speeds) { display: block; }
+    .pss-perception { padding-block: 8px; }
+    .pss-perception .pss-tags { flex: 0 1 auto; }
     .pss-rail {
       .pss-identity { padding-top: 16px; }
       .pss-level { margin-bottom: 14px; }
@@ -1031,9 +1153,11 @@
 @container pss (max-width: 660px) {
   .pf2e-styled-sheet form.pss-sheet {
     .pss-frame {
-      grid-template: minmax(0, 1fr) / 3.75rem minmax(0, 1fr);
+      grid-template: minmax(0, 1fr) auto / 3.75rem minmax(0, 1fr);
+      > .pss-rail { grid-area: 1 / 1 / 3; }
       > .pss-portrait-col { display: none; }
       > .pss-content { grid-area: 1 / 2; }
+      > .pss-perception { grid-area: 2 / 2; }
     }
     .pss-rail {
       --arm: 12px;
