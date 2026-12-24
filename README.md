@@ -83,19 +83,20 @@ both pseudos stay free for content. `--arm` sets their length.
 The sheet adapts to its window through a container query. Below 940px the portrait
 moves under the navigation; below 660px it is hidden and the navigation becomes icons.
 
-## Palette
+## Themes
 
-Change these at the top of `styles/sheet.css`:
+Gilded (the default), Crimson, Arcane, Verdant, Frost and Obsidian. Pick one from the
+palette button at the foot of the sheet's navigation, or in *Game Settings → Configure
+Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same setting, kept
+per browser, so each player chooses their own.
 
-| variable | |
-|---|---|
-| `--pss-gold` `#d9a441` | headings, level, highlights |
-| `--pss-gold-soft` `#b98f4e` | corner brackets, icons |
-| `--pss-gold-dim` `#6b5128` | rules and borders |
-| `--pss-panel` `#0d0b09` | panel fill |
-| `--pss-blood` `#8f2222` | HP bar and conditions |
-| `--pss-rank-0` to `--pss-rank-4` | untrained to legendary |
-| `--pss-display`, `--pss-title` | Cinzel and Cinzel Decorative, bundled in `fonts/` |
+A theme is a block of `--pss-*` variables under `[data-pss-theme="…"]` in
+`styles/sheet.css`. To add one, copy a block, add its slug to `THEMES` in
+`scripts/module.js`, and name it under `themes` in `lang/en.json`.
+
+HP, conditions, proficiency ranks and item rarities keep their colours in every theme,
+because there the colour is the information. The fonts are Cinzel and Cinzel
+Decorative, bundled in `fonts/`.
 
 `hotReload` is declared for `.css` and `.hbs`, so edits apply without restarting
 Foundry.

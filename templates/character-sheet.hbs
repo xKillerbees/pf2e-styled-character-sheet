@@ -14,7 +14,7 @@
       5. No two fields may share a `name`: Foundry would submit them as an array.
 --}}
 <form class="{{cssClass}} crb-style pss-sheet{{#if isProficiencyLocked}} proficiency-lock{{/if}}"
-      data-tooltip-class="pf2e" autocomplete="off">
+      data-pss-theme="{{pss.theme}}" data-tooltip-class="pf2e" autocomplete="off">
     <div class="pss-frame">
 
         {{!-- LEFT: identity and navigation --}}
@@ -25,8 +25,7 @@
                            placeholder="1" aria-label="{{localize "PF2E.LevelLabel"}}" />
                 </label>
                 <div class="pss-identity-name">{{actor.name}}</div>
-                {{#if class}}<div class="pss-identity-class">{{class.name}}</div>{{/if}}
-                {{#if ancestry}}<div class="pss-identity-ancestry">{{ancestry.name}}</div>{{/if}}
+                <div class="pss-identity-class">{{ancestry.name}} {{class.name}}</div>
             </header>
             <div class="pss-ornament"></div>
 
@@ -119,6 +118,18 @@
                 {{/if}}
                 <a class="pss-tool" data-action="show-image" data-tooltip="SIDEBAR.CharArt"
                    aria-label="{{localize "SIDEBAR.CharArt"}}"><i class="fa-solid fa-fw fa-image"></i></a>
+                {{!-- Links, not buttons: Foundry disables buttons for users who cannot edit the actor,
+                      and the theme is the viewer's own setting. --}}
+                <details class="pss-themes">
+                    <summary class="pss-tool" data-tooltip="PF2E_STYLED_SHEET.settings.theme.name"
+                             aria-label="{{localize "PF2E_STYLED_SHEET.settings.theme.name"}}"><i class="fa-solid fa-fw fa-palette"></i></summary>
+                    <div class="pss-theme-menu" role="menu">
+                        {{#each pss.themes as |label slug|}}
+                            <a class="pss-theme" data-pss-theme="{{slug}}" role="menuitemradio" tabindex="0"
+                               aria-checked="{{#if (eq slug @root.pss.theme)}}true{{else}}false{{/if}}">{{localize label}}</a>
+                        {{/each}}
+                    </div>
+                </details>
             </footer>
         </aside>
 

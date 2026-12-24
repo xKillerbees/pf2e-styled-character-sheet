@@ -39,18 +39,119 @@
   font-display: swap;
 }
 
-.pf2e-styled-sheet form.pss-sheet {
+/*
+ * A theme is this palette. HP, conditions, proficiency ranks and rarities keep their
+ * colours in every theme, because there the colour is the information.
+ *
+ * The selector also matches the entries of the theme menu, which is how each shows its
+ * own colours. To add a theme, add a block here, an entry in THEMES in module.js, and a
+ * name in lang/en.json.
+ */
+.pf2e-styled-sheet [data-pss-theme] {
   --pss-black: #070605;
   --pss-panel: #0d0b09;
   --pss-raised: #1c1712;
-  --pss-gold: #d9a441;
+  --pss-gold: #d9a441;      /* the accent, whatever its hue */
   --pss-gold-soft: #b98f4e;
   --pss-gold-dim: #6b5128;
-  --pss-line: rgb(185 143 78 / 28%);
   --pss-text: #ece2cf;
   --pss-text-dim: #ab9a80;
+  --pss-bright: #fbf3e2;
+  --pss-off: #5f5344;
+  --pss-ember: #ff9440;
+  --pss-star: #ffb13d;
+  --pss-aura: #6e1812;      /* glow behind the portrait */
+  --pss-level: #e2694f;
+
+  --pss-line: color-mix(in srgb, var(--pss-gold-soft) 28%, transparent);
+  --pss-fill: color-mix(in srgb, var(--pss-gold-dim) 50%, var(--pss-black));
+  --pss-fill-low: color-mix(in srgb, var(--pss-gold-dim) 33%, var(--pss-black));
+}
+.pf2e-styled-sheet [data-pss-theme="crimson"] {
+  --pss-black: #080505;
+  --pss-panel: #100909;
+  --pss-raised: #211313;
+  --pss-gold: #e67765;
+  --pss-gold-soft: #d0705e;
+  --pss-gold-dim: #742d28;
+  --pss-text: #f0dfda;
+  --pss-text-dim: #b59c96;
+  --pss-bright: #fff0ec;
+  --pss-off: #634b47;
+  --pss-ember: #ff8a5c;
+  --pss-star: #ffa270;
+  --pss-aura: #8a1616;
+  --pss-level: #ff8574;
+}
+.pf2e-styled-sheet [data-pss-theme="arcane"] {
+  --pss-black: #06050a;
+  --pss-panel: #0c0a13;
+  --pss-raised: #1a1629;
+  --pss-gold: #b99cf7;
+  --pss-gold-soft: #957ad6;
+  --pss-gold-dim: #4d3c7e;
+  --pss-text: #e6e0f2;
+  --pss-text-dim: #a49bbb;
+  --pss-bright: #f5f0ff;
+  --pss-off: #55506a;
+  --pss-ember: #d58cff;
+  --pss-star: #dcb3ff;
+  --pss-aura: #3f1f85;
+  --pss-level: #cf9bff;
+}
+.pf2e-styled-sheet [data-pss-theme="verdant"] {
+  --pss-black: #050705;
+  --pss-panel: #0a0e0a;
+  --pss-raised: #151e16;
+  --pss-gold: #a3cb70;
+  --pss-gold-soft: #82a65c;
+  --pss-gold-dim: #415d34;
+  --pss-text: #e3ead8;
+  --pss-text-dim: #9fad92;
+  --pss-bright: #f3f9ea;
+  --pss-off: #4f5c48;
+  --pss-ember: #cfe35f;
+  --pss-star: #d9ec7a;
+  --pss-aura: #1f4d1c;
+  --pss-level: #b9dd7c;
+}
+.pf2e-styled-sheet [data-pss-theme="frost"] {
+  --pss-black: #05070a;
+  --pss-panel: #0a0e13;
+  --pss-raised: #151d27;
+  --pss-gold: #86c5ea;
+  --pss-gold-soft: #6a9dc2;
+  --pss-gold-dim: #315878;
+  --pss-text: #dee8f0;
+  --pss-text-dim: #99abbb;
+  --pss-bright: #f1f9ff;
+  --pss-off: #4a5865;
+  --pss-ember: #7fdcff;
+  --pss-star: #a9e6ff;
+  --pss-aura: #164470;
+  --pss-level: #8fd0f5;
+}
+.pf2e-styled-sheet [data-pss-theme="obsidian"] {
+  --pss-black: #060606;
+  --pss-panel: #0d0d0d;
+  --pss-raised: #1c1c1d;
+  --pss-gold: #d6d6da;
+  --pss-gold-soft: #a0a0a8;
+  --pss-gold-dim: #505056;
+  --pss-text: #ececee;
+  --pss-text-dim: #a5a5ab;
+  --pss-bright: #ffffff;
+  --pss-off: #58585d;
+  --pss-ember: #ffffff;
+  --pss-star: #f4f4f6;
+  --pss-aura: #33333b;
+  --pss-level: #d6d6da;
+}
+
+.pf2e-styled-sheet form.pss-sheet {
   --pss-blood: #8f2222;
   --pss-blood-bright: #d8433b;
+  --pss-alert: #f0917f;
 
   --pss-rank-0: #9a9184;
   --pss-rank-1: #6ea8ee;
@@ -93,8 +194,8 @@
 
   --bg: var(--pss-panel);
   --bg-dark: var(--pss-raised);
-  --primary-background: rgb(217 164 65 / 8%);
-  --tertiary: rgb(185 143 78 / 14%);
+  --primary-background: color-mix(in srgb, var(--pss-gold) 8%, transparent);
+  --tertiary: color-mix(in srgb, var(--pss-gold-soft) 14%, transparent);
   --sub: var(--pss-text-dim);
   --alt: var(--pss-gold-soft);
   --alt-dark: var(--pss-gold-soft);
@@ -102,12 +203,12 @@
   --color-pf-primary: var(--pss-gold-soft);
   --color-pf-primary-dark: var(--pss-gold-dim);
   --color-pf-primary-light: var(--pss-gold);
-  --color-pf-secondary: #3a2d1a;
+  --color-pf-secondary: var(--pss-fill);
   --color-pf-secondary-lighter: var(--pss-gold-dim);
-  --color-pf-alternate: #6a5a42;
+  --color-pf-alternate: color-mix(in srgb, var(--pss-gold-dim), var(--pss-text-dim) 15%);
   --color-pf-alternate-light: var(--pss-line);
   --color-pf-alternate-dark: var(--pss-text-dim);
-  --color-shadow-primary: rgb(217 164 65 / 70%);
+  --color-shadow-primary: color-mix(in srgb, var(--pss-gold) 70%, transparent);
 
   --color-border-divider: var(--pss-line);
   --color-border-dark-input: var(--pss-line);
@@ -121,11 +222,11 @@
   --color-text-light-1: var(--pss-text);
   --color-border-light-2: var(--pss-line);
   --primary: var(--pss-gold-dim);
-  --secondary: #3a2d1a;
+  --secondary: var(--pss-fill);
 
-  --color-pf-inventory-header-bg: #2a2015;
+  --color-pf-inventory-header-bg: var(--pss-fill-low);
   --color-pf-inventory-header-text: var(--pss-gold);
-  --color-pf-bulk-normal: #6b5128;
+  --color-pf-bulk-normal: var(--pss-gold-dim);
   --color-pf-bulk-encumbered: #a3591c;
   --color-pf-bulk-exceeded: var(--pss-blood);
   --color-bg-trait: #5c1a18;
@@ -149,14 +250,14 @@
 .pf2e-styled-sheet .window-content:has(> form.pss-sheet) {
   padding: 0;
   overflow: hidden;
-  background: #070605;
+  background: #000;
   container: pss / inline-size;
 }
 
 .pf2e-styled-sheet form.pss-sheet {
   display: block;
   height: 100%;
-  background: radial-gradient(ellipse at 40% 20%, #15100b, var(--pss-black) 65%);
+  background: radial-gradient(ellipse at 40% 20%, color-mix(in srgb, var(--pss-gold) 6%, var(--pss-black)), var(--pss-black) 65%);
   color: var(--pss-text);
   color-scheme: dark;
 
@@ -215,7 +316,12 @@
     }
     &::after { transform: scaleX(-1); }
     /* The lozenge, showing through the gap between the two rules. */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M3 0l3 3-3 3-3-3z' fill='%23d9a441'/%3E%3C/svg%3E") center / 6px 6px no-repeat;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--pss-gold) 0) calc(50% - 1.5px) calc(50% + 1.5px) / 3px 3px,
+      linear-gradient(-45deg, transparent 50%, var(--pss-gold) 0) calc(50% + 1.5px) calc(50% + 1.5px) / 3px 3px,
+      linear-gradient(135deg, transparent 50%, var(--pss-gold) 0) calc(50% - 1.5px) calc(50% - 1.5px) / 3px 3px,
+      linear-gradient(-135deg, transparent 50%, var(--pss-gold) 0) calc(50% + 1.5px) calc(50% - 1.5px) / 3px 3px;
+    background-repeat: no-repeat;
   }
 
   a:hover { text-shadow: 0 0 8px var(--color-shadow-primary); }
@@ -251,7 +357,7 @@
       padding: 0;
       text-align: center;
 
-      &:hover:enabled { background: rgb(217 164 65 / 10%); }
+      &:hover:enabled { background: color-mix(in srgb, var(--pss-gold) 10%, transparent); }
       &:focus { outline: 1px solid var(--pss-gold-soft); background: rgb(0 0 0 / 60%); }
     }
   }
@@ -289,7 +395,7 @@
     border: 1px solid var(--pss-gold-soft);
     outline: 1px solid var(--pss-gold-dim);
     outline-offset: 3px;
-    background: radial-gradient(#2a2015, var(--pss-panel));
+    background: radial-gradient(var(--pss-fill-low), var(--pss-panel));
 
     input {
       rotate: -45deg;
@@ -313,12 +419,6 @@
     margin-top: 4px;
     font-size: 0.75rem;
     color: var(--pss-gold);
-  }
-  .pss-identity-ancestry {
-    font: italic 0.8125rem var(--body-serif);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--pss-text-dim);
   }
 
   nav.pss-nav {
@@ -366,14 +466,14 @@
     > i { color: var(--pss-gold-soft); font-size: 0.95rem; }
     > span { overflow: hidden; text-overflow: ellipsis; }
 
-    &:hover { color: var(--pss-text); background: rgb(217 164 65 / 8%); }
+    &:hover { color: var(--pss-text); background: color-mix(in srgb, var(--pss-gold) 8%, transparent); }
 
     &.active {
-      color: #fff6e3;
+      color: var(--pss-bright);
       border-color: var(--pss-gold-dim);
-      background: linear-gradient(90deg, rgb(217 164 65 / 42%), rgb(217 164 65 / 5%) 75%);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--pss-gold) 42%, transparent), color-mix(in srgb, var(--pss-gold) 5%, transparent) 75%);
       box-shadow: inset 2px 0 0 var(--pss-gold);
-      > i { color: #ffd98a; }
+      > i { color: color-mix(in srgb, var(--pss-gold), var(--pss-bright) 50%); }
 
       &::after {
         content: "";
@@ -381,8 +481,8 @@
         height: 6px;
         margin-left: auto;
         border-radius: 50%;
-        background: #ff9d5c;
-        box-shadow: 0 0 7px #ff8a3c;
+        background: var(--pss-ember);
+        box-shadow: 0 0 7px var(--pss-ember);
       }
     }
   }
@@ -443,7 +543,7 @@
       font-size: 0.75rem;
       color: var(--pss-gold-soft);
       &:hover { color: var(--pss-gold); }
-      &.has-unallocated { color: #f0917f; }
+      &.has-unallocated { color: var(--pss-alert); }
     }
     ul { display: flex; flex-wrap: wrap; margin: 0 0 8px; padding: 0; list-style: none; }
     li { margin: 0; font-family: var(--body-serif); }
@@ -457,7 +557,7 @@
     .pss-languages {
       column-gap: 0.4em;
       li:not(:last-child)::after { content: ","; }
-      .over-limit { color: #f0917f; }
+      .over-limit { color: var(--pss-alert); }
       .unallocated { color: var(--pss-text-dim); font-style: italic; }
     }
   }
@@ -486,6 +586,49 @@
     bottom: 14px;
     left: calc(50% + 24px);
   }
+  /* One button further along when the rest button is there. */
+  &:has(.pss-tools > [data-action="rest"]) nav.pss-nav > .manage-tabs { left: calc(50% + 44px); }
+
+  .pss-themes {
+    > summary { list-style: none; cursor: pointer; }
+    > summary::-webkit-details-marker { display: none; }
+    &[open] > summary { border-color: var(--pss-gold); color: var(--pss-gold); }
+  }
+  .pss-theme-menu {
+    position: absolute;
+    z-index: 10;
+    bottom: 54px;
+    left: 10px;
+    width: 12.25rem;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--pss-gold-dim);
+    background: var(--pss-panel);
+    box-shadow: 0 4px 18px #000;
+  }
+  .pss-theme {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 8px;
+    border: 1px solid transparent;
+    background: var(--pss-black);
+    color: var(--pss-text);
+    letter-spacing: 0.06em;
+    /* Swatch, in the entry's own palette */
+    &::before {
+      content: "";
+      width: 28px;
+      height: 14px;
+      border: 1px solid var(--pss-gold-soft);
+      background: linear-gradient(90deg, var(--pss-raised) 40%, var(--pss-gold-dim) 0 65%, var(--pss-gold) 0);
+    }
+    &:hover { border-color: var(--pss-gold-dim); }
+    &[aria-checked="true"] {
+      color: var(--pss-gold);
+      &::after { content: "\2713"; margin-left: auto; }
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -498,7 +641,7 @@
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 85%, rgb(110 24 18 / 35%), transparent 55%), var(--pss-black);
+  background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--pss-aura) 35%, transparent), transparent 55%), var(--pss-black);
 
   .pss-portrait {
     position: absolute;
@@ -519,11 +662,11 @@
     gap: 5px;
     padding: 5px 8px;
     border: 1px solid var(--pss-line);
-    background: rgb(7 6 5 / 72%);
+    background: color-mix(in srgb, var(--pss-black) 72%, transparent);
     font-size: 0.95rem;
-    color: #5d5344;
+    color: var(--pss-off);
 
-    .filled { color: #ffb13d; filter: drop-shadow(0 0 4px rgb(255 150 40 / 75%)); }
+    .filled { color: var(--pss-star); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pss-ember) 75%, transparent)); }
   }
 
   .pss-nameplate {
@@ -531,7 +674,7 @@
     padding: 28px 14px 16px;
     text-align: center;
     text-shadow: 0 1px 5px #000;
-    background: linear-gradient(transparent, rgb(7 6 5 / 80%) 45%);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--pss-black) 80%, transparent) 45%);
   }
 
   .pss-name {
@@ -548,7 +691,7 @@
     line-height: 1.15;
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    color: #f7ecd6;
+    color: var(--pss-bright);
   }
 
   p {
@@ -558,7 +701,7 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--pss-text-dim);
-    span { color: #e2694f; white-space: nowrap; }
+    span { color: var(--pss-level); white-space: nowrap; }
   }
 
   .pss-vitals {
@@ -652,7 +795,7 @@
     text-transform: uppercase;
     color: var(--pss-gold);
 
-    > span { text-shadow: 0 0 16px rgb(217 130 40 / 45%); }
+    > span { text-shadow: 0 0 16px color-mix(in srgb, var(--pss-ember) 45%, transparent); }
     &::before, &::after {
       content: "";
       flex: 1;
@@ -698,18 +841,18 @@
   .pss-tile {
     position: relative;
     border: 1px solid var(--pss-gold-dim);
-    background: linear-gradient(#2b2115, var(--pss-panel) 70%);
+    background: linear-gradient(var(--pss-fill-low), var(--pss-panel) 70%);
   }
   .pss-tile-main {
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 9px 2px 8px;
-    b { font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: #fbf3e2; }
+    b { font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--pss-bright); }
     span { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pss-text-dim); }
   }
   a.pss-tile-main:not(.disabled):hover {
-    background: rgb(217 164 65 / 12%);
+    background: color-mix(in srgb, var(--pss-gold) 12%, transparent);
     b { color: var(--pss-gold); }
   }
   a.pss-tile-main.disabled { cursor: default; }
@@ -731,7 +874,7 @@
     padding: 7px 2px 6px;
     border: 1px solid var(--pss-line);
     border-bottom-color: transparent;
-    background: linear-gradient(rgb(28 23 18 / 90%), transparent);
+    background: linear-gradient(color-mix(in srgb, var(--pss-raised) 90%, transparent), transparent);
 
     &::after {
       content: "";
@@ -742,7 +885,7 @@
       background: var(--pss-gold-dim);
     }
     > span { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pss-text-dim); }
-    > b { font-size: 1.55rem; font-weight: 600; line-height: 1.15; color: #fbf3e2; }
+    > b { font-size: 1.55rem; font-weight: 600; line-height: 1.15; color: var(--pss-bright); }
     > em { font-size: 0.875rem; font-style: normal; font-weight: 600; color: var(--pss-gold); }
     &.is-key { border-color: var(--pss-gold-dim); border-bottom-color: transparent; }
   }
@@ -753,8 +896,8 @@
     width: 6px;
     height: 6px;
     rotate: 45deg;
-    background: #ffc94d;
-    box-shadow: 0 0 6px #ffb13d;
+    background: var(--pss-star);
+    box-shadow: 0 0 6px var(--pss-star);
   }
   .pss-apex { position: absolute; top: 5px; left: 6px; font-size: 0.75rem; color: var(--pss-gold); }
 
@@ -763,13 +906,13 @@
     height: 32px;
     border: 1px solid var(--pss-gold-dim);
     border-radius: 0;
-    background: rgb(28 23 18 / 60%);
+    background: color-mix(in srgb, var(--pss-raised) 60%, transparent);
     color: var(--pss-gold-soft);
     font: 500 0.78rem var(--pss-display);
     letter-spacing: 0.06em;
     gap: 8px;
     &:hover { border-color: var(--pss-gold); color: var(--pss-gold); }
-    &.is-alert { border-color: rgb(216 67 59 / 65%); color: #f0917f; }
+    &.is-alert { border-color: color-mix(in srgb, var(--pss-blood-bright) 65%, transparent); color: var(--pss-alert); }
   }
 
   .pss-block { padding: 10px; }
@@ -838,22 +981,22 @@
     gap: 5px;
     max-width: 11rem;
     padding: 7px 4px;
-    border: 1px solid rgb(143 34 34 / 30%);
+    border: 1px solid color-mix(in srgb, var(--pss-blood) 30%, transparent);
     background: rgb(20 8 7 / 60%);
     > span { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
     &.is-active {
-      border-color: rgb(216 67 59 / 70%);
+      border-color: color-mix(in srgb, var(--pss-blood-bright) 70%, transparent);
       background: rgb(70 16 14 / 55%);
-      box-shadow: inset 0 0 14px rgb(216 67 59 / 20%);
+      box-shadow: inset 0 0 14px color-mix(in srgb, var(--pss-blood-bright) 20%, transparent);
     }
   }
   .pss-pips {
     display: flex;
     gap: 7px;
     font-size: 0.8125rem;
-    color: #5f5140;
-    .filled { color: #ff6b5e; filter: drop-shadow(0 0 4px rgb(216 67 59 / 80%)); }
+    color: var(--pss-off);
+    .filled { color: #ff6b5e; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pss-blood-bright) 80%, transparent)); }
   }
   .pss-stepper {
     display: flex;
@@ -868,7 +1011,7 @@
     position: relative;
     height: 22px;
     border-block: 1px solid var(--pss-gold-dim);
-    > b { position: absolute; inset: 1px auto 1px 0; background: linear-gradient(90deg, rgb(107 81 40 / 35%), rgb(217 164 65 / 55%)); }
+    > b { position: absolute; inset: 1px auto 1px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--pss-gold-dim) 35%, transparent), color-mix(in srgb, var(--pss-gold) 55%, transparent)); }
     label {
       position: relative;
       display: flex;
@@ -919,7 +1062,7 @@
     em { font-size: 0.75rem; font-style: normal; font-weight: 600; text-transform: uppercase; color: var(--rank); }
     b { font-size: 1.05rem; font-weight: 600; }
   }
-  a.pss-row-main:hover { background: linear-gradient(90deg, rgb(217 164 65 / 14%), transparent); }
+  a.pss-row-main:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--pss-gold) 14%, transparent), transparent); }
   .pss-gem { width: 8px; height: 8px; rotate: 45deg; background: var(--rank); box-shadow: 0 0 6px var(--rank); }
 
   .pss-field {
@@ -929,7 +1072,7 @@
     gap: 10px;
     min-height: 32px;
     padding: 3px 8px;
-    border-bottom: 1px solid rgb(185 143 78 / 12%);
+    border-bottom: 1px solid color-mix(in srgb, var(--pss-gold-soft) 12%, transparent);
     > span:first-child { color: var(--pss-text-dim); }
     > a { color: var(--pss-gold-soft); &:hover { color: var(--pss-gold); } }
     select { justify-self: start; width: auto; min-width: 10rem; }
@@ -942,7 +1085,7 @@
     gap: 4px 14px;
     span { color: var(--pss-text-dim); }
     b { color: var(--pss-text); }
-    em { font-style: normal; color: #f0917f; }
+    em { font-style: normal; color: var(--pss-alert); }
   }
 }
 
@@ -992,7 +1135,7 @@
       &:hover { color: var(--pss-text); }
       &.active {
         color: var(--pss-gold);
-        background: linear-gradient(transparent, rgb(217 164 65 / 12%));
+        background: linear-gradient(transparent, color-mix(in srgb, var(--pss-gold) 12%, transparent));
         box-shadow: inset 0 -2px 0 var(--pss-gold-soft);
       }
     }
@@ -1003,7 +1146,7 @@
     color: var(--pss-text);
     &:focus { outline: 1px solid var(--pss-gold-soft); }
   }
-  .tab input:not([type="checkbox"], [type="radio"], .item-name-input) { background-color: rgb(255 235 200 / 5%); }
+  .tab input:not([type="checkbox"], [type="radio"], .item-name-input) { background-color: color-mix(in srgb, var(--pss-text) 5%, transparent); }
   select:not(.pf-rank) {
     background-color: var(--pss-raised);
     border: 1px solid var(--pss-gold-dim);
@@ -1030,7 +1173,7 @@
 
   /* Expanded item descriptions sit on translucent white by default. */
   .item-summary {
-    background: rgb(185 143 78 / 9%);
+    background: color-mix(in srgb, var(--pss-gold-soft) 9%, transparent);
     border-color: var(--pss-line);
   }
   .content-link, .inline-roll, .inline-check {
@@ -1041,7 +1184,7 @@
   }
 
   .actions-list > li.action, .actions-list > li.strike { border-image: linear-gradient(var(--pss-line), var(--pss-line)) 1; }
-  .button-group > .tag { box-shadow: inset 0 0 0 1px rgb(217 164 65 / 22%); }
+  .button-group > .tag { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pss-gold) 22%, transparent); }
   .button-group > button.tag:hover { box-shadow: inset 0 0 0 1px var(--pss-gold); }
   .auxiliary-actions button, button.use-action {
     border-color: var(--pss-gold-dim);
@@ -1071,7 +1214,7 @@
   .xdy-pf2e-workbench-rarity-rare { --color-rarity-rare: var(--pss-rare); --rarity-rare: var(--pss-rare); }
   .xdy-pf2e-workbench-rarity-unique { --color-rarity-unique: var(--pss-unique); --rarity-unique: var(--pss-unique); }
   .item-controls :is(.invested, .item-carry-type) {
-    color: #7d7060;
+    color: color-mix(in srgb, var(--pss-text-dim) 70%, var(--pss-black));
     &.active { color: var(--pss-gold); }
   }
   .item-controls .item-carry-type .fa-inverse { color: var(--pss-black); }
@@ -1085,7 +1228,7 @@
   /* Spellcasting */
   .cast-spell:disabled, .cast-spell[disabled], [data-slot-expended] .cast-spell { background: var(--pss-raised); color: var(--pss-text-dim); border-color: var(--pss-line); }
   .directory-list .action-header {
-    background: linear-gradient(90deg, #3a2a14, #1e160c);
+    background: linear-gradient(90deg, var(--pss-fill), var(--pss-raised));
     border-radius: 0;
     box-shadow: inset 0 0 0 1px var(--pss-gold-dim);
     h3 input.item-name-input { background: none; font-family: var(--pss-display); color: var(--pss-gold); }
@@ -1172,7 +1315,9 @@
         padding: 0;
         > span, > em, &.active::after { display: none; }
       }
-      nav.pss-nav > .manage-tabs { left: calc(50% - 16px); }
+      nav.pss-nav > .manage-tabs,
+      &:has(.pss-tools > [data-action="rest"]) nav.pss-nav > .manage-tabs { left: calc(50% - 16px); }
+      .pss-theme-menu { bottom: 10px; left: calc(100% + 6px); }
       .pss-tools {
         flex-direction: column;
         align-items: center;

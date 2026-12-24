@@ -38,6 +38,33 @@ const CONDITION_ICONS = {
   doomed: "fa-hourglass-half",
 };
 
+/** Palettes defined in sheet.css, by slug, with the i18n key of each name. */
+const THEMES = Object.fromEntries(
+  ["gilded", "crimson", "arcane", "verdant", "frost", "obsidian"].map((slug) => [
+    slug,
+    `PF2E_STYLED_SHEET.themes.${slug}`,
+  ])
+);
+
+/** The user's theme, or the default if the stored one no longer exists. */
+function currentTheme() {
+  const theme = getSetting("theme", "gilded");
+  return theme in THEMES ? theme : "gilded";
+}
+
+/** Recolours every open sheet in place, so that unsaved text and scroll survive. */
+function applyTheme() {
+  const theme = currentTheme();
+  for (const app of Object.values(ui.windows ?? {})) {
+    const form = (app.element?.[0] ?? app.element)?.querySelector?.("form.pss-sheet");
+    if (!form) continue;
+    form.dataset.pssTheme = theme;
+    for (const choice of form.querySelectorAll(".pss-theme")) {
+      choice.setAttribute("aria-checked", String(choice.dataset.pssTheme === theme));
+    }
+  }
+}
+
 function injectStyles() {
   const version = game.modules.get(MODULE_ID)?.version ?? "0";
   for (const path of STYLESHEETS) {
@@ -91,6 +118,18 @@ function getSetting(key, fallback) {
  * which is a worse experience than being told to reload.
  */
 function registerSettings() {
+  // Per client: a player's choice of colours is theirs. The sheet's palette button sets
+  // the same setting.
+  game.settings.register(MODULE_ID, "theme", {
+    name: "PF2E_STYLED_SHEET.settings.theme.name",
+    hint: "PF2E_STYLED_SHEET.settings.theme.hint",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: THEMES,
+    default: "gilded",
+    onChange: applyTheme,
+  });
   game.settings.register(MODULE_ID, "makeDefault", {
     name: "PF2E_STYLED_SHEET.settings.makeDefault.name",
     hint: "PF2E_STYLED_SHEET.settings.makeDefault.hint",
@@ -229,6 +268,20 @@ function registerSheet(phase) {
         nav.addEventListener("click", mirror);
       }
 
+      const themes = html.querySelector(".pss-themes");
+      const choose = (event) => {
+        const choice = event.target.closest(".pss-theme");
+        if (!choice || (event.type === "keydown" && event.key !== "Enter")) return;
+        event.preventDefault();
+        themes.open = false;
+        game.settings.set(MODULE_ID, "theme", choice.dataset.pssTheme);
+      };
+      themes?.addEventListener("click", choose);
+      themes?.addEventListener("keydown", choose);
+      html.addEventListener("pointerdown", (event) => {
+        if (themes?.open && !themes.contains(event.target)) themes.open = false;
+      });
+
       if (!this.isEditable) return;
 
       for (const button of html.querySelectorAll("[data-pss-step]")) {
@@ -268,6 +321,8 @@ function registerSheet(phase) {
       const land = data.speeds?.find((s) => s.slug === "land");
 
       data.pss = {
+        theme: currentTheme(),
+        themes: THEMES,
         hpPct: Math.round(Math.min(Math.max(hpRatio, 0), 1) * 100),
         hpLow: hp.max > 0 && hpRatio <= 0.25,
         speed: { value: land?.value ?? 0, breakdown: land?.breakdown ?? "" },

@@ -3,6 +3,10 @@
     "sheetName": "PF2e Styled Character Sheet",
     "editBoosts": "Edit Attribute Boosts",
     "settings": {
+      "theme": {
+        "name": "Sheet theme",
+        "hint": "Colours of the styled character sheet. Applies to you only, and can also be changed from the palette button on the sheet."
+      },
       "makeDefault": {
         "name": "Use as default character sheet",
         "hint": "Makes this the default sheet for all player characters. Actors that already have a sheet explicitly set keep that one — switch those individually from the sheet's Sheet button. Takes effect after a reload."
@@ -10,6 +14,14 @@
     },
     "notifications": {
       "registerFailed": "PF2e Styled Character Sheet could not attach to the system's character sheet. See the console (F12) for the list of sheet classes it did find."
+    },
+    "themes": {
+      "gilded": "Gilded",
+      "crimson": "Crimson",
+      "arcane": "Arcane",
+      "verdant": "Verdant",
+      "frost": "Frost",
+      "obsidian": "Obsidian"
     }
   }
 }
