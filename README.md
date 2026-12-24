@@ -99,6 +99,20 @@ Pick one from the palette button at the foot of the sheet's navigation, or in *G
 Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same setting, kept
 per browser, so each player chooses their own.
 
+### NPC sheets
+
+*NPC sheet theme*, in the same settings, puts any of these themes on PF2e's own NPC sheets,
+including the simple sheet, the reduced one that players see, and the loot view of a dead
+NPC. It is separate from the character sheet's theme and starts at *None*, which leaves
+those sheets exactly as PF2e made them. Only colours and fonts change, not the layout. It
+is also per browser, and does not affect chat.
+
+The module does not replace the NPC sheet: it adds a class and a theme attribute when one
+is rendered (`applyNPCTheme` in `scripts/module.js`), and section 10 of `styles/sheet.css`
+does the rest.
+
+### Adding a theme
+
 A theme is a block of `--pss-*` variables under `[data-pss-theme="…"]` in
 `styles/sheet.css`. To add one, copy a block, add its slug to `THEME_GROUPS` in
 `scripts/module.js`, and name it under `themes` in `lang/en.json`. A light theme also

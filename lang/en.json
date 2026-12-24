@@ -7,6 +7,11 @@
         "name": "Sheet theme",
         "hint": "Colours of the styled character sheet. Applies to you only, and can also be changed from the palette button on the sheet."
       },
+      "npcTheme": {
+        "name": "NPC sheet theme",
+        "hint": "Colours for the system's NPC sheets, chosen separately from the character sheet's theme. Their layout stays the same. Applies to you only.",
+        "none": "None (PF2e's own look)"
+      },
       "syncChat": {
         "name": "Use the same theme for chat",
         "hint": "Choosing a sheet theme also sets the theme of PF2e Styled Chat. Applies to you only."

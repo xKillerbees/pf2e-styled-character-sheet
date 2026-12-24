@@ -56,10 +56,19 @@ const THEMES = Object.fromEntries(
     .map((slug) => [slug, `PF2E_STYLED_SHEET.themes.${slug}`])
 );
 
+/** The setting's value for an NPC sheet that looks the way PF2e made it. */
+const NO_THEME = "none";
+
 /** The user's theme, or the default if the stored one no longer exists. */
 function currentTheme() {
   const theme = getSetting("theme", "gilded");
   return theme in THEMES ? theme : "gilded";
+}
+
+/** The user's theme for NPC sheets, or null for none. */
+function currentNPCTheme() {
+  const theme = getSetting("npcTheme", NO_THEME);
+  return theme in THEMES ? theme : null;
 }
 
 /**
@@ -109,6 +118,36 @@ function refreshSheets() {
     }
     form.querySelector(".pss-theme-sync")?.setAttribute("aria-checked", String(getSetting("syncChat", true)));
   }
+}
+
+/**
+ * Puts the theme for NPCs on one of the system's NPC sheets, or takes it off.
+ *
+ * It goes on the window's content rather than the form, because Foundry replaces the form
+ * on each render. The sheet itself is left alone, so whatever it can do is unaffected.
+ */
+function applyNPCTheme(app) {
+  if (app?.actor?.type !== "npc") return;
+  const el = app.element?.[0] ?? app.element;
+  const content = el?.querySelector?.(".window-content");
+  if (!content || !el.classList.contains("npc")) return;
+  const theme = currentNPCTheme();
+  el.classList.toggle("pf2e-styled-sheet", !!theme);
+  content.classList.toggle("pss-npc", !!theme);
+  if (!theme) {
+    delete content.dataset.pssTheme;
+    delete content.dataset.pssInk;
+    content.style.removeProperty("--pss-player");
+    return;
+  }
+  const { colour, ink } = playerColour(app.actor);
+  content.dataset.pssTheme = theme;
+  content.dataset.pssInk = ink;
+  content.style.setProperty("--pss-player", colour);
+}
+
+function refreshNPCSheets() {
+  for (const app of Object.values(ui.windows ?? {})) applyNPCTheme(app);
 }
 
 function onThemeChange() {
@@ -180,6 +219,16 @@ function registerSettings() {
     choices: THEMES,
     default: "gilded",
     onChange: onThemeChange,
+  });
+  game.settings.register(MODULE_ID, "npcTheme", {
+    name: "PF2E_STYLED_SHEET.settings.npcTheme.name",
+    hint: "PF2E_STYLED_SHEET.settings.npcTheme.hint",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: { [NO_THEME]: "PF2E_STYLED_SHEET.settings.npcTheme.none", ...THEMES },
+    default: NO_THEME,
+    onChange: refreshNPCSheets,
   });
   game.settings.register(MODULE_ID, "syncChat", {
     name: "PF2E_STYLED_SHEET.settings.syncChat.name",
@@ -463,13 +512,16 @@ function registerSheet(phase) {
 }
 
 Hooks.on("updateUser", (_user, changes) => {
-  if ("color" in changes || "character" in changes) refreshSheets();
+  if (!("color" in changes || "character" in changes)) return;
+  refreshSheets();
+  refreshNPCSheets();
 });
 
+// Called for every subclass of ActorSheet, on each render.
+Hooks.on("renderActorSheet", (app) => applyNPCTheme(app));
+
 /** Lists the themes under headings, which the setting's plain list of choices cannot express. */
-Hooks.on("renderSettingsConfig", (_app, element) => {
-  const root = element?.[0] ?? element;
-  const select = root?.querySelector?.(`select[name="${MODULE_ID}.theme"]`);
+function groupThemes(select) {
   if (!select || select.querySelector("optgroup")) return;
   const selected = select.value;
   const options = new Map([...select.options].map((option) => [option.value, option]));
@@ -480,6 +532,14 @@ Hooks.on("renderSettingsConfig", (_app, element) => {
     select.append(optgroup);
   }
   select.value = selected;
+}
+
+Hooks.on("renderSettingsConfig", (_app, element) => {
+  const root = element?.[0] ?? element;
+  const select = root?.querySelector?.(`select[name="${MODULE_ID}.theme"]`);
+  if (!select) return;
+  groupThemes(select);
+  groupThemes(root.querySelector(`select[name="${MODULE_ID}.npcTheme"]`));
 
   // Saving this window writes every setting in it, so a chat theme left showing its old
   // value would undo the sync. Moving it along also lets the user see it, and change it.

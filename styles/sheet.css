@@ -2,7 +2,8 @@
  * PF2e Styled Character Sheet
  *
  * Everything is scoped to `form.pss-sheet` inside `.pf2e-styled-sheet`, so the system
- * sheet on another actor, and the limited view, are untouched.
+ * sheet on another actor, and the limited view, are untouched. The exception is NPC
+ * sheets while the user has a theme for them: see section 10.
  *
  * Loaded as an unlayered <link> by scripts/module.js. Foundry and the system keep their
  * CSS in cascade layers, and unlayered rules beat layered ones whatever their
@@ -11,6 +12,7 @@
  *   1. Fonts and palette      4. Portrait            7. System tabs
  *   2. Window and frame       5. Content column      8. Filled headings
  *   3. Rail                   6. Character panel      9. Narrow windows
+ *                                                    10. NPC sheets
  */
 
 /* ------------------------------------------------------------------ */
@@ -249,6 +251,7 @@
    styles/chat.css in that module. */
 /* The player's colour on parchment */
 .pf2e-styled-sheet [data-pss-theme="classic"] {
+  --pss-critical: #185a2b;
   --pss-black: #e4dfd9;
   --pss-panel: #efebe6;
   --pss-raised: #d3cabd;
@@ -434,6 +437,7 @@
   --pss-title: var(--serif);
 }
 .pf2e-styled-sheet [data-pss-theme="discorddark"] {
+  --pss-fumble: #ffaaaa;
   --pss-black: #313338;
   --pss-panel: #2b2d31;
   --pss-raised: #3c3f45;
@@ -509,7 +513,7 @@
   --pss-title: var(--serif);
 }
 
-.pf2e-styled-sheet form.pss-sheet {
+.pf2e-styled-sheet :is(form.pss-sheet, section.pss-npc) {
   /*
    * The system's own variables. It is designed for dark ink on parchment, so its text and
    * surface colours all have to swap ends. Prefer adding a variable here over writing a
@@ -1473,7 +1477,7 @@
  * The panels' markup and layout belong to PF2e. Only what the variables above cannot
  * reach is restyled here.
  */
-.pf2e-styled-sheet form.pss-sheet .sheet-content {
+.pf2e-styled-sheet :is(form.pss-sheet .sheet-content, section.pss-npc) {
   /* Section headings */
   section.major > header,
   section.major > .subsection > header {
@@ -1518,7 +1522,7 @@
     &:focus { outline: 1px solid var(--pss-gold-soft); }
   }
   .tab input:not([type="checkbox"], [type="radio"], .item-name-input) { background-color: color-mix(in srgb, var(--pss-text) 5%, transparent); }
-  select:not(.pf-rank) {
+  select:not(.pf-rank, .tag) {
     background-color: var(--pss-raised);
     border: 1px solid var(--pss-gold-dim);
     option { background-color: var(--pss-raised); color: var(--pss-text); }
@@ -1645,7 +1649,7 @@
  * `--pss-player` and `data-pss-ink`, whether light or dark text reads better on it, are
  * set by module.js.
  */
-.pf2e-styled-sheet form.pss-sheet {
+.pf2e-styled-sheet :is(form.pss-sheet, section.pss-npc) {
   --pss-band-ink: #fff;
   --pss-band-halo: 0 1px 2px rgb(0 0 0 / 70%);
   &[data-pss-ink="dark"] { --pss-band-ink: #16110d; --pss-band-halo: none; }
@@ -1687,6 +1691,11 @@
     .pss-identity { background: var(--pss-band); color: var(--pss-band-ink); }
     .pss-rail .pss-identity > div { color: inherit; text-shadow: var(--pss-band-halo); }
     .pss-rail > .pss-ornament { display: none; }
+    .npc-body > :is(header, .npc-sheet-header) > .name {
+      background: var(--pss-band);
+      border-bottom: 1px solid var(--pss-gold-dim);
+      .name-value, .level-label, .level { color: var(--pss-band-ink); text-shadow: var(--pss-band-halo); }
+    }
   }
   &[data-pss-theme="stainedglass"] {
     --pss-band:
@@ -1798,4 +1807,148 @@
     }
     .pss-attributes .pss-abilities { grid-template-columns: repeat(3, 1fr); }
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. NPC sheets                                                      */
+/* ------------------------------------------------------------------ */
+
+/*
+ * These stay the system's own sheets, in the system's layout, and take only a theme's
+ * colours and fonts. module.js puts `pss-npc` and `data-pss-theme` on the window's content
+ * if the user has chosen a theme for NPCs; with "None" nothing here matches. The mappings
+ * of the system's variables, and the rules for its tabs, are shared with the character sheet.
+ */
+.pf2e-styled-sheet section.pss-npc {
+  --color-pf-primary: var(--pss-fill);        /* a background here, under light text */
+  --color-pf-primary-dark: var(--pss-gold-dim);
+  --color-pf-primary-darker: var(--pss-gold);
+  --color-pf-text-adjusted-higher: var(--pss-critical);
+  --color-pf-text-adjusted-lower: var(--pss-fumble);
+  --color-text-dark-inactive: var(--pss-text-dim);
+
+  background: var(--pss-page);
+  color: var(--pss-text);
+  color-scheme: var(--pss-scheme);
+
+  & * {
+    scrollbar-color: var(--pss-gold-dim) transparent;
+    scrollbar-width: thin;
+  }
+  > form {
+    --faded-border-color: var(--pss-gold-dim);
+    --color-pf-inventory-header-bg: var(--pss-fill-low);
+  }
+  h1, h2, h3, h4 { border-color: var(--pss-gold-dim); }
+  hr { border-color: var(--pss-line); }
+
+  /* Fields. The system marks numbers changed by effects or by elite and weak. */
+  input:not([type="checkbox"], [type="radio"]) {
+    box-shadow: none;
+    border-color: transparent;
+    &:hover:not(:focus, :read-only) { border-color: var(--pss-line); }
+    &.adjusted-higher:not(:focus) { color: var(--pss-critical); }
+    &.adjusted-lower:not(:focus) { color: var(--pss-fumble); }
+  }
+  tagify-tags, tags.tagify { background: none; border-color: transparent; box-shadow: none; }
+  select.tag { color: #f6ead6; }
+
+  /* Name and level */
+  .npc-body > :is(header, .npc-sheet-header) > .name {
+    align-items: center;
+    padding: 2px 6px;
+    font-family: var(--pss-name-font);
+    font-size: 1.4rem;
+    .name-value { color: var(--pss-bright); }
+    .level-label { font-size: 1.05rem; color: var(--pss-gold); white-space: nowrap; }
+    input { background: none; font-family: inherit; }
+  }
+  .adjustments .adjustment {
+    border-color: var(--pss-gold-dim);
+    &.active { background: var(--pss-fill); color: var(--pss-bright); }
+    &:not(.active) { background: var(--pss-raised); color: var(--pss-text-dim); }
+  }
+
+  /* Tabs */
+  nav.sheet-tabs {
+    border-color: var(--pss-gold-dim);
+    font-family: var(--pss-display);
+    > .item {
+      color: var(--pss-text);
+      &.empty { color: var(--pss-text-dim); }
+      &:hover { color: var(--pss-gold); text-shadow: none; }
+      &.active { color: var(--pss-gold); text-shadow: none; box-shadow: inset 0 -2px 0 var(--pss-gold-soft); }
+    }
+  }
+
+  /* Sidebar */
+  .sidebar .subsection {
+    header label { color: var(--pss-text); > i { color: var(--pss-gold-soft); } }
+    header label.empty { color: var(--pss-text-dim); }
+    &.shield .raise-shield { color: var(--pss-text); &.raised { color: var(--pss-gold); } }
+    &.shield.broken, &.shield.broken .shield-label { color: var(--pss-text-dim); }
+    .value0, .value0 input { color: var(--pss-text-dim); border-color: var(--pss-line); }
+  }
+  a.roll:not(.inline-roll):hover { color: var(--pss-bright); }
+
+  /* Boxes */
+  .sheet-body .section-container {
+    .section-header {
+      background: linear-gradient(90deg, var(--pss-fill), var(--pss-raised));
+      border-color: var(--pss-gold-dim);
+      color: var(--pss-gold);
+      h4 { font-family: var(--pss-display); letter-spacing: 0.04em; }
+    }
+    .section-body { border-color: var(--pss-gold-dim); }
+    &.recall-knowledge .section-header .breakdown {
+      background: var(--pss-raised);
+      box-shadow: inset 0 0 0 1px var(--pss-gold-dim);
+      color: var(--pss-text);
+      &:hover { color: var(--pss-gold); }
+    }
+  }
+  .sheet-body .actions-list li.action .button-group {
+    button, button.use-action {
+      background: var(--pss-raised);
+      box-shadow: inset 0 0 0 1px var(--pss-gold-dim);
+      color: var(--pss-text);
+      &:hover { box-shadow: inset 0 0 0 1px var(--pss-gold); color: var(--pss-gold); text-shadow: none; }
+    }
+    /* Dark in every theme, like the tags */
+    .damage button { background: var(--color-bg-trait); color: #f6ead6; }
+  }
+
+  /* Spells */
+  .entries-list .spellcasting-entry {
+    border-color: var(--pss-gold-dim);
+    .header {
+      background: linear-gradient(90deg, var(--pss-fill), var(--pss-raised));
+      color: var(--pss-gold);
+      h4.name input { background: none; color: var(--pss-gold); font-family: var(--pss-display); }
+      .inline-field :is(.attack-input, .dc-input) { background: var(--pss-black); }
+    }
+  }
+  ol.spell-list > li {
+    &:nth-child(odd) { background-color: color-mix(in srgb, var(--pss-gold-soft) 7%, transparent); }
+    &.header-row { background: var(--pss-raised); border-color: var(--pss-line); }
+    :is(.header-row &, .uses) input, &.header-row input { background: var(--pss-black); border-color: var(--pss-gold-dim); color: var(--pss-text); }
+    button.cast-spell { background: var(--pss-raised); border-color: var(--pss-gold-dim); color: var(--pss-text); }
+    &[data-slot-expended] :is(h4, button.cast-spell) { color: var(--pss-text-dim); }
+  }
+  button.spellcasting-create {
+    background: var(--pss-raised);
+    border: 1px solid var(--pss-gold-dim);
+    color: var(--pss-gold);
+    &:hover { border-color: var(--pss-gold); box-shadow: none; }
+  }
+
+  /* Notes */
+  .notes-section {
+    > h4 { color: var(--pss-gold); font-family: var(--pss-display); }
+    .notes-text, .effects { color: var(--pss-text); }
+    .editor .editor-edit { background: var(--pss-raised); color: var(--pss-gold); }
+  }
+
+  /* The summary of a dead NPC that players loot */
+  form.dead .profile { background-color: var(--pss-raised); border-color: var(--pss-gold-dim); }
 }
