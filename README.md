@@ -6,6 +6,18 @@ rail for navigation, and a dark gilded frame with ornate corner bracketing.
 **Rolls, strikes, spells, feats and inventory are the system's own.** This is a reskin
 of the frame, not a reimplementation.
 
+![The Character tab in the Gilded theme](screenshots/character.png)
+
+| Actions, in Crimson | Spellcasting, in Arcane | Inventory, in Parchment |
+|---|---|---|
+| [![Actions tab](screenshots/actions.png)](screenshots/actions.png) | [![Spellcasting tab](screenshots/spellcasting.png)](screenshots/spellcasting.png) | [![Inventory tab](screenshots/inventory.png)](screenshots/inventory.png) |
+
+There are [22 themes](#themes), and they can be used on [NPC sheets](#npc-sheets) too.
+
+<sub>Screenshots are of a made-up character in a preview page outside Foundry, so small details may
+differ in your world. The character art and icons in them come from the PF2e system and belong to their
+owners; they are not part of this module.</sub>
+
 ## Install
 
 Foundry → *Add-on Modules* → *Install Module* → **Manifest URL**:
@@ -85,6 +97,8 @@ moves under the navigation; below 660px it is hidden and the navigation becomes 
 
 ## Themes
 
+![All 22 themes](screenshots/themes.png)
+
 - **Player colours:** Player Colours and Player Colours, Night, with headings in the colour of the character's player
 - **Dark:** Gilded (the default), Crimson, Arcane, Verdant, Frost, Obsidian
 - **Light:** Parchment, Rulebook, Marble
@@ -100,6 +114,8 @@ Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same set
 per browser, so each player chooses their own.
 
 ### NPC sheets
+
+![An NPC sheet in Crimson, Rulebook and Frost](screenshots/npc.png)
 
 *NPC sheet theme*, in the same settings, puts any of these themes on PF2e's own NPC sheets,
 including the simple sheet, the reduced one that players see, and the loot view of a dead
@@ -169,8 +185,9 @@ pf2e-styled-character-sheet/
 ├── templates/character-sheet.hbs     the frame; content is PF2e's own partials
 ├── styles/sheet.css                  dark gilded treatment, scoped to the sheet
 ├── fonts/                            Cinzel and Cinzel Decorative, with their licences
+├── screenshots/                      for this page only, not in the release
 └── lang/en.json
 ```
 
-MIT; the fonts are under the SIL Open Font License. No system code or assets are redistributed; PF2e's partials are referenced at
+MIT; the fonts are under the SIL Open Font License. No system code or assets are redistributed in the module; PF2e's partials are referenced at
 runtime, not copied.
