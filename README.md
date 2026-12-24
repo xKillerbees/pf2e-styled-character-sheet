@@ -3,8 +3,8 @@
 An alternate Pathfinder 2e character sheet: a portrait as the centre column, an icon
 rail for navigation, and a dark gilded frame with ornate corner bracketing.
 
-**Every roll, strike, spell, feat and inventory action behaves exactly as it does on
-the system sheet.** This is a reskin of the frame, not a reimplementation.
+**Rolls, strikes, spells, feats and inventory are the system's own.** This is a reskin
+of the frame, not a reimplementation.
 
 ## Install
 
@@ -27,8 +27,7 @@ back per-actor at any time.
 ## How it works
 
 The design decision that makes this maintainable: it **subclasses the system's own
-`CharacterSheetPF2e`** and overrides exactly one thing — `get template()`. Every
-behaviour is inherited untouched, and the replacement template re-includes PF2e's own
+`CharacterSheetPF2e`** and swaps the template. The replacement re-includes PF2e's own
 tab partials verbatim:
 
 ```hbs
@@ -46,13 +45,16 @@ one was missed.
 
 ### Contracts that must not be broken
 
-If you edit `templates/character-sheet.hbs`, three things are load-bearing:
+If you edit `templates/character-sheet.hbs`, these are load-bearing:
 
 | | why |
 |---|---|
 | `crb-style` on the `<form>` | the system's partials are styled through it |
-| `nav.sheet-navigation` + `.sheet-content` | the tab controller is configured with exactly those selectors (`sheet.ts` → `defaultOptions.tabs`) |
+| `nav.sheet-navigation` + `.sheet-content` | the tab controller is configured with exactly those selectors |
+| `.panel-title` and `a[data-action=manage-tabs]` as direct children of the nav | the system looks them up while rendering, and throws without the title |
 | `data-tab` values | must match the tab partials' own names |
+| `sidebar` on `.pss-attributes` | the system finds the initiative link through `.sidebar`, to disable it outside an encounter |
+| one field per `name` | Foundry submits duplicates as an array |
 
 `limited`-permission actors deliberately fall through to the system's own limited
 sheet. That view is intentionally reduced, and reimplementing it risks showing data
@@ -74,9 +76,12 @@ Inside the tab partials, only **variable overrides** are used wherever the syste
 exposes one. Prefer adding a variable override over writing a rule against PF2e's
 internal markup — the latter is what makes custom sheets rot across releases.
 
-The corner brackets are eight background gradients rather than pseudo-elements:
-`::before`/`::after` only give two corners, the panels need four, and both pseudos
-stay free for content. The whole motif scales from `--pss-bracket`.
+The corner brackets (`.pss-bracketed`) are eight background gradients rather than
+pseudo-elements: `::before`/`::after` only give two corners, the panels need four, and
+both pseudos stay free for content. `--arm` sets their length.
+
+The sheet adapts to its window through a container query. Below 940px the portrait
+moves under the navigation; below 660px it is hidden and the navigation becomes icons.
 
 ## Palette
 
@@ -84,65 +89,43 @@ Change these at the top of `styles/sheet.css`:
 
 | variable | |
 |---|---|
-| `--pss-gold` `#c9a227` | active nav, headings, level numeral |
-| `--pss-gold-soft` `#b08d4f` | corner brackets, borders |
-| `--pss-panel` `#14100d` | panel fill |
-| `--pss-blood` `#7c1f1f` | HP bar |
-| `--pss-serif` | display face; falls back through Trajan / Palatino / Georgia |
+| `--pss-gold` `#d9a441` | headings, level, highlights |
+| `--pss-gold-soft` `#b98f4e` | corner brackets, icons |
+| `--pss-gold-dim` `#6b5128` | rules and borders |
+| `--pss-panel` `#0d0b09` | panel fill |
+| `--pss-blood` `#8f2222` | HP bar and conditions |
+| `--pss-rank-0` to `--pss-rank-4` | untrained to legendary |
+| `--pss-display`, `--pss-title` | Cinzel and Cinzel Decorative, bundled in `fonts/` |
 
 `hotReload` is declared for `.css` and `.hbs`, so edits apply without restarting
 Foundry.
 
-## Status
-
-**v0.3.0 — running in a live world.** Frame, navigation rail, full-height portrait
-column, panel treatment and the bespoke stat tiles are all in place, with the tab
-contents rendering as the system's own inside the new frame.
-
-Three things were fixed after first contact with a real world, each worth knowing
-about before editing:
+## Editing notes
 
 1. **Registration is a hook race.** PF2e calls `registerSheets()` from inside its own
    `Hooks.once("setup")`, and Foundry evaluates module scripts *before* the system's —
    so a module's `setup` listener fires first and finds the registry empty.
    Registration is attempted at `setup` and retried at `ready`.
 2. **The sheet label must be localised at registration.** Foundry does not localise
-   that field, so passing an i18n key put the literal key in the sheet picker.
-3. **`crb-style` is also the frame**, not just partial styling — see the note at the
-   top of `styles/sheet.css`. Left active it placed this template's children into the
-   system's named grid areas and painted parchment behind them.
+   that field, so passing an i18n key puts the literal key in the sheet picker.
+3. **`crb-style` is also a layout**, not just partial styling. It assigns the system's
+   named grid areas to elements such as `aside`, so the frame resets `grid-area`.
 
-### Stat tiles
+### The Character tab
 
-The tiles across the top of the right column are the only markup in this sheet not
-inherited from the system. They replace PF2e's sidebar rather than sitting beside it,
-because the reference puts these values in boxes and keeping both would duplicate
-every number.
+The panel above PF2e's own Character tab is this module's markup. It replaces the
+system's sidebar, so everything in that sidebar has to be offered here: defenses,
+hit points, stamina and resolve, conditions, saves, class DCs, immunities, weaknesses
+and resistances, senses, the initiative statistic and special resources.
 
-They stay functional by carrying the system's own hooks, copied from its
-`sidebar.hbs`: `data-action="roll-check"` with `data-statistic` for perception and
-each save, `data-action="roll-initiative"`, and the immunity/weakness/resistance
-editors. The handlers inherited from `CharacterSheetPF2e` fire exactly as they do
-natively. HP fields are plain named inputs, so they submit through the normal form
-path.
+Controls carry the system's own hooks, such as `data-action="roll-check"` with a
+`data-statistic`, so the inherited handlers run them. **If you add one, copy its hook
+from the system's `sidebar.hbs`**: without the right `data-action` it renders fine and
+does nothing when clicked.
 
-Values are read with the same expressions the system's own partials use
-(`data.attributes.ac.value`, `data.abilities`, `data.saves`, `data.perception.value`,
-`data.initiative.totalModifier`) rather than re-derived, so they cannot drift. Only
-speed, class DC and the HP bar percentage are computed in `getData`, under a `pss`
-namespace that cannot collide with the system's context.
-
-**If you add a tile, copy its hook from the system's `sidebar.hbs`.** A tile without
-the right `data-action` renders fine and silently does nothing when clicked.
-
-Known to still need work:
-
-- Inner tab tables are recoloured by variable only, so anything PF2e hardcodes will
-  still read light-on-light or dark-on-dark until it's found and overridden.
-- Dying/wounded pips and the XP bar are still only in the system header strip.
-- No compact/narrow layout beyond the 900px container query.
-
-Built against PF2e 8.4.0, Foundry v14.
+The exception is the − and + on dying, wounded and doomed, handled in `module.js`. The
+system's `adjust-condition-value` only increases on a left click, and treats anything
+other than dying as wounded.
 
 ## Layout
 
@@ -152,8 +135,9 @@ pf2e-styled-character-sheet/
 ├── scripts/module.js                 sheet subclass, registration, style injection
 ├── templates/character-sheet.hbs     the frame; content is PF2e's own partials
 ├── styles/sheet.css                  dark gilded treatment, scoped to the sheet
+├── fonts/                            Cinzel and Cinzel Decorative, with their licences
 └── lang/en.json
 ```
 
-MIT. No system code or assets are redistributed; PF2e's partials are referenced at
+MIT; the fonts are under the SIL Open Font License. No system code or assets are redistributed; PF2e's partials are referenced at
 runtime, not copied.

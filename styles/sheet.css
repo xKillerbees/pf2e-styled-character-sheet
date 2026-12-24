@@ -1,1384 +1,1061 @@
 /**
  * PF2e Styled Character Sheet
  *
- * Scoped entirely under `.pf2e-styled-sheet` (the app class added in
- * defaultOptions), so selecting the system sheet on another actor leaves it
- * completely untouched. Nothing here is global.
+ * Everything is scoped to `form.pss-sheet` inside `.pf2e-styled-sheet`, so the system
+ * sheet on another actor, and the limited view, are untouched.
  *
- * Injected as an unlayered <link> from scripts/module.js rather than declared in
- * module.json. Foundry v13+ puts manifest-declared styles in a CSS cascade layer,
- * and unlayered rules beat layered ones ahead of specificity — this has to override
- * the system's own sheet CSS, which applies throughout because the template reuses
- * PF2e's partials.
+ * Loaded as an unlayered <link> by scripts/module.js. Foundry and the system keep their
+ * CSS in cascade layers, and unlayered rules beat layered ones whatever their
+ * specificity: a plain selector is enough to override the system here.
  *
- * Deliberately restrained about what it restyles. The frame, panels, rail and
- * portrait are ours; inside the tab partials only colour and border are touched, and
- * layout is left to the system. Re-laying-out PF2e's inner tables would break on
- * every system release and is what makes custom sheets rot.
+ *   1. Fonts and palette      4. Portrait            7. System tabs
+ *   2. Window and frame       5. Content column      8. Narrow windows
+ *   3. Rail                   6. Character panel
  */
 
-.pf2e-styled-sheet {
-  /* Palette */
-  --pss-black: #0b0908;
-  --pss-panel: #14100d;
-  --pss-panel-2: #1b1613;
-  --pss-raised: #241d18;
-  --pss-gold: #c9a227;
-  --pss-gold-soft: #b08d4f;
-  --pss-gold-dim: #6b5426;
-  --pss-bronze: #8a6d3b;
-  --pss-text: #e8dcc4;
-  --pss-text-dim: #a89474;
-  --pss-blood: #7c1f1f;
-  --pss-blood-bright: #c0392b;
+/* ------------------------------------------------------------------ */
+/* 1. Fonts and palette                                                */
+/* ------------------------------------------------------------------ */
 
-  --pss-bracket: 16px;
-  --pss-hair: 1px;
-
-  /*
-   * Two faces, because the reference sets words and numbers differently.
-   *
-   * "Modesto Condensed" led this stack and is the single reason the caps never matched
-   * the mockup: it is Foundry's bundled *condensed* face, so every label came out
-   * narrow where the reference is wide and classical. Dropping it is the fix —
-   * reordering cannot help, because a fallback chain has no way to say "this face, but
-   * not condensed".
-   *
-   * Trajan and Cinzel are the reference's actual letterforms and are used when the
-   * machine has them. Neither is shipped here: bundling a font is a licensing decision,
-   * not a styling one, and Trajan in particular is not redistributable. The chain then
-   * falls to Palatino and Book Antiqua — the widest classical serifs that are on
-   * essentially every machine — before the generic serif.
-   */
-  --pss-display: "Trajan Pro", "Trajan Pro 3", Cinzel, "Palatino Linotype", "Book Antiqua",
-    Palatino, Georgia, serif;
-  --pss-numeral: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
-
-  /* Alias: the rules below were written against this name and all of them want the
-     display face. Kept so the two concerns stay separable later. */
-  --pss-serif: var(--pss-display);
+/* Cinzel and Cinzel Decorative, SIL Open Font License; see fonts/. */
+@font-face {
+  font-family: "PSS Cinzel";
+  src: url("../fonts/cinzel-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF;
 }
-
-/* ---------------------------------------- */
-/*  Neutralising the system's frame         */
-/* ---------------------------------------- */
-/*
- * `crb-style` is doing two jobs at once, and this sheet only wants one of them.
- * It carries the styling every tab partial depends on — which is why the template
- * keeps it — but it is also the frame itself (src/styles/actor/character/_index.scss):
- *
- *     .actor.sheet.character section.window-content .crb-style {
- *         display: grid;
- *         grid: "sidebar header"  4.625rem
- *               "sidebar nav"     minmax(min-content, max-content)
- *               "sidebar content" 1fr
- *               / 14.375rem 1fr;
- *         background: url(header.webp), url(background.webp);
- *         height: 100%;
- *     }
- *
- * Left alone, that grid places this template's restructured children into its own
- * named areas and paints the parchment behind them — the overlapping panels and the
- * large blank sheet. So the frame is switched off here while the partial styling is
- * kept.
- *
- * On the class repetition: that system rule is specificity 0-5-1, and its descendant
- * rules (`… .crb-style aside`) reach 0-5-2. Repeating `.pf2e-styled-sheet` five times
- * gives 0-6-2, which clears both. It is ugly but deterministic, and the weight stays
- * confined to this module's own class rather than leaking via `!important`.
- * The stylesheet is also injected unlayered, which independently beats the system's
- * layered CSS — belt and braces, since neither alone is worth relying on.
- */
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  section.window-content form.crb-style {
-  display: block;
-  grid: none;
-  grid-template: none;
-  grid-template-areas: none;
-  grid-template-columns: none;
-  grid-template-rows: none;
-  gap: 0;
-  background: none;
-  height: 100%;
+@font-face {
+  font-family: "PSS Cinzel";
+  src: url("../fonts/cinzel-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-
-/*
- * The frame children are no longer grid items, so their assigned areas are inert —
- * but the system also gives `aside` a fixed width and its own background, and the
- * nav a horizontal strip. Those are reset so the template's own columns govern.
- */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-frame > * {
-  grid-area: auto;
-}
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style aside {
-  grid-area: auto;
-  width: auto;
-  min-width: 0;
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style nav.sheet-navigation {
-  grid-area: auto;
-  position: static;
-  background: none;
-  border: none;
-  margin: 0;
-}
-
-/*
- * The reset above strips the nav's background so the system's horizontal strip stops
- * showing — but it is more specific than the `.pss-nav` styling further down, so it
- * was flattening this rail too and leaving the items floating with no panel. Restated
- * here at matching weight. Any styling for our own nav has to live at this
- * specificity, not in the ordinary section below.
- */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style nav.sheet-navigation.pss-nav {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: stretch;
-  gap: 2px;
-  padding: 8px 6px;
-  background: linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-panel) 100%);
-  border: var(--pss-hair) solid rgba(138, 109, 59, 0.3);
-  border-radius: 2px;
-  overflow-y: auto;
-  height: auto;
-}
-
-/*
- * The system renders each nav entry as a fixed 24px circular badge
- * (src/styles/actor/_nav.scss):
- *
- *     .item { width: 1.5rem; height: 1.5rem; border-radius: 50%;
- *             background-image: url(nav-item-inactive.webp);
- *             box-shadow: 0 0 0 1px …, 0 0 0 2px #9f725b, …; }
- *
- * This rail uses labelled rows instead, so the text overflowed a 24px box — the
- * clipped first letters and missing icons — and the box-shadow rings showed as stray
- * outlines around each entry. Every one of those properties has to be unset; styling
- * the row without clearing them leaves the badge underneath.
- */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style nav.sheet-navigation.pss-nav > a.item {
-  width: auto;
-  height: auto;
-  min-width: 0;
-  border-radius: 2px;
-  background-image: none;
-  box-shadow: none;
-  fill: currentColor;
-  overflow: visible;
-}
-
-/* The system header partial is built for a 4.625rem banner slot; contain it. */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-header-panel > header {
-  grid-area: auto;
-  position: static;
-  width: auto;
-  margin: 0;
-}
-
-/* ---------------------------------------- */
-/*  Window shell                            */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .window-content {
-  padding: 0;
-  background: radial-gradient(ellipse at 50% 0%, #1a1512 0%, var(--pss-black) 70%);
-  color: var(--pss-text);
-  overflow: hidden;
-  /* Establishes the query container the layout rules at the bottom size against.
-     A media query would measure the viewport; this sheet is resized by its window. */
-  container: pss-sheet / inline-size;
+@font-face {
+  font-family: "PSS Cinzel Decorative";
+  src: url("../fonts/cinzel-decorative-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
 }
 
 .pf2e-styled-sheet form.pss-sheet {
-  height: 100%;
-  overflow: hidden;
-}
-
-.pf2e-styled-sheet .pss-frame {
-  display: grid;
-  /* Portrait column is fixed rather than fractional: it holds one image, and letting
-     it flex made the image shrink on narrower windows, which is the whole look. */
-  /* Content floor is 360, not 420: with 218 + 300 + gaps + padding that puts the
-     three-column minimum at 918px, safely under the 940px breakpoint below. A wider
-     floor left a band where the columns overflowed instead of folding — which is
-     what shifted panels around while resizing. */
-  grid-template-columns: 218px 300px minmax(360px, 1fr);
-  gap: 10px;
-  padding: 10px;
-  height: 100%;
-  min-height: 0;
-}
-
-/*
- * Height has to be definite the whole way down to the tab content.
- *
- * The system styles the active tab as `.sheet-body .sheet-content > .tab.active
- * { display: flex; height: 100% }`. A percentage height resolves against the parent's
- * *definite* height, so any ancestor that sizes to its content collapses the tab to
- * nothing — the sheet then looks like the navigation has stopped working, because the
- * tabs do switch but there is nowhere for them to render. Every link in this chain
- * carries an explicit height or a flex basis with `min-height: 0` for that reason.
- */
-.pf2e-styled-sheet .pss-col-content > .pss-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto;
-}
-
-/* ---------------------------------------- */
-/*  Stat tiles                              */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .pss-stats {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-}
-
-.pf2e-styled-sheet .pss-tiles {
-  display: grid;
-  gap: 6px;
-}
-
-.pf2e-styled-sheet .pss-tiles-primary { grid-template-columns: repeat(4, 1fr); }
-.pf2e-styled-sheet .pss-tiles-abilities { grid-template-columns: repeat(6, 1fr); }
-
-.pf2e-styled-sheet .pss-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 7px 4px;
-  background: linear-gradient(180deg, var(--pss-raised) 0%, var(--pss-panel) 100%);
-  border: 1px solid rgba(138, 109, 59, 0.45);
-  border-radius: 2px;
-  text-decoration: none;
-}
-
-/* Numbers take the numeral face, not the display one. Trajan and Cinzel are
-   caps-only designs — their digits are serviceable but their proportions are built for
-   inscriptions, and at tile size they read as decoration rather than as values. */
-.pf2e-styled-sheet .pss-tile > b {
-  font-family: var(--pss-numeral);
-  font-size: 1.5rem;
-  line-height: 1.05;
-  color: var(--pss-text);
-  font-weight: normal;
-}
-
-.pf2e-styled-sheet .pss-tile > span {
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pss-text-dim);
-  text-align: center;
-  line-height: 1.2;
-  font-family: var(--pss-display);
-}
-
-/* Only the tiles that actually roll get affordances — the rest must not look clickable. */
-.pf2e-styled-sheet a.pss-tile-roll { cursor: pointer; }
-
-.pf2e-styled-sheet a.pss-tile-roll:hover {
-  border-color: var(--pss-gold);
-  box-shadow: 0 0 10px rgba(201, 162, 39, 0.28);
-}
-
-.pf2e-styled-sheet a.pss-tile-roll:hover > b { color: var(--pss-gold); }
-
-/*
- * Abilities read label / score / modifier, top to bottom, which is the reference's
- * order and the order the numbers are actually used in: the score names the attribute,
- * the modifier is what goes on the die.
- */
-.pf2e-styled-sheet .pss-tile-ability {
-  gap: 0;
-  padding: 6px 4px 5px;
-}
-
-.pf2e-styled-sheet .pss-ability-slug {
-  font-family: var(--pss-display);
-  font-size: 0.52rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pss-gold-soft);
-  line-height: 1.4;
-}
-
-.pf2e-styled-sheet .pss-tile-ability > b {
-  font-size: 1.45rem;
-  letter-spacing: 0.02em;
-}
-
-.pf2e-styled-sheet .pss-tile-ability > em {
-  font-family: var(--pss-numeral);
-  font-style: normal;
-  font-size: 0.72rem;
-  line-height: 1.1;
-  color: var(--pss-text-dim);
-}
-
-/* ---------------------------------------- */
-/*  Ornate rules and section headings       */
-/* ---------------------------------------- */
-/*
- * The reference separates every block with a hairline broken by a small lozenge rather
- * than running the line edge to edge. It is the motif that ties the sheet together, so
- * it is one class used in three places: the tab heading, the section headings, and on
- * its own as a divider.
- *
- * Built as a flex row where the rules are pseudo-elements that grow, so the lozenge
- * stays centred on the *text* regardless of how long the label is — a centred
- * background gradient would drift as the heading changed between tabs.
- */
-.pf2e-styled-sheet .pss-rule {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 2px 0 0;
-  font-weight: normal;
-  border: none;
-}
-
-.pf2e-styled-sheet .pss-rule::before,
-.pf2e-styled-sheet .pss-rule::after {
-  content: "";
-  flex: 1 1 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(138, 109, 59, 0.55));
-}
-
-.pf2e-styled-sheet .pss-rule::after {
-  background: linear-gradient(90deg, rgba(138, 109, 59, 0.55), transparent);
-}
-
-.pf2e-styled-sheet .pss-rule > span {
-  flex: 0 0 auto;
-  font-family: var(--pss-display);
-  text-transform: uppercase;
-  color: var(--pss-gold);
-  white-space: nowrap;
-}
-
-/* The tab heading, which is the largest piece of type on the sheet after the nameplate. */
-.pf2e-styled-sheet .pss-content-title {
-  flex: 0 0 auto;
-  margin: 4px 0 2px;
-}
-
-.pf2e-styled-sheet .pss-content-title > span {
-  font-size: 1.05rem;
-  letter-spacing: 0.28em;
-  /* Uppercase tracking pushes the last letter off its optical centre; the padding is
-     the standard correction so the word stays centred between its rules. */
-  padding-left: 0.28em;
-  text-shadow: 0 0 18px rgba(201, 162, 39, 0.35);
-}
-
-/* Empty until the nav title is mirrored in. Collapsed rather than left as two floating
-   rules around nothing, which is what a limited-permission actor would otherwise show. */
-.pf2e-styled-sheet .pss-content-title > span:empty { display: none; }
-.pf2e-styled-sheet .pss-content-title:has(> span:empty) { display: none; }
-
-.pf2e-styled-sheet .pss-section-title > span {
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
-  padding-left: 0.2em;
-  color: var(--pss-gold-soft);
-}
-
-/* ---------------------------------------- */
-/*  Ledger rows — saves, class DC           */
-/* ---------------------------------------- */
-/*
- * Rows rather than tiles. Three boxed saves side by side gave each one equal visual
- * weight and no room for the proficiency rank; the reference lists them, which reads
- * faster and leaves the rank inline where it belongs.
- */
-
-.pf2e-styled-sheet .pss-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.pf2e-styled-sheet .pss-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border-radius: 2px;
-  text-decoration: none;
-  color: var(--pss-text);
-}
-
-.pf2e-styled-sheet a.pss-row-roll { cursor: pointer; }
-
-.pf2e-styled-sheet a.pss-row-roll:hover {
-  background: rgba(201, 162, 39, 0.1);
-}
-
-.pf2e-styled-sheet a.pss-row-roll:hover .pss-row-value,
-.pf2e-styled-sheet a.pss-row-roll:hover .pss-row-label {
-  color: var(--pss-gold);
-}
-
-/* The gem marks the row without spending a colour on it — the reference uses a small
-   faceted dot, which a rotated square with a lit edge approximates closely enough. */
-.pf2e-styled-sheet .pss-gem {
-  flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, var(--pss-gold) 0%, var(--pss-gold-dim) 100%);
-  box-shadow: 0 0 5px rgba(201, 162, 39, 0.5);
-}
-
-.pf2e-styled-sheet .pss-row-label {
-  flex: 1 1 auto;
-  font-family: var(--pss-display);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pss-text);
-}
-
-/* Bronze measured 3.9:1 here, under the 4.5:1 floor this size of text needs. The dim
-   text colour keeps the rank subordinate to the label without going illegible. */
-.pf2e-styled-sheet .pss-rows .pf-rank {
-  flex: 0 0 auto;
-  font-family: var(--pss-display);
-  font-size: 0.54rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-style: normal;
-  color: var(--pss-text-dim);
-}
-
-.pf2e-styled-sheet .pss-row-value {
-  flex: 0 0 auto;
-  min-width: 2.4rem;
-  text-align: right;
-  font-family: var(--pss-numeral);
-  font-size: 1.05rem;
-  font-weight: normal;
-  line-height: 1;
-  color: var(--pss-text);
-}
-
-/* ---------------------------------------- */
-/*  Hit points                              */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .pss-hp-bar {
-  height: 14px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(138, 109, 59, 0.45);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.pf2e-styled-sheet .pss-hp-bar > span {
-  display: block;
-  height: 100%;
-  /* Gloss along the top edge, so the bar reads as a filled vessel rather than a block. */
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 45%),
-    linear-gradient(180deg, var(--pss-blood-bright), var(--pss-blood));
-  transition: width 240ms ease, box-shadow 240ms ease;
-}
-
-/*
- * At or below a quarter health the bar starts breathing. Chosen over a continuous
- * colour ramp because the job is to be noticed from across the table mid-combat —
- * a threshold reads instantly, a gradient does not. Honoured only when the viewer
- * has not asked for reduced motion.
- */
-.pf2e-styled-sheet .pss-hp.is-low .pss-hp-bar > span {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, transparent 45%),
-    linear-gradient(180deg, #ff5b4d, #c0392b);
-  box-shadow: 0 0 12px rgba(224, 60, 45, 0.85);
-  animation: pss-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes pss-pulse {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.35); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pf2e-styled-sheet .pss-hp.is-low .pss-hp-bar > span { animation: none; }
-  .pf2e-styled-sheet .pss-hp-bar > span,
-  .pf2e-styled-sheet .pss-xp-bar > span { transition: none; }
-}
-
-.pf2e-styled-sheet .pss-hp-fields {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 5px;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pss-text-dim);
-}
-
-.pf2e-styled-sheet .pss-hp-fields input {
-  width: 3.4rem;
-  text-align: center;
-  font-family: var(--pss-serif);
-  font-size: 0.95rem;
-}
-
-.pf2e-styled-sheet .pss-hp-max {
-  font-family: var(--pss-serif);
-  font-size: 0.95rem;
-  color: var(--pss-text);
-}
-
-.pf2e-styled-sheet .pss-hp-temp-label { margin-left: auto; }
-
-/* ---------------------------------------- */
-/*  Conditions: dying / wounded / doomed    */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .pss-conditions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.pf2e-styled-sheet .pss-condition {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 6px 4px;
-  background: linear-gradient(180deg, var(--pss-raised) 0%, var(--pss-panel) 100%);
-  border: 1px solid rgba(138, 109, 59, 0.35);
-  border-radius: 2px;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
-}
-
-/* A condition at zero is background information; one above zero should catch the eye. */
-.pf2e-styled-sheet .pss-condition.is-active {
-  border-color: rgba(192, 57, 43, 0.65);
-  box-shadow: 0 0 10px rgba(192, 57, 43, 0.25), inset 0 0 14px rgba(124, 31, 31, 0.25);
-}
-
-.pf2e-styled-sheet .pss-condition-name {
-  font-size: 0.56rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pss-text-dim);
-}
-
-.pf2e-styled-sheet .pss-condition.is-active .pss-condition-name { color: #e2a19a; }
-
-.pf2e-styled-sheet .pss-pips {
-  display: flex;
-  gap: 3px;
-}
-
-.pf2e-styled-sheet .pss-pip {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid var(--pss-bronze);
-  background: rgba(0, 0, 0, 0.4);
-}
-
-.pf2e-styled-sheet .pss-pip.filled {
-  background: radial-gradient(circle at 35% 30%, #d4564a, var(--pss-blood));
-  border-color: var(--pss-blood-bright);
-  box-shadow: 0 0 6px rgba(192, 57, 43, 0.6);
-}
-
-.pf2e-styled-sheet .pss-condition-value {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.58rem;
-  color: var(--pss-text-dim);
-}
-
-.pf2e-styled-sheet .pss-condition-value > a {
-  color: var(--pss-bronze);
-  cursor: pointer;
-  font-size: 0.55rem;
-  line-height: 1;
-}
-
-.pf2e-styled-sheet .pss-condition-value > a:hover { color: var(--pss-gold); }
-
-/* ---------------------------------------- */
-/*  Experience                              */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .pss-xp {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pss-text-dim);
-}
-
-.pf2e-styled-sheet .pss-xp-bar {
-  flex: 1 1 auto;
-  height: 6px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(138, 109, 59, 0.4);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.pf2e-styled-sheet .pss-xp-bar > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--pss-gold-dim), var(--pss-gold));
-  box-shadow: 0 0 8px rgba(201, 162, 39, 0.5);
-  transition: width 240ms ease;
-}
-
-.pf2e-styled-sheet .pss-xp input {
-  width: 3.6rem;
-  text-align: center;
-  font-family: var(--pss-serif);
-  font-size: 0.85rem;
-}
-
-.pf2e-styled-sheet .pss-xp-max { font-family: var(--pss-serif); font-size: 0.8rem; }
-
-/* ---------------------------------------- */
-/*  Defence editors                         */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .pss-defenses {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  padding-top: 2px;
-}
-
-.pf2e-styled-sheet .pss-defenses > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.58rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pss-text-dim);
-  cursor: pointer;
-}
-
-.pf2e-styled-sheet .pss-defenses > a:hover { color: var(--pss-gold); }
-.pf2e-styled-sheet .pss-defenses > a > i { color: var(--pss-bronze); }
-
-.pf2e-styled-sheet .pss-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-}
-
-/* ---------------------------------------- */
-/*  Panels and corner brackets              */
-/* ---------------------------------------- */
-/*
- * The brackets are eight gradients rather than pseudo-elements: ::before and ::after
- * only give two corners, and the panels need all four while keeping both pseudos
- * free for content. Each corner is one horizontal and one vertical bar, sized by
- * --pss-bracket, so the whole motif scales from one variable.
- *
- * They were drawn in `--pss-gold-soft` and read as almost nothing against the panel
- * fill — present in the stylesheet, invisible on screen, which is why the sheet looked
- * flat next to the reference. Now full gold, and the motif is shared with the inner
- * blocks: the reference frames the ability row, the vitals and each ledger separately,
- * and that repetition is most of what makes it look built rather than laid out.
- *
- * `--pss-fill` is the seam. The bracket geometry is written once and each consumer
- * supplies its own base layer through that variable.
- */
-
-.pf2e-styled-sheet .pss-panel,
-.pf2e-styled-sheet .pss-tiles-abilities,
-.pf2e-styled-sheet .pss-hp,
-.pf2e-styled-sheet .pss-conditions,
-.pf2e-styled-sheet .pss-rows {
-  --pss-fill: linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-panel) 100%);
-  position: relative;
-  border: var(--pss-hair) solid rgba(138, 109, 59, 0.35);
-  border-radius: 2px;
-  min-height: 0;
-
-  background-image:
-    var(--pss-fill),
-    linear-gradient(var(--pss-gold), var(--pss-gold)),
-    linear-gradient(var(--pss-gold), var(--pss-gold)),
-    linear-gradient(var(--pss-gold), var(--pss-gold)),
-    linear-gradient(var(--pss-gold), var(--pss-gold)),
-    linear-gradient(var(--pss-gold), var(--pss-gold)),
-    linear-gradient(var(--pss-gold), var(--pss-gold)),
-    linear-gradient(var(--pss-gold), var(--pss-gold)),
-    linear-gradient(var(--pss-gold), var(--pss-gold));
-  background-repeat: no-repeat;
-  background-size:
-    100% 100%,
-    var(--pss-bracket) 2px, 2px var(--pss-bracket),
-    var(--pss-bracket) 2px, 2px var(--pss-bracket),
-    var(--pss-bracket) 2px, 2px var(--pss-bracket),
-    var(--pss-bracket) 2px, 2px var(--pss-bracket);
-  background-position:
-    0 0,
-    4px 4px, 4px 4px,
-    calc(100% - 4px) 4px, calc(100% - 4px) 4px,
-    4px calc(100% - 4px), 4px calc(100% - 4px),
-    calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px);
-}
-
-/*
- * The inner blocks sit inside a panel that is already carrying the fill, so they take a
- * recessed one instead — the reference reads as boxes cut into the panel rather than
- * boxes stacked on it. Padding clears the bracket arms, which would otherwise cross
- * the content.
- */
-.pf2e-styled-sheet .pss-tiles-abilities,
-.pf2e-styled-sheet .pss-hp,
-.pf2e-styled-sheet .pss-conditions,
-.pf2e-styled-sheet .pss-rows {
-  --pss-fill: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.18) 100%);
-  border-color: rgba(138, 109, 59, 0.28);
-  padding: 9px;
-}
-
-/* ---------------------------------------- */
-/*  Left rail — identity                    */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .pss-identity {
-  flex: 0 0 auto;
-  padding: 18px 14px 14px;
-  text-align: center;
-}
-
-.pf2e-styled-sheet .pss-level {
-  width: 46px;
-  height: 46px;
-  margin: 0 auto 10px;
-  rotate: 45deg;
-  border: 1px solid var(--pss-gold-soft);
-  background: linear-gradient(135deg, var(--pss-raised), var(--pss-panel));
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0 12px rgba(201, 162, 39, 0.18);
-}
-
-.pf2e-styled-sheet .pss-level > span {
-  rotate: -45deg;
-  font-family: var(--pss-serif);
-  font-size: 1.35rem;
-  color: var(--pss-gold);
-  line-height: 1;
-}
-
-.pf2e-styled-sheet .pss-identity-name {
-  font-family: var(--pss-serif);
-  font-size: 1.05rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pss-text);
-  margin: 0 0 4px;
-  border: none;
-  line-height: 1.25;
-}
-
-.pf2e-styled-sheet .pss-identity-class {
-  font-family: var(--pss-serif);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-  color: var(--pss-gold-soft);
-}
-
-.pf2e-styled-sheet .pss-identity-ancestry {
-  font-style: italic;
-  font-size: 0.75rem;
-  color: var(--pss-text-dim);
-}
-
-/* ---------------------------------------- */
-/*  Left rail — navigation                  */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet nav.pss-nav {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 6px;
-  overflow-y: auto;
-  background: linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-panel) 100%);
-  border: var(--pss-hair) solid rgba(138, 109, 59, 0.3);
-  border-radius: 2px;
-  /* The system's nav rules assume a horizontal strip; this one is a vertical rail. */
-  height: auto;
-  min-height: 0;
-}
-
-.pf2e-styled-sheet nav.pss-nav > a.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  color: var(--pss-text-dim);
-  font-family: var(--pss-serif);
-  font-size: 0.8rem;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
-}
-
-.pf2e-styled-sheet nav.pss-nav > a.item > i {
-  color: var(--pss-bronze);
-  font-size: 0.9rem;
-  transition: color 120ms ease;
-}
-
-/*
- * Hover and active fills are restated at the reset's own weight, not written in the
- * ordinary section below it.
- *
- * The reset a few hundred lines up clears the system's circular nav badge with
- * `background-image: none` at 9 classes and 3 elements. Any fill declared at ordinary
- * weight loses to it — silently, because `background-image: none` is not a visible
- * failure, it just leaves the element flat. Both of these were written that way and
- * neither had ever rendered: the active entry was distinguishable only by its border
- * and text colour. Confirmed by reading the computed backgroundImage, which came back
- * `none` for the active row while the icon beside it painted correctly.
- */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style nav.sheet-navigation.pss-nav > a.item:hover {
-  color: var(--pss-text);
-  background-image: linear-gradient(90deg, rgba(201, 162, 39, 0.16), rgba(201, 162, 39, 0.03));
-  border-color: rgba(201, 162, 39, 0.3);
-}
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style nav.sheet-navigation.pss-nav > a.item.active {
-  color: #f7ecd4;
-  background-image: linear-gradient(90deg, rgba(201, 162, 39, 0.42) 0%, rgba(201, 162, 39, 0.06) 100%);
-  border-color: var(--pss-gold);
-}
-
-.pf2e-styled-sheet nav.pss-nav > a.item:hover {
-  color: var(--pss-text);
-  border-color: rgba(201, 162, 39, 0.3);
-}
-
-.pf2e-styled-sheet nav.pss-nav > a.item:hover > i {
-  color: var(--pss-gold-soft);
-}
-
-/* Fill and border for the active entry live in the high-specificity block above; only
-   the glow is safe to declare here, because nothing resets text-shadow. */
-.pf2e-styled-sheet nav.pss-nav > a.item.active {
-  text-shadow: 0 0 10px rgba(201, 162, 39, 0.4);
-}
-
-/* A lit gold edge on the active entry — the rail reads as a menu rather than a list. */
-.pf2e-styled-sheet nav.pss-nav > a.item.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 12%;
-  bottom: 12%;
-  width: 2px;
-  background: linear-gradient(180deg, transparent, var(--pss-gold), transparent);
-  box-shadow: 0 0 8px rgba(201, 162, 39, 0.8);
-}
-
-.pf2e-styled-sheet nav.pss-nav > a.item { position: relative; }
-
-/* The icon gets its own lit box on the active row, as in the reference. */
-.pf2e-styled-sheet nav.pss-nav > a.item.active > i {
-  color: #1a1409;
-  background: linear-gradient(180deg, var(--pss-gold) 0%, var(--pss-gold-soft) 100%);
-  border-radius: 2px;
-  padding: 3px;
-  margin: -3px 0;
-  box-shadow: 0 0 8px rgba(201, 162, 39, 0.45);
-}
-
-.pf2e-styled-sheet nav.pss-nav > a.item.hidden {
-  display: none;
-}
-
-/*
- * The system writes the active tab's name into `.panel-title`. Its own rail is
- * icons-only and needs that label; this one spells out every entry, so the title would
- * only repeat what is already on screen.
- *
- * Hidden the accessible way rather than with `display: none`. The element has to stay
- * in the layout tree for the system's `innerText` write to mean anything to a screen
- * reader, and `aria-live` on it turns the tab change into an announcement — so this
- * ends up better for assistive tech than simply dropping the element would be.
- */
-.pf2e-styled-sheet .pss-nav .pss-nav-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
-/*
- * Moved inside the nav so the system's `:scope >` query finds it — see the note in the
- * template. `margin-top: auto` keeps it pinned to the foot of the rail, which is where
- * the old `.pss-rail-footer` wrapper used to put it.
- */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style nav.sheet-navigation.pss-nav > a.pss-manage-tabs {
-  margin-top: auto;
-  align-self: center;
-  width: auto;
-  height: auto;
-  min-width: 0;
-  padding: 6px 10px;
-  color: var(--pss-bronze);
-  background-image: none;
-  box-shadow: none;
-  border-radius: 2px;
-}
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style nav.sheet-navigation.pss-nav > a.pss-manage-tabs:hover {
-  color: var(--pss-gold);
-}
-
-/* ---------------------------------------- */
-/*  Centre — portrait                       */
-/* ---------------------------------------- */
-
-/* Fills the column top to bottom — the single change that most affects the look. */
-.pf2e-styled-sheet .pss-portrait-panel {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  overflow: hidden;
-  padding: 10px;
-  min-height: 0;
-  height: 100%;
-}
-
-.pf2e-styled-sheet .pss-portrait {
-  position: absolute;
-  inset: 6px;
-  width: calc(100% - 12px);
-  height: calc(100% - 12px);
-  object-fit: cover;
-  object-position: top center;
-  border: none;
-  border-radius: 0;
-  /* Fades the portrait into the panel so the nameplate reads over it. */
-  mask-image: linear-gradient(to bottom, black 55%, transparent 97%);
-  cursor: pointer;
-}
-
-.pf2e-styled-sheet .pss-nameplate {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding-bottom: 6px;
-  text-shadow: 0 2px 6px #000, 0 0 18px #000;
-}
-
-.pf2e-styled-sheet .pss-nameplate h1 {
-  font-family: var(--pss-serif);
-  font-size: 1.5rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #f5ead2;
-  margin: 0;
-  border: none;
-  line-height: 1.15;
-}
-
-.pf2e-styled-sheet .pss-nameplate p {
-  margin: 2px 0 0;
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pss-gold-soft);
-}
-
-
-/* ---------------------------------------- */
-/*  Right — header strip and body           */
-/* ---------------------------------------- */
-
-.pf2e-styled-sheet .pss-header-panel {
-  flex: 0 0 auto;
-  padding: 10px 12px;
-}
-
-.pf2e-styled-sheet .pss-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  padding: 10px;
-}
-
-.pf2e-styled-sheet .pss-body .sheet-content {
-  height: 100%;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-/* ---------------------------------------- */
-/*  Recolouring the system's partials       */
-/* ---------------------------------------- */
-/*
- * Variable overrides only, wherever the system exposes one. This is the part most
- * likely to need extending as gaps show up on real sheets — prefer adding a variable
- * override here over writing a rule against the system's internal markup, which is
- * what breaks on updates.
- */
-
-.pf2e-styled-sheet form.pss-sheet {
-  --color-text-dark-primary: var(--pss-text);
-  --color-text-dark-secondary: var(--pss-text-dim);
-  --color-text-light-primary: var(--pss-text);
-  --color-text-trait: var(--pss-text);
-
-  --color-pf-primary: var(--pss-gold-soft);
-  --color-pf-primary-dark: var(--pss-gold-dim);
-  --color-pf-primary-darker: var(--pss-gold-dim);
-  --color-pf-primary-light: var(--pss-gold);
-  --color-pf-primary-lighter: var(--pss-gold);
-  --color-pf-secondary: var(--pss-bronze);
-  --color-pf-alternate: var(--pss-text-dim);
-  --color-pf-alternate-light: var(--pss-text-dim);
-  /*
-   * This one carries two incompatible jobs in the system: it fills the strike/damage
-   * tag buttons *and* colours the speed labels
-   * (`.subsection.speeds .speed .label { color: var(--color-pf-alternate-dark) }`).
-   * v0.4.1 set it to a 30%-alpha bronze to stop the buttons reading black, which made
-   * the speed labels almost invisible. No single value satisfies both.
-   *
-   * So it is set to a readable *text* colour, and the button fills are handled by
-   * explicit rules further down instead of by inheritance.
-   */
-  --color-pf-alternate-dark: var(--pss-text-dim);
-  --color-pf-alternate-darker: var(--pss-bronze);
-
-  --color-border-divider: rgba(138, 109, 59, 0.35);
-  --color-border-light-tertiary: rgba(138, 109, 59, 0.3);
-  --color-border-trait: rgba(138, 109, 59, 0.45);
-  --color-bg-trait: rgba(124, 31, 31, 0.55);
-
-  --sidebar-label: var(--pss-gold-soft);
-  --sidebar-title: var(--pss-gold);
-  --primary-background: rgba(201, 162, 39, 0.1);
-  --tertiary: rgba(201, 162, 39, 0.16);
-  --sub: rgba(168, 148, 116, 0.5);
-  --bg-dark: rgba(0, 0, 0, 0.35);
-
-  --color-pf-health-bg: var(--pss-blood);
-  --color-pf-health-temp-bg: #2f5d7c;
-
-  --input-background-color: rgba(0, 0, 0, 0.35);
-  --input-border-color: rgba(138, 109, 59, 0.4);
-  --input-text-color: var(--pss-text);
+  --pss-black: #070605;
+  --pss-panel: #0d0b09;
+  --pss-raised: #1c1712;
+  --pss-gold: #d9a441;
+  --pss-gold-soft: #b98f4e;
+  --pss-gold-dim: #6b5128;
+  --pss-line: rgb(185 143 78 / 28%);
+  --pss-text: #ece2cf;
+  --pss-text-dim: #ab9a80;
+  --pss-blood: #8f2222;
+  --pss-blood-bright: #d8433b;
+
+  --pss-rank-0: #9a9184;
+  --pss-rank-1: #6ea8ee;
+  --pss-rank-2: #b58af0;
+  --pss-rank-3: #e6a94a;
+  --pss-rank-4: #ef6d60;
+
+  --pss-display: "PSS Cinzel", "Palatino Linotype", Palatino, serif;
+  --pss-title: "PSS Cinzel Decorative", var(--pss-display);
 
   /*
-   * The system's semantic text and surface variables, from its _colors.scss. These
-   * are the ones that made body text read as unreadable grey: `--text-dark` is a
-   * *dark* colour intended for the system's light parchment, and `--bg` / `--bg-dark`
-   * are near-white surfaces. On this theme every one of them has to invert. This is
-   * the set worth checking first whenever something is illegible.
+   * The system's own variables. It is designed for dark ink on parchment, so its text and
+   * surface colours all have to swap ends. Prefer adding a variable here over writing a
+   * rule against the system's markup.
    */
   --text-dark: var(--pss-text);
   --text-light: var(--pss-text);
   --text-light-disabled: var(--pss-text-dim);
-  --color-text-dark-input: var(--pss-text);
+  --color-text-primary: var(--pss-text);
+  --color-text-secondary: var(--pss-text-dim);
   --color-text-subtle: var(--pss-text-dim);
+  --color-text-dark-primary: var(--pss-text);
+  --color-text-dark-secondary: var(--pss-text-dim);
+  --color-text-dark-1: var(--pss-text);
+  --color-text-dark-2: var(--pss-text);
+  --color-text-dark-3: var(--pss-text);
+  --color-text-dark-4: var(--pss-text-dim);
+  --color-text-dark-5: var(--pss-text-dim);
+  --color-text-dark-6: var(--pss-text-dim);
+  --color-text-dark-inactive: var(--pss-text-dim);
+  --color-text-dark-input: var(--pss-text);
+  --color-text-light-primary: var(--pss-text);
   --color-disabled: var(--pss-text-dim);
-  --sub: var(--pss-text-dim);
-  --alt: var(--pss-text-dim);
-  --alt-dark: var(--pss-bronze);
+  --color-dark-4: var(--pss-text-dim);
+  --button-text-color: var(--pss-text);
+
   --bg: var(--pss-panel);
-  --bg-dark: rgba(0, 0, 0, 0.35);
+  --bg-dark: var(--pss-raised);
+  --primary-background: rgb(217 164 65 / 8%);
+  --tertiary: rgb(185 143 78 / 14%);
+  --sub: var(--pss-text-dim);
+  --alt: var(--pss-gold-soft);
+  --alt-dark: var(--pss-gold-soft);
+
+  --color-pf-primary: var(--pss-gold-soft);
+  --color-pf-primary-dark: var(--pss-gold-dim);
+  --color-pf-primary-light: var(--pss-gold);
+  --color-pf-secondary: #3a2d1a;
+  --color-pf-secondary-lighter: var(--pss-gold-dim);
+  --color-pf-alternate: #6a5a42;
+  --color-pf-alternate-light: var(--pss-line);
+  --color-pf-alternate-dark: var(--pss-text-dim);
+  --color-shadow-primary: rgb(217 164 65 / 70%);
+
+  --color-border-divider: var(--pss-line);
+  --color-border-dark-input: var(--pss-line);
+  --color-border-light-tertiary: var(--pss-line);
+  --input-border-color: var(--pss-line);
+  --input-text-color: var(--pss-text);
+  --input-background-color: rgb(0 0 0 / 45%);
+
+  --color-light-1: var(--pss-text);
+  --color-text-light-0: var(--pss-text);
+  --color-text-light-1: var(--pss-text);
+  --color-border-light-2: var(--pss-line);
+  --primary: var(--pss-gold-dim);
+  --secondary: #3a2d1a;
+
+  --color-pf-inventory-header-bg: #2a2015;
+  --color-pf-inventory-header-text: var(--pss-gold);
+  --color-pf-bulk-normal: #6b5128;
+  --color-pf-bulk-encumbered: #a3591c;
+  --color-pf-bulk-exceeded: var(--pss-blood);
+  --color-bg-trait: #5c1a18;
+  --color-bg-size: #2c5a43;
+  --color-border-trait: var(--pss-gold-soft);
+  --visibility-gm-bg: rgb(110 100 200 / 22%);
+  --visibility-owner-bg: rgb(80 150 105 / 22%);
+
   --tag-color: var(--pss-text);
 
-  --color-border-divider: rgba(138, 109, 59, 0.35);
-  --color-border-dark-input: rgba(138, 109, 59, 0.4);
-  --color-border-medium: rgba(138, 109, 59, 0.4);
-
-  /* Visibility pills are near-white by default and glare against the panels. */
-  --visibility-gm-bg: rgba(90, 90, 130, 0.35);
-  --visibility-owner-bg: rgba(90, 130, 100, 0.35);
-
-  /* Success/failure text: the system's pure blue and red are unreadable on black. */
   --color-pf-text-critical-success: #56c271;
   --color-pf-text-success: #6f9ede;
   --color-pf-text-failure: #e08a4a;
-  --color-pf-text-critical-failure: #e05c5c;
+  --color-pf-text-critical-failure: #e96a6a;
 }
 
-/* ---------------------------------------- */
-/*  Strike and tag buttons                  */
-/* ---------------------------------------- */
-/*
- * The strike row's buttons — STRIKE, the MAP variants, DAMAGE, CRITICAL — are `.tag`
- * elements inside a `.button-group` (see the system's strike.hbs). They inherit fills
- * from the `--color-pf-alternate-*` family, which is tuned for the system's light
- * parchment and collapses to near-black here. Styled explicitly rather than left to
- * variable inheritance, because these are the controls most used mid-session and
- * "readable" matters more than "inherited".
- */
+/* ------------------------------------------------------------------ */
+/* 2. Window and frame                                                 */
+/* ------------------------------------------------------------------ */
 
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .button-group .tag,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .tags:not(.light) > .tag:not(.rarity):not(.light) {
-  background: linear-gradient(180deg, var(--pss-raised) 0%, var(--pss-panel) 100%);
-  border: 1px solid rgba(138, 109, 59, 0.45);
+.pf2e-styled-sheet .window-content:has(> form.pss-sheet) {
+  padding: 0;
+  overflow: hidden;
+  background: #070605;
+  container: pss / inline-size;
+}
+
+.pf2e-styled-sheet form.pss-sheet {
+  display: block;
+  height: 100%;
+  background: radial-gradient(ellipse at 40% 20%, #15100b, var(--pss-black) 65%);
   color: var(--pss-text);
-  text-shadow: none;
-}
+  color-scheme: dark;
 
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .button-group .tag:hover {
-  border-color: var(--pss-gold);
-  color: var(--pss-gold);
-}
-
-/*
- * Damage and critical read as the destructive pair, so they carry the blood tone.
- *
- * The second selector here is not redundant. The generic rule above also lists
- * `.tags:not(.light) > .tag:not(.rarity):not(.light)`, and `:not()` arguments count
- * toward specificity — that branch is 12 classes, while a plain
- * `.button-group .tag.damage` is only 10. Without matching the chain, the generic
- * rule silently outranked this one and damage buttons rendered identically to the
- * ordinary ones. Caught by comparing computed backgrounds, not by reading the file.
- */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .button-group .tag.damage,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .button-group .tag.critical,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .tags:not(.light) > .tag.damage:not(.rarity):not(.light),
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .tags:not(.light) > .tag.critical:not(.rarity):not(.light) {
-  background: linear-gradient(180deg, #5e2020 0%, var(--pss-blood) 100%);
-  border-color: rgba(192, 57, 43, 0.6);
-  color: #f2e2d0;
-}
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .button-group .tag.damage:hover,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .button-group .tag.critical:hover {
-  background: linear-gradient(180deg, #7a2a2a 0%, #8f2626 100%);
-  border-color: var(--pss-blood-bright);
-  color: #fff;
-}
-
-/*
- * The auxiliary strike actions — DRAW, SHEATHE, DROP, PICK UP and the grip changes —
- * are a different control from the STRIKE / MAP / DAMAGE row above them. The system
- * renders them as bare buttons in their own container, outside both `.button-group`
- * and `.tags`, so neither rule above ever reached them and they were left on the
- * system's own fill: a dark chip carrying dark text, which is the one combination this
- * theme cannot survive.
- *
- * Several hooks are listed rather than one. The container class for these has moved
- * between system releases, and a selector that quietly stops matching reproduces
- * exactly the bug being fixed here — an unreadable button and no indication why.
- * Over-matching costs nothing, because every control in this family wants the same
- * treatment.
- *
- * Deliberately dimmer than the strike buttons. These are the secondary half of the
- * row and should not compete with STRIKE and DAMAGE for attention; the fix is
- * legibility, not prominence. Text on the darker fill measures 13.2:1.
- */
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .auxiliary-actions button,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body [data-action="auxiliary-action"],
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body button.tag,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body button.auxiliary {
-  background: linear-gradient(180deg, var(--pss-panel-2) 0%, var(--pss-black) 100%);
-  border: 1px solid rgba(138, 109, 59, 0.4);
-  border-radius: 2px;
-  color: var(--pss-text);
-  text-shadow: none;
-  /* The system sizes these from a light-theme chip; the glyph sat off-centre once the
-     fill changed. Setting the box explicitly keeps the label and action glyph aligned. */
-  line-height: 1.4;
-  opacity: 1;
-}
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body .auxiliary-actions button:hover,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body [data-action="auxiliary-action"]:hover,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body button.tag:hover,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body button.auxiliary:hover {
-  border-color: var(--pss-gold);
-  color: var(--pss-gold);
-}
-
-/*
- * The action glyph inside those buttons is a separate element and the system colours
- * it independently, so it stayed dark when the label was fixed.
- */
-.pf2e-styled-sheet .pss-body .auxiliary-actions button .action-glyph,
-.pf2e-styled-sheet .pss-body [data-action="auxiliary-action"] .action-glyph,
-.pf2e-styled-sheet .pss-body button.tag .action-glyph {
-  color: inherit;
-}
-
-/* ---------------------------------------- */
-/*  Sub-navigation strips                    */
-/* ---------------------------------------- */
-/*
- * The Encounter / Exploration / Downtime bar and the spell-collection tabs are
- * separate tab controllers from the main rail (see the system's defaultOptions:
- * `nav.actions-nav` and `nav[data-group=spell-collections]`). They ship as light
- * strips and glared white against the dark panels.
- */
-
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body nav.actions-nav,
-.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet.pf2e-styled-sheet
-  form.crb-style .pss-body nav[data-group="spell-collections"] {
-  background: linear-gradient(180deg, var(--pss-raised) 0%, var(--pss-panel) 100%);
-  border: 1px solid rgba(138, 109, 59, 0.4);
-  border-radius: 2px;
-  box-shadow: none;
-}
-
-.pf2e-styled-sheet .pss-body nav.actions-nav > a,
-.pf2e-styled-sheet .pss-body nav[data-group="spell-collections"] > a {
-  color: var(--pss-text-dim);
-  font-family: var(--pss-serif);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-}
-
-.pf2e-styled-sheet .pss-body nav.actions-nav > a:hover,
-.pf2e-styled-sheet .pss-body nav[data-group="spell-collections"] > a:hover {
-  color: var(--pss-text);
-}
-
-.pf2e-styled-sheet .pss-body nav.actions-nav > a.active,
-.pf2e-styled-sheet .pss-body nav[data-group="spell-collections"] > a.active {
-  color: var(--pss-gold);
-  border-bottom: 1px solid var(--pss-gold-soft);
-}
-
-/* Section headings inside the tabs, given the gilded treatment. */
-.pf2e-styled-sheet .pss-body h1,
-.pf2e-styled-sheet .pss-body h2,
-.pf2e-styled-sheet .pss-body h3,
-.pf2e-styled-sheet .pss-body .sidebar-title {
-  font-family: var(--pss-serif);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--pss-gold);
-  border-color: rgba(138, 109, 59, 0.4);
-}
-
-/* Inputs and selects, so the system's fields sit in the dark frame. */
-.pf2e-styled-sheet form.pss-sheet input:not([type="checkbox"]):not([type="radio"]),
-.pf2e-styled-sheet form.pss-sheet select,
-.pf2e-styled-sheet form.pss-sheet textarea {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(138, 109, 59, 0.35);
-  color: var(--pss-text);
-}
-
-.pf2e-styled-sheet form.pss-sheet input:focus,
-.pf2e-styled-sheet form.pss-sheet select:focus,
-.pf2e-styled-sheet form.pss-sheet textarea:focus {
-  outline: 1px solid var(--pss-gold-soft);
-  box-shadow: 0 0 8px rgba(201, 162, 39, 0.25);
-}
-
-/* Scrollbars, warm rather than default grey. */
-.pf2e-styled-sheet ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
-.pf2e-styled-sheet ::-webkit-scrollbar-thumb {
-  background: var(--pss-gold-dim);
-  border-radius: 2px;
-}
-.pf2e-styled-sheet ::-webkit-scrollbar-thumb:hover { background: var(--pss-gold-soft); }
-
-/* ---------------------------------------- */
-/*  Narrow windows                          */
-/* ---------------------------------------- */
-/*
- * Below ~900px the three columns stop fitting. The portrait column is the one that
- * degrades most gracefully, so it folds under the content rather than being dropped.
- */
-
-/*
- * Breakpoint sits just above the three-column minimum (918px), so the layout folds
- * before it can overflow. At 900 there was a 900-918 band where the columns were
- * wider than the container and panels drifted out of place while resizing.
- */
-@container pss-sheet (max-width: 940px) {
-  .pf2e-styled-sheet .pss-frame {
-    grid-template-columns: 190px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+  & * {
+    scrollbar-color: var(--pss-gold-dim) transparent;
+    scrollbar-width: thin;
   }
-  /* Portrait folds under the content rather than being dropped: it is the element
-     that survives shrinking best, and losing it loses the look entirely. */
-  .pf2e-styled-sheet .pss-col-portrait {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    flex-direction: row;
+
+  h1, h2, h3, h4 { border: none; }
+
+  .pss-frame {
+    display: grid;
+    grid-template: minmax(0, 1fr) / 13.75rem minmax(15rem, 30%) minmax(0, 1fr);
+    height: 100%;
+    padding: 6px;
+
+    > * {
+      grid-area: auto; /* the system assigns `aside` to its own named area */
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid var(--pss-line);
+    }
+    > * + * { border-left: 3px double var(--pss-gold-dim); }
   }
-  .pf2e-styled-sheet .pss-portrait-panel {
-    min-height: 150px;
-    max-height: 220px;
+
+  /* L-shaped gold corners: eight gradients, so both pseudo-elements stay free. */
+  .pss-bracketed {
+    --arm: 14px;
+    --ink: linear-gradient(var(--pss-gold-soft), var(--pss-gold-soft));
+    background:
+      var(--ink) 0 0 / var(--arm) 2px, var(--ink) 0 0 / 2px var(--arm),
+      var(--ink) 100% 0 / var(--arm) 2px, var(--ink) 100% 0 / 2px var(--arm),
+      var(--ink) 0 100% / var(--arm) 2px, var(--ink) 0 100% / 2px var(--arm),
+      var(--ink) 100% 100% / var(--arm) 2px, var(--ink) 100% 100% / 2px var(--arm);
+    background-repeat: no-repeat;
+    background-origin: border-box;
   }
-  .pf2e-styled-sheet .pss-tiles-primary { grid-template-columns: repeat(2, 1fr); }
-  .pf2e-styled-sheet .pss-tiles-abilities { grid-template-columns: repeat(3, 1fr); }
+
+  /* Hairline broken by a small lozenge. */
+  .pss-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    height: 7px;
+
+    &::before, &::after {
+      content: "";
+      flex: 0 1 4.5rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--pss-gold-dim));
+    }
+    &::after { transform: scaleX(-1); }
+    /* The lozenge, showing through the gap between the two rules. */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M3 0l3 3-3 3-3-3z' fill='%23d9a441'/%3E%3C/svg%3E") center / 6px 6px no-repeat;
+  }
+
+  a:hover { text-shadow: 0 0 8px var(--color-shadow-primary); }
+
+  /* Shared by every field that sits inside running text rather than in a form row. */
+  .pss-rail, .pss-portrait-col, .pss-attributes {
+    font-family: var(--pss-display);
+
+    input, textarea {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      padding: 0;
+      text-align: center;
+
+      &:hover:enabled { background: rgb(217 164 65 / 10%); }
+      &:focus { outline: 1px solid var(--pss-gold-soft); background: rgb(0 0 0 / 60%); }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Rail                                                             */
+/* ------------------------------------------------------------------ */
+
+.pf2e-styled-sheet form.pss-sheet .pss-rail {
+  --arm: 22px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: var(--pss-text);
+  font-size: 0.875rem;
+
+  .pss-identity {
+    padding: 22px 14px 10px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+
+  .pss-level {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 18px;
+    rotate: 45deg;
+    border: 1px solid var(--pss-gold-soft);
+    outline: 1px solid var(--pss-gold-dim);
+    outline-offset: 3px;
+    background: radial-gradient(#2a2015, var(--pss-panel));
+
+    input {
+      rotate: -45deg;
+      width: 34px;
+      height: 28px;
+      letter-spacing: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--pss-gold);
+      &:hover:enabled { background: none; }
+    }
+  }
+
+  .pss-identity-name {
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--pss-text);
+  }
+  .pss-identity-class {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--pss-gold);
+  }
+  .pss-identity-ancestry {
+    font: italic 0.8125rem var(--body-serif);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--pss-text-dim);
+  }
+
+  nav.pss-nav {
+    position: static;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 0;
+    height: auto;
+    margin: 8px 0 0;
+    padding: 2px 8px;
+    overflow: hidden auto;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  /* Undoes the system's 24px round badges. */
+  nav.pss-nav > a.item {
+    flex: none;
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+    width: auto;
+    height: 34px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    color: var(--pss-text-dim);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 120ms, background-color 120ms;
+
+    &.hidden { display: none; }
+    > i { color: var(--pss-gold-soft); font-size: 0.95rem; }
+    > span { overflow: hidden; text-overflow: ellipsis; }
+
+    &:hover { color: var(--pss-text); background: rgb(217 164 65 / 8%); }
+
+    &.active {
+      color: #fff6e3;
+      border-color: var(--pss-gold-dim);
+      background: linear-gradient(90deg, rgb(217 164 65 / 42%), rgb(217 164 65 / 5%) 75%);
+      box-shadow: inset 2px 0 0 var(--pss-gold);
+      > i { color: #ffd98a; }
+
+      &::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        margin-left: auto;
+        border-radius: 50%;
+        background: #ff9d5c;
+        box-shadow: 0 0 7px #ff8a3c;
+      }
+    }
+  }
+
+  .pss-badge {
+    min-width: 18px;
+    margin-left: auto;
+    padding: 0 4px;
+    border: 1px solid var(--pss-gold-dim);
+    border-radius: 9px;
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 16px;
+    letter-spacing: 0;
+    text-align: center;
+    color: var(--pss-gold);
+  }
+  .active > .pss-badge { display: none; }
+
+  .pss-nav-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pss-tools {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    /* Room on the right for manage-tabs. */
+    padding: 10px 48px 14px 8px;
+  }
+  .pss-tool {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--pss-line);
+    background: var(--pss-raised);
+    color: var(--pss-gold-soft);
+    font-size: 0.85rem;
+    &:hover { border-color: var(--pss-gold); color: var(--pss-gold); }
+  }
+  nav.pss-nav > .manage-tabs {
+    position: absolute;
+    bottom: 14px;
+    left: calc(50% + 24px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Portrait                                                         */
+/* ------------------------------------------------------------------ */
+
+.pf2e-styled-sheet form.pss-sheet .pss-portrait-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 85%, rgb(110 24 18 / 35%), transparent 55%), var(--pss-black);
+
+  .pss-portrait {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    object-fit: cover;
+    object-position: top center;
+    mask-image: linear-gradient(#000 62%, transparent 92%);
+  }
+
+  .pss-hero {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 5px;
+    padding: 5px 8px;
+    border: 1px solid var(--pss-line);
+    background: rgb(7 6 5 / 72%);
+    font-size: 0.95rem;
+    color: #5d5344;
+
+    .filled { color: #ffb13d; filter: drop-shadow(0 0 4px rgb(255 150 40 / 75%)); }
+  }
+
+  .pss-nameplate {
+    position: relative;
+    padding: 28px 14px 16px;
+    text-align: center;
+    text-shadow: 0 1px 5px #000;
+    background: linear-gradient(transparent, rgb(7 6 5 / 80%) 45%);
+  }
+
+  .pss-name {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 6px 0 4px;
+    resize: none;
+    overflow: hidden;
+    field-sizing: content;
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #f7ecd6;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pss-text-dim);
+    span { color: #e2694f; white-space: nowrap; }
+  }
+
+  .pss-vitals {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    > span { color: var(--pss-text); }
+    i { margin-right: 5px; color: var(--pss-gold-soft); }
+  }
+  .pss-vitals-bar {
+    position: relative;
+    flex: 1;
+    height: 18px;
+    overflow: hidden;
+    border: 1px solid var(--pss-gold-dim);
+    background: rgb(0 0 0 / 70%);
+    b { position: absolute; inset: 0 auto 0 0; background: linear-gradient(var(--pss-blood-bright), var(--pss-blood)); }
+    span { position: relative; display: block; font-size: 0.75rem; line-height: 16px; }
+  }
+}
+
+/* The Character tab already shows these. */
+.pf2e-styled-sheet form.pss-sheet:has(.sheet-content > .tab.character.active) .pss-vitals { display: none; }
+
+/* ------------------------------------------------------------------ */
+/* 5. Content column                                                   */
+/* ------------------------------------------------------------------ */
+
+.pf2e-styled-sheet form.pss-sheet {
+  .pss-content {
+    --arm: 22px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pss-content-title {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 12px 20px 8px;
+    font: 700 1.4rem / 1.2 var(--pss-title);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pss-gold);
+
+    > span { text-shadow: 0 0 16px rgb(217 130 40 / 45%); }
+    &::before, &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--pss-gold-dim));
+    }
+    &::after { transform: scaleX(-1); }
+  }
+
+  .pss-body {
+    flex: 1;
+    min-height: 0;
+    margin: 0 8px 8px;
+  }
+
+  /* The Character tab is the attributes panel plus the system's tab, scrolling as one. */
+  .sheet-content > .pss-attributes { display: none; }
+  .sheet-content:has(> .tab.character.active) {
+    overflow: hidden auto;
+    scrollbar-gutter: stable;
+    > .pss-attributes { display: flex; }
+    > .tab.character { flex: none; height: auto; overflow: visible; scrollbar-gutter: auto; }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Character panel                                                  */
+/* ------------------------------------------------------------------ */
+
+.pf2e-styled-sheet form.pss-sheet .pss-attributes {
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 10px 8px;
+  font-size: 0.8125rem;
+
+  /* AC, Perception, Speed, Initiative */
+  .pss-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .pss-tile {
+    position: relative;
+    border: 1px solid var(--pss-gold-dim);
+    background: linear-gradient(#2b2115, var(--pss-panel) 70%);
+  }
+  .pss-tile-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 9px 2px 8px;
+    b { font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: #fbf3e2; }
+    span { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pss-text-dim); }
+  }
+  a.pss-tile-main:not(.disabled):hover {
+    background: rgb(217 164 65 / 12%);
+    b { color: var(--pss-gold); }
+  }
+  a.pss-tile-main.disabled { cursor: default; }
+
+  .pss-mods, .pss-secret {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    font-size: 0.6875rem;
+    color: var(--pss-gold-soft);
+    opacity: 0.6;
+    &:hover { opacity: 1; color: var(--pss-gold); }
+  }
+  .pss-tile > .pss-mods { position: absolute; top: 1px; right: 1px; }
+  .pss-tile > .pss-secret { position: absolute; top: 1px; left: 1px; }
+
+  /* Attributes */
+  .pss-abilities {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .pss-ability {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7px 2px 6px;
+    border: 1px solid var(--pss-line);
+    border-bottom-color: transparent;
+    background: linear-gradient(rgb(28 23 18 / 90%), transparent);
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 55%;
+      height: 1px;
+      background: var(--pss-gold-dim);
+    }
+    > span { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pss-text-dim); }
+    > b { font-size: 1.55rem; font-weight: 600; line-height: 1.15; color: #fbf3e2; }
+    > em { font-size: 0.875rem; font-style: normal; font-weight: 600; color: var(--pss-gold); }
+    &.is-key { border-color: var(--pss-gold-dim); border-bottom-color: transparent; }
+  }
+  .pss-key {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    rotate: 45deg;
+    background: #ffc94d;
+    box-shadow: 0 0 6px #ffb13d;
+  }
+  .pss-apex { position: absolute; top: 5px; left: 6px; font-size: 0.75rem; color: var(--pss-gold); }
+
+  .pss-button {
+    width: auto;
+    height: 32px;
+    border: 1px solid var(--pss-gold-dim);
+    border-radius: 0;
+    background: rgb(28 23 18 / 60%);
+    color: var(--pss-gold-soft);
+    font: 500 0.78rem var(--pss-display);
+    letter-spacing: 0.06em;
+    gap: 8px;
+    &:hover { border-color: var(--pss-gold); color: var(--pss-gold); }
+    &.is-alert { border-color: rgb(216 67 59 / 65%); color: #f0917f; }
+  }
+
+  .pss-block { padding: 10px; }
+
+  /* Hit points */
+  .pss-bar {
+    position: relative;
+    height: 26px;
+    border: 1px solid var(--pss-line);
+    background: rgb(0 0 0 / 65%);
+
+    > b {
+      position: absolute;
+      inset: 2px auto 2px 0;
+      min-width: 0;
+      background: linear-gradient(#f0645a, var(--pss-blood-bright) 35%, var(--pss-blood));
+      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+      transition: width 240ms;
+    }
+    > label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 100%;
+      font-weight: 700;
+      text-shadow: 0 0 4px #000, 0 1px 2px #000;
+      input { width: 2.5rem; height: 20px; font-size: 1rem; }
+    }
+  }
+  .pss-unrecoverable { position: absolute; top: 2px; right: 6px; color: #ffb3a8; }
+  .is-low .pss-bar > b { animation: pss-pulse 1.6s ease-in-out infinite; }
+
+  .pss-hp-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--pss-text-dim);
+    }
+    input { width: 2.75rem; height: 22px; font-size: 0.875rem; border-bottom: 1px solid var(--pss-line); color: var(--pss-text); }
+    .pss-mods { margin-left: auto; }
+  }
+
+  /* Dying, Wounded, Doomed */
+  .pss-conditions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    > .pss-button { flex: 1 0 100%; }
+  }
+  .pss-condition {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    max-width: 11rem;
+    padding: 7px 4px;
+    border: 1px solid rgb(143 34 34 / 30%);
+    background: rgb(20 8 7 / 60%);
+    > span { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    &.is-active {
+      border-color: rgb(216 67 59 / 70%);
+      background: rgb(70 16 14 / 55%);
+      box-shadow: inset 0 0 14px rgb(216 67 59 / 20%);
+    }
+  }
+  .pss-pips {
+    display: flex;
+    gap: 7px;
+    font-size: 0.8125rem;
+    color: #5f5140;
+    .filled { color: #ff6b5e; filter: drop-shadow(0 0 4px rgb(216 67 59 / 80%)); }
+  }
+  .pss-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    a { padding: 3px 8px; font-size: 0.6875rem; color: var(--pss-gold-soft); &:hover { color: var(--pss-gold); } }
+  }
+
+  /* Experience */
+  .pss-xp {
+    position: relative;
+    height: 22px;
+    border-block: 1px solid var(--pss-gold-dim);
+    > b { position: absolute; inset: 1px auto 1px 0; background: linear-gradient(90deg, rgb(107 81 40 / 35%), rgb(217 164 65 / 55%)); }
+    label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 100%;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-shadow: 0 1px 3px #000;
+    }
+    label > span:first-child { margin-right: 10px; color: var(--pss-gold-soft); }
+    input { width: 3rem; height: 18px; }
+  }
+
+  /* Ledger sections */
+  .pss-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 -4px;
+    font: 600 0.9rem var(--pss-display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pss-gold);
+    &::before { content: ""; width: 5px; height: 5px; rotate: 45deg; background: var(--pss-gold-soft); }
+    &::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--pss-gold-dim), transparent); }
+  }
+  .pss-rows { display: flex; flex-direction: column; }
+
+  .pss-row {
+    --rank: var(--pss-rank-0);
+    display: flex;
+    align-items: center;
+    &[data-rank="1"] { --rank: var(--pss-rank-1); }
+    &[data-rank="2"] { --rank: var(--pss-rank-2); }
+    &[data-rank="3"] { --rank: var(--pss-rank-3); }
+    &[data-rank="4"] { --rank: var(--pss-rank-4); }
+  }
+  .pss-row-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 10px minmax(7rem, 11rem) 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 8px;
+    font-size: 0.9rem;
+    em { font-size: 0.75rem; font-style: normal; font-weight: 600; text-transform: uppercase; color: var(--rank); }
+    b { font-size: 1.05rem; font-weight: 600; }
+  }
+  a.pss-row-main:hover { background: linear-gradient(90deg, rgb(217 164 65 / 14%), transparent); }
+  .pss-gem { width: 8px; height: 8px; rotate: 45deg; background: var(--rank); box-shadow: 0 0 6px var(--rank); }
+
+  .pss-field {
+    display: grid;
+    grid-template-columns: 8rem 1fr auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding: 3px 8px;
+    border-bottom: 1px solid rgb(185 143 78 / 12%);
+    > span:first-child { color: var(--pss-text-dim); }
+    > a { color: var(--pss-gold-soft); &:hover { color: var(--pss-gold); } }
+    select { justify-self: start; width: auto; min-width: 10rem; }
+    input { width: 2.5rem; height: 22px; border-bottom: 1px solid var(--pss-line); }
+  }
+  .pss-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pss-tag {
+    padding: 2px 7px;
+    border: 1px solid var(--pss-gold-dim);
+    background: var(--pss-raised);
+    font: 0.8125rem var(--body-serif);
+  }
+  .pss-none { color: var(--pss-text-dim); }
+  .pss-shield {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    span { color: var(--pss-text-dim); }
+    b { color: var(--pss-text); }
+    em { font-style: normal; color: #f0917f; }
+  }
+}
+
+@keyframes pss-pulse { 50% { filter: brightness(1.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .pf2e-styled-sheet form.pss-sheet .pss-bar > b { animation: none !important; transition: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. System tabs                                                      */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The panels' markup and layout belong to PF2e. Only what the variables above cannot
+ * reach is restyled here.
+ */
+.pf2e-styled-sheet form.pss-sheet .sheet-content {
+  /* Section headings */
+  section.major > header,
+  section.major > .subsection > header {
+    font: 600 0.95rem / 1.3 var(--pss-display);
+    letter-spacing: 0.06em;
+    color: var(--pss-gold);
+    border-bottom-color: var(--pss-gold-dim);
+
+    button {
+      border-color: var(--pss-line);
+      border-radius: 0;
+      color: var(--pss-gold-soft);
+      &:hover { color: var(--pss-gold); border-color: var(--pss-gold-dim); }
+    }
+  }
+
+  /* Encounter / Exploration / Downtime, and the spell collections */
+  nav.sub-nav {
+    flex-basis: 2.25rem;
+    background: none;
+    border-bottom: 1px solid var(--pss-gold-dim);
+    box-shadow: none;
+    &::before, &::after { display: none; }
+
+    a {
+      border: none;
+      font: 500 0.85rem / 2.25rem var(--pss-display);
+      letter-spacing: 0.06em;
+      color: var(--pss-text-dim);
+      &:hover { color: var(--pss-text); }
+      &.active {
+        color: var(--pss-gold);
+        background: linear-gradient(transparent, rgb(217 164 65 / 12%));
+        box-shadow: inset 0 -2px 0 var(--pss-gold-soft);
+      }
+    }
+  }
+
+  /* Form fields */
+  input:not([type="checkbox"], [type="radio"]), select, textarea {
+    color: var(--pss-text);
+    &:focus { outline: 1px solid var(--pss-gold-soft); }
+  }
+  .tab input:not([type="checkbox"], [type="radio"], .item-name-input) { background-color: rgb(255 235 200 / 5%); }
+  select:not(.pf-rank) {
+    background-color: var(--pss-raised);
+    border: 1px solid var(--pss-gold-dim);
+    option { background-color: var(--pss-raised); color: var(--pss-text); }
+  }
+
+  /* Proficiency ranks, in the colours used by the Character panel */
+  .pf-rank {
+    --rank: var(--pss-rank-0);
+    background: color-mix(in srgb, var(--rank) 14%, var(--pss-black));
+    border-color: color-mix(in srgb, var(--rank) 55%, transparent);
+    box-shadow: none;
+    color: var(--rank);
+    &[data-rank="1"] { --rank: var(--pss-rank-1); }
+    &[data-rank="2"] { --rank: var(--pss-rank-2); }
+    &[data-rank="3"] { --rank: var(--pss-rank-3); }
+    &[data-rank="4"] { --rank: var(--pss-rank-4); }
+    option { background: var(--pss-raised); color: var(--pss-text); }
+  }
+
+  .d20-svg path { fill: var(--pss-gold-soft); }
+  .tab .framed, .tab .framed img { box-shadow: 0 0 0 1px var(--pss-gold-dim); }
+  .item-image:hover i { background: var(--pss-raised); color: var(--pss-gold); }
+
+  /* Expanded item descriptions sit on translucent white by default. */
+  .item-summary {
+    background: rgb(185 143 78 / 9%);
+    border-color: var(--pss-line);
+  }
+  .content-link, .inline-roll, .inline-check {
+    background: var(--pss-raised);
+    border-color: var(--pss-gold-dim);
+    color: var(--pss-text);
+    > i { color: var(--pss-gold-soft); }
+  }
+
+  .actions-list > li.action, .actions-list > li.strike { border-image: linear-gradient(var(--pss-line), var(--pss-line)) 1; }
+  .button-group > .tag { box-shadow: inset 0 0 0 1px rgb(217 164 65 / 22%); }
+  .button-group > button.tag:hover { box-shadow: inset 0 0 0 1px var(--pss-gold); }
+  .auxiliary-actions button, button.use-action {
+    border-color: var(--pss-gold-dim);
+    &:hover { border-color: var(--pss-gold); color: var(--pss-gold); }
+  }
+  /* Versatile and modular toggles: the damage-type colours are inks for parchment. */
+  button.damage.color:not(.selected) {
+    border-color: var(--pss-gold-dim);
+    background: var(--pss-raised);
+    i { color: var(--pss-gold-soft); }
+  }
+  .activate.active { background: var(--pss-gold-dim); }
+
+  /* Inventory */
+  .currency { background: var(--pss-raised); }
+  .currency li > button { color: var(--pss-gold-soft); }
+  .rarity-uncommon { color: #e8895f; }
+  .rarity-rare { color: #78a9ff; }
+  .rarity-unique { color: #cd8df2; }
+  .item-controls :is(.invested, .item-carry-type) {
+    color: #7d7060;
+    &.active { color: var(--pss-gold); }
+  }
+  .item-controls .item-carry-type .fa-inverse { color: var(--pss-black); }
+
+  .feat-slot-title { color: var(--pss-gold-soft); }
+  .tags.light, .tag.light { --tag-color: var(--pss-text); }
+  .editor-edit { background: var(--pss-raised); color: var(--pss-gold); }
+  button:disabled:not(.selected, .versatile-selected, [aria-pressed="true"], .tag) { opacity: 0.5; }
+  .item-summary hr { border-color: var(--pss-line); background: none; }
+
+  /* Spellcasting */
+  .cast-spell:disabled, .cast-spell[disabled], [data-slot-expended] .cast-spell { background: var(--pss-raised); color: var(--pss-text-dim); border-color: var(--pss-line); }
+  .directory-list .action-header {
+    background: linear-gradient(90deg, #3a2a14, #1e160c);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 1px var(--pss-gold-dim);
+    h3 input.item-name-input { background: none; font-family: var(--pss-display); color: var(--pss-gold); }
+    .drag-handle { color: var(--pss-gold-soft); }
+  }
+  .spell-ability-data .skill-score { letter-spacing: 0; color: var(--pss-gold); }
+  input[type="checkbox"] { accent-color: var(--pss-gold-soft); }
+
+  /* Character tab: the panel above has the portrait and the attributes. */
+  > .tab.character {
+    border-top: 1px solid var(--pss-line);
+    margin: 0 10px;
+    padding: 12px 0 8px;
+
+    .subsection.attributes, .image-container, .subsection.details > hr { display: none; }
+    .subsection.details { display: block; }
+    .subsection.details .abcd {
+      padding-left: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 8px;
+      .detail h3 { width: 100%; background: var(--tertiary); }
+      .deity.selected { min-width: 0; }
+    }
+    .subsection.speeds .speed + .speed { border-left-color: var(--pss-line); }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Narrow windows                                                   */
+/* ------------------------------------------------------------------ */
+
+/* First the portrait moves under the navigation. */
+@container pss (max-width: 940px) {
+  .pf2e-styled-sheet form.pss-sheet {
+    .pss-frame {
+      grid-template: minmax(0, max-content) minmax(8.5rem, 1fr) / 13.25rem minmax(0, 1fr);
+      > .pss-rail { grid-area: 1 / 1; }
+      > .pss-portrait-col { grid-area: 2 / 1; border-left-width: 1px; }
+      > .pss-content { grid-area: 1 / 2 / 3; }
+    }
+    .pss-rail {
+      .pss-identity { padding-top: 16px; }
+      .pss-level { margin-bottom: 14px; }
+      nav.pss-nav { gap: 1px; }
+      nav.pss-nav > a.item { height: 30px; }
+    }
+    .pss-portrait-col {
+      .pss-nameplate { padding: 16px 10px 8px; }
+      .pss-name, p, .pss-ornament { display: none; }
+      .pss-vitals { margin: 0; }
+    }
+  }
+}
+
+/* Then it goes, and the rail shrinks to its icons. */
+@container pss (max-width: 660px) {
+  .pf2e-styled-sheet form.pss-sheet {
+    .pss-frame {
+      grid-template: minmax(0, 1fr) / 3.75rem minmax(0, 1fr);
+      > .pss-portrait-col { display: none; }
+      > .pss-content { grid-area: 1 / 2; }
+    }
+    .pss-rail {
+      --arm: 12px;
+      > .pss-ornament, .pss-identity > :not(.pss-level) { display: none; }
+      .pss-identity { padding: 16px 0 6px; }
+      .pss-level { width: 28px; height: 28px; margin-bottom: 6px; }
+      .pss-level input { width: 26px; height: 22px; font-size: 0.95rem; }
+
+      nav.pss-nav { padding-inline: 6px; }
+      nav.pss-nav > a.item {
+        justify-content: center;
+        padding: 0;
+        > span, > em, &.active::after { display: none; }
+      }
+      nav.pss-nav > .manage-tabs { left: calc(50% - 16px); }
+      .pss-tools {
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 0 52px;
+      }
+    }
+    .pss-attributes .pss-abilities { grid-template-columns: repeat(3, 1fr); }
+  }
 }

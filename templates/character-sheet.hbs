@@ -1,300 +1,373 @@
 {{!--
-    PF2e Styled Character Sheet — frame
+    PF2e Styled Character Sheet: frame.
 
-    This replaces the system's sheet.hbs frame only. Every content panel is the
-    system's own partial, included verbatim, so the tabs keep all their behaviour and
-    stay current with the system automatically.
+    Replaces the system's sheet.hbs only. Every tab panel is the system's own partial,
+    so tabs keep their behaviour and stay current with system updates.
 
-    Contracts that must be preserved or the sheet stops working:
-      1. `crb-style` on the form — the system's partials are styled through it.
-      2. `nav.sheet-navigation` and `.sheet-content` — the tab controller is configured
-         with exactly those selectors (see the system's sheet.ts defaultOptions).
-      3. `data-tab` values must match the partials' own tab names.
-      4. The nav needs a direct-child `.panel-title` and a direct-child
-         `a[data-action=manage-tabs]`. Both are queried with `:scope >`, so nesting them
-         one level deeper is the same as omitting them.
-
-    On 4, because it cost five releases to find: `#activateNavListeners` *throws* when
-    `.panel-title` is absent (sheet.ts, "Sheet navigation not found"). It runs inside
-    `activateListeners`, which runs inside `_render` — so the throw unwound the entire
-    render chain, and everything sequenced after it was silently skipped. That included
-    Foundry's own `setPosition(this.position)`, which is why the window opened unsized
-    in the corner with a correct `position` object and an empty `style` attribute, and
-    why five separate positioning fixes all appeared to do nothing: every one of them
-    was downstream of the throw.
-
-    The missing `manage-tabs` did not throw — it is guarded — so it failed silently
-    instead, leaving that button inert since v0.1.0.
-
-    `tabVisibility` and `resolvePath` come from the system's context and helpers.
+    Contracts with the system:
+      1. `crb-style` on the form: the partials are styled through it.
+      2. `nav.sheet-navigation` and `.sheet-content`: the tab controller's selectors.
+      3. The nav needs direct children `.panel-title` and `a[data-action=manage-tabs]`.
+         Without the first, the system throws mid-render and the window never gets sized.
+      4. `.sidebar a[data-action=roll-initiative]`: how the system finds the initiative
+         link to disable it outside an encounter. Hence `sidebar` on `.pss-attributes`.
+      5. No two fields may share a `name`: Foundry would submit them as an array.
 --}}
 <form class="{{cssClass}} crb-style pss-sheet{{#if isProficiencyLocked}} proficiency-lock{{/if}}"
       data-tooltip-class="pf2e" autocomplete="off">
-
     <div class="pss-frame">
 
-        {{!-- LEFT: identity and navigation rail --}}
-        <aside class="pss-col pss-col-rail">
-            <div class="pss-panel pss-identity">
-                <div class="pss-level" aria-label="{{localize "PF2E.LevelLabel"}}">
-                    <span>{{pss.level}}</span>
-                </div>
-                <h2 class="pss-identity-name">{{actor.name}}</h2>
-                {{#if pss.className}}<div class="pss-identity-class">{{pss.className}}</div>{{/if}}
-                {{#if pss.ancestryName}}<div class="pss-identity-ancestry">{{pss.ancestryName}}</div>{{/if}}
-            </div>
+        {{!-- LEFT: identity and navigation --}}
+        <aside class="pss-rail pss-bracketed">
+            <header class="pss-identity">
+                <label class="pss-level" data-tooltip="PF2E.LevelLabel">
+                    <input name="system.details.level.value" type="number" min="0" value="{{data.details.level.value}}"
+                           placeholder="1" aria-label="{{localize "PF2E.LevelLabel"}}" />
+                </label>
+                <div class="pss-identity-name">{{actor.name}}</div>
+                {{#if class}}<div class="pss-identity-class">{{class.name}}</div>{{/if}}
+                {{#if ancestry}}<div class="pss-identity-ancestry">{{ancestry.name}}</div>{{/if}}
+            </header>
+            <div class="pss-ornament"></div>
 
             <nav class="sheet-navigation pss-nav" data-group="primary" role="tablist">
-                {{!-- Required by `#activateNavListeners`, which throws without it and takes
-                      the rest of the render — including the window positioning — with it.
-                      The system fills it with the active tab's name because its own rail is
-                      icons-only; this rail already labels every entry, so it is kept in the
-                      DOM but visually hidden. Screen readers still announce the tab change,
-                      which is a better outcome than the system's own sheet manages. --}}
+                {{!-- The system writes the active tab's name here. Visually hidden, since every
+                      entry is labelled; still announced by screen readers. --}}
                 <div class="panel-title pss-nav-title" aria-live="polite"></div>
 
-                <a class="item{{#unless tabVisibility.character}} hidden{{/unless}}" data-tab="character"
-                   role="tab" aria-selected="true"
+                <a class="item{{#unless tabVisibility.character}} hidden{{/unless}}" data-tab="character" role="tab"
                    data-tooltip="PF2E.TabCharacterLabel" aria-label="{{localize "PF2E.TabCharacterLabel"}}">
-                    <i class="fa-solid fa-fw fa-address-card"></i><span>{{localize "PF2E.TabCharacterLabel"}}</span>
+                    <i class="fa-solid fa-fw fa-chess-rook"></i><span>{{localize "PF2E.TabCharacterLabel"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.proficiencies}} hidden{{/unless}}" data-tab="proficiencies"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.proficiencies}} hidden{{/unless}}" data-tab="proficiencies" role="tab"
                    data-tooltip="PF2E.TabSkillsLabel" aria-label="{{localize "PF2E.TabSkillsLabel"}}">
-                    <i class="fa-solid fa-fw fa-bullseye"></i><span>{{localize "PF2E.TabSkillsLabel"}}</span>
+                    <i class="fa-solid fa-fw fa-eye"></i><span>{{localize "PF2E.TabSkillsLabel"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.actions}} hidden{{/unless}}" data-tab="actions"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.actions}} hidden{{/unless}}" data-tab="actions" role="tab"
                    data-tooltip="PF2E.TabActionsLabel" aria-label="{{localize "PF2E.TabActionsLabel"}}">
                     <i class="fa-solid fa-fw fa-hand-fist"></i><span>{{localize "PF2E.TabActionsLabel"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.inventory}} hidden{{/unless}}" data-tab="inventory"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.inventory}} hidden{{/unless}}" data-tab="inventory" role="tab"
                    data-tooltip="PF2E.TabInventoryLabel" aria-label="{{localize "PF2E.TabInventoryLabel"}}">
                     <i class="fa-solid fa-fw fa-box-open"></i><span>{{localize "PF2E.TabInventoryLabel"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.spellcasting}} hidden{{/unless}}" data-tab="spellcasting"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.spellcasting}} hidden{{/unless}}" data-tab="spellcasting" role="tab"
                    data-tooltip="PF2E.TabSpellbookLabel" aria-label="{{localize "PF2E.TabSpellbookLabel"}}">
-                    <i class="fa-solid fa-fw fa-wand-sparkles"></i><span>{{localize "PF2E.TabSpellbookLabel"}}</span>
+                    <i class="fa-solid fa-fw fa-fire"></i><span>{{localize "PF2E.TabSpellbookLabel"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.crafting}} hidden{{/unless}}" data-tab="crafting"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.crafting}} hidden{{/unless}}" data-tab="crafting" role="tab"
                    data-tooltip="PF2E.TabCraftingLabel" aria-label="{{localize "PF2E.TabCraftingLabel"}}">
                     <i class="fa-solid fa-fw fa-hammer"></i><span>{{localize "PF2E.TabCraftingLabel"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.feats}} hidden{{/unless}}" data-tab="feats"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.feats}} hidden{{/unless}}" data-tab="feats" role="tab"
                    data-tooltip="PF2E.Item.Feat.Plural" aria-label="{{localize "PF2E.Item.Feat.Plural"}}">
-                    <i class="fa-solid fa-fw fa-medal"></i><span>{{localize "PF2E.Item.Feat.Plural"}}</span>
+                    <i class="fa-solid fa-fw fa-scroll"></i><span>{{localize "PF2E.Item.Feat.Plural"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.biography}} hidden{{/unless}}" data-tab="biography"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.biography}} hidden{{/unless}}" data-tab="biography" role="tab"
                    data-tooltip="PF2E.Biography" aria-label="{{localize "PF2E.Biography"}}">
-                    <i class="fa-solid fa-fw fa-book-open"></i><span>{{localize "PF2E.Biography"}}</span>
+                    <i class="fa-solid fa-fw fa-book"></i><span>{{localize "PF2E.Biography"}}</span>
                 </a>
-                <a class="item{{#unless tabVisibility.effects}} hidden{{/unless}}" data-tab="effects"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.effects}} hidden{{/unless}}" data-tab="effects" role="tab"
                    data-tooltip="PF2E.Item.Effect.Plural" aria-label="{{localize "PF2E.Item.Effect.Plural"}}">
                     <i class="fa-solid fa-fw fa-skull"></i><span>{{localize "PF2E.Item.Effect.Plural"}}</span>
+                    {{#if pss.effectCount}}<em class="pss-badge">{{pss.effectCount}}</em>{{/if}}
                 </a>
-                <a class="item{{#unless tabVisibility.pfs}} hidden{{/unless}}" data-tab="pfs"
-                   role="tab"
+                <a class="item{{#unless tabVisibility.pfs}} hidden{{/unless}}" data-tab="pfs" role="tab"
                    data-tooltip="PF2E.TabPathfinderSociety" aria-label="{{localize "PF2E.TabPathfinderSociety"}}">
                     <i class="fa-solid fa-fw fa-id-badge"></i><span>{{localize "PF2E.TabPathfinderSociety"}}</span>
                 </a>
-                {{!-- Inside the nav, not below it. The system binds PCSheetTabManager to
-                      `:scope > a[data-action=manage-tabs]`, so while this sat in a sibling
-                      wrapper the query missed it and the button did nothing at all. That
-                      failure is guarded rather than thrown, which is why it went unnoticed
-                      where the missing panel title did not. --}}
-                <a class="manage-tabs pss-manage-tabs" data-action="manage-tabs"
+                <a class="manage-tabs pss-tool" data-action="manage-tabs"
                    data-tooltip="PF2E.TabManageTabsLabel" aria-label="{{localize "PF2E.TabManageTabsLabel"}}">
-                    <i class="fa-solid fa-fw fa-ellipsis-v"></i>
+                    <i class="fa-solid fa-fw fa-ellipsis"></i>
                 </a>
             </nav>
+
+            {{!-- `manage-tabs` has to live in the nav, so it is positioned into this row. --}}
+            <footer class="pss-tools">
+                {{#if editable}}
+                    <a class="pss-tool" data-action="rest" data-tooltip="PF2E.Actor.Character.Rest.Label"
+                       aria-label="{{localize "PF2E.Actor.Character.Rest.Label"}}"><i class="fa-solid fa-fw fa-moon"></i></a>
+                {{/if}}
+                <a class="pss-tool" data-action="show-image" data-tooltip="SIDEBAR.CharArt"
+                   aria-label="{{localize "SIDEBAR.CharArt"}}"><i class="fa-solid fa-fw fa-image"></i></a>
+            </footer>
         </aside>
 
-        {{!-- CENTRE: the portrait, and nothing else.
-              It fills the column top to bottom, which is what makes the layout read
-              the way it does in the reference. The system sidebar used to sit here
-              and squeezed the image into a strip; it now lives beside the tab
-              content on the right, where the reference keeps its stats. --}}
-        <section class="pss-col pss-col-portrait">
-            <div class="pss-panel pss-portrait-panel">
-                <img class="pss-portrait" src="{{pss.portrait}}" alt="{{actor.name}}"
-                     data-edit="img" data-action="edit-image" />
-                <div class="pss-nameplate">
-                    <h1>{{actor.name}}</h1>
-                    <p>
-                        {{#if pss.ancestryName}}{{pss.ancestryName}} {{/if}}{{pss.className}}
-                        &middot; {{localize "PF2E.LevelLabel"}} {{pss.level}}
-                    </p>
+        {{!-- CENTRE: portrait --}}
+        <section class="pss-portrait-col">
+            <img class="pss-portrait" src="{{actor.img}}" alt="{{actor.name}}" {{#if editable}}data-edit="img"{{/if}} />
+
+            {{#with headerResource as |resource|}}
+                {{#if resource.max}}
+                    <a class="pss-hero" data-action="adjust-resource" data-resource="{{resource.slug}}"
+                       data-tooltip="{{localize "PF2E.Actor.ResourceRatio" value=resource.value max=resource.max resource=(localize resource.label)}}">
+                        {{#times resource.max as |idx|}}<i class="fa-solid fa-star{{#if (gt resource.value idx)}} filled{{/if}}"></i>{{/times}}
+                    </a>
+                {{/if}}
+            {{/with}}
+
+            <div class="pss-nameplate">
+                {{!-- Read-only vitals, for the tabs that do not show the Character panel. --}}
+                <div class="pss-vitals{{#if pss.hpLow}} is-low{{/if}}">
+                    <span data-tooltip="PF2E.ArmorClassLabel"><i class="fa-solid fa-shield-halved"></i>{{data.attributes.ac.value}}</span>
+                    <div class="pss-vitals-bar" data-tooltip="PF2E.HitPointsHeader">
+                        <b style="width: {{pss.hpPct}}%"></b>
+                        <span>{{data.attributes.hp.value}} / {{data.attributes.hp.max}}{{#if data.attributes.hp.temp}} +{{data.attributes.hp.temp}}{{/if}}</span>
+                    </div>
                 </div>
+                <div class="pss-ornament"></div>
+                <textarea class="pss-name" name="name" rows="1" spellcheck="false"
+                          placeholder="{{localize "PF2E.CharacterNamePlaceholder"}}">{{actor.name}}</textarea>
+                <p>
+                    {{#if ancestry}}{{ancestry.name}} {{/if}}{{#if class}}{{class.name}} {{/if}}
+                    <span>&middot; {{localize "PF2E.LevelLabel"}} {{data.details.level.value}}</span>
+                </p>
             </div>
         </section>
 
-        {{!-- RIGHT: header strip across the top, then stats beside the tab content --}}
-        <section class="pss-col pss-col-content">
-            <div class="pss-panel pss-header-panel">
-                {{> (resolvePath "templates/actors/character/partials/header.hbs")}}
-            </div>
+        {{!-- RIGHT: the active tab --}}
+        <section class="pss-content pss-bracketed">
+            <h2 class="pss-content-title"><span></span></h2>
 
-            {{!--
-                Bespoke stat tiles. This is the only markup in the sheet not inherited
-                from the system, and it replaces the system sidebar rather than sitting
-                alongside it — the reference puts these values in boxed tiles across the
-                top of the right column, and keeping both would duplicate every number.
-
-                The rollable tiles carry the system's own `data-action` and
-                `data-statistic` attributes, copied from its sidebar.hbs, so the handlers
-                inherited from CharacterSheetPF2e fire exactly as they do natively.
-                Clicking perception, a save or initiative rolls it; changing an HP field
-                submits through the normal form path. Values are read with the same
-                expressions the system's partials use, so they cannot drift.
-
-                The immunity/weakness/resistance controls are kept because they lived in
-                the sidebar and have nowhere else to go.
-            --}}
-            <div class="pss-panel pss-stats">
-                <div class="pss-tiles pss-tiles-primary">
-                    <div class="pss-tile">
-                        <b>{{data.attributes.ac.value}}</b><span>{{localize "PF2E.ArmorClassShortLabel"}}</span>
-                    </div>
-                    <a class="pss-tile pss-tile-roll" data-action="roll-check" data-statistic="perception"
-                       data-tooltip="PF2E.Check.Specific.Perception.Label">
-                        <b>{{numberFormat data.perception.value decimals=0 sign=true}}</b>
-                        <span>{{localize "PF2E.PerceptionLabel"}}</span>
-                    </a>
-                    <div class="pss-tile">
-                        <b>{{pss.speed}}</b><span>{{localize "PF2E.Actor.Speed.Label"}}</span>
-                    </div>
-                    <a class="pss-tile pss-tile-roll" data-action="roll-initiative"
-                       data-tooltip="COMBAT.InitiativeRoll">
-                        <b>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b>
-                        <span>{{localize "PF2E.InitiativeLabel"}}</span>
-                    </a>
-                </div>
-
-                {{!-- Label above, score, then modifier — the reference's order. The score
-                      is derived in getData; see the note there. --}}
-                <div class="pss-tiles pss-tiles-abilities">
-                    {{#each pss.abilities as |attribute|}}
-                        <div class="pss-tile pss-tile-ability">
-                            <span class="pss-ability-slug">{{attribute.slug}}</span>
-                            <b>{{attribute.score}}</b>
-                            <em>{{numberFormat attribute.mod decimals=0 sign=true}}</em>
+            <section class="sheet-body pss-body">
+                <section class="sheet-content">
+                    {{!-- Belongs to the Character tab: shown by CSS while that tab is active. It is
+                          not a `.tab` itself, because the system takes the first
+                          `.tab[data-tab=character]` it finds to be its own panel. --}}
+                    <div class="pss-attributes sidebar">
+                        <div class="pss-tiles">
+                            <div class="pss-tile">
+                                <div class="pss-tile-main"><b>{{data.attributes.ac.value}}</b><span>{{localize "PF2E.ArmorClassShortLabel"}}</span></div>
+                                {{> pssModifiers slug="ac"}}
+                            </div>
+                            <div class="pss-tile">
+                                <a class="pss-tile-main" data-action="roll-check" data-statistic="perception" data-tooltip="PF2E.Check.Specific.Perception.Label">
+                                    <b>{{numberFormat data.perception.value decimals=0 sign=true}}</b><span>{{localize "PF2E.PerceptionLabel"}}</span>
+                                </a>
+                                <a class="pss-secret" data-action="roll-check" data-statistic="perception" data-secret
+                                   data-tooltip="PF2E.Check.Specific.Perception.Secret"
+                                   aria-label="{{localize "PF2E.Check.Specific.Perception.Secret"}}"><i class="fa-solid fa-eye-slash"></i></a>
+                                {{> pssModifiers slug="perception"}}
+                            </div>
+                            <div class="pss-tile">
+                                <div class="pss-tile-main"{{#if pss.speed.breakdown}} data-tooltip="{{pss.speed.breakdown}}"{{/if}}>
+                                    <b>{{pss.speed.value}}</b><span>{{localize "PF2E.Actor.Speed.Label"}}</span>
+                                </div>
+                            </div>
+                            <div class="pss-tile">
+                                <a class="pss-tile-main" data-action="roll-initiative" data-tooltip="COMBAT.InitiativeRoll">
+                                    <b>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b><span>{{localize "PF2E.InitiativeLabel"}}</span>
+                                </a>
+                                {{> pssModifiers slug="initiative"}}
+                            </div>
                         </div>
-                    {{/each}}
-                </div>
 
-                <div class="pss-hp{{#if pss.hpLow}} is-low{{/if}}">
-                    <div class="pss-hp-bar"><span style="width: {{pss.hpPct}}%"></span></div>
-                    <div class="pss-hp-fields">
-                        <label>{{localize "PF2E.HitPointsHeader"}}</label>
-                        <input type="text" name="system.attributes.hp.value"
-                               value="{{data.attributes.hp.value}}" data-dtype="Number" data-allow-delta />
-                        <span class="pss-hp-sep">/</span>
-                        <span class="pss-hp-max">{{data.attributes.hp.max}}</span>
-                        <label class="pss-hp-temp-label">{{localize "PF2E.TempHitPointsShortLabel"}}</label>
-                        <input type="text" name="system.attributes.hp.temp" placeholder="0"
-                               value="{{data.attributes.hp.temp}}" data-dtype="Number" data-allow-delta data-min="0" />
-                    </div>
-                </div>
+                        <div class="pss-abilities">
+                            {{#each pss.abilities as |attribute|}}
+                                <div class="pss-ability{{#if attribute.key}} is-key{{/if}}" data-attribute="{{attribute.slug}}">
+                                    <span data-tooltip="{{attribute.label}}">{{localize attribute.shortLabel}}</span>
+                                    <b>{{attribute.score}}</b>
+                                    <em>{{numberFormat attribute.mod decimals=0 sign=true}}</em>
+                                    {{#if attribute.key}}<i class="pss-key" data-tooltip="PF2E.Actor.Character.Attribute.Key"></i>{{/if}}
+                                    {{#if attribute.apex}}
+                                        <i class="pss-apex fa-solid fa-circle-a" data-tooltip="PF2E.Actor.Character.Attribute.Apex"></i>
+                                    {{else if (and @root.editable attribute.apexOption)}}
+                                        <a class="pss-apex" data-action="select-apex-attribute" data-tooltip="PF2E.Actor.Character.Attribute.Apex"><i class="fa-regular fa-circle-a"></i></a>
+                                    {{/if}}
+                                </div>
+                            {{/each}}
+                        </div>
 
-                {{!-- Conditions and XP, from the reference. `adjust-condition-value` is
-                      the system's own handler, so the arrows increment and decrement
-                      exactly as they do on its sidebar; `recovery-check` rolls the flat
-                      check when dying. --}}
-                <div class="pss-conditions">
-                    {{#each pss.conditions as |condition|}}
-                        <div class="pss-condition{{#if condition.active}} is-active{{/if}}"
-                             data-condition="{{condition.slug}}">
-                            <span class="pss-condition-name">{{localize (concat "PF2E.condition." condition.slug ".name")}}</span>
-                            <div class="pss-pips">
-                                {{#each condition.pips as |pip|}}
-                                    <i class="pss-pip{{#if pip.filled}} filled{{/if}}"></i>
+                        {{#if editable}}
+                            <button type="button" class="pss-button{{#unless attributeBoostsAllocated}} is-alert{{/unless}}" data-action="edit-attribute-boosts">
+                                <i class="fa-solid {{#if attributeBoostsAllocated}}fa-chart-simple{{else}}fa-triangle-exclamation{{/if}}"></i>
+                                {{localize "PF2E_STYLED_SHEET.editBoosts"}}
+                            </button>
+                        {{/if}}
+
+                        <div class="pss-block pss-bracketed pss-hp{{#if pss.hpLow}} is-low{{/if}}">
+                            <div class="pss-bar">
+                                <b style="width: {{pss.hpPct}}%"></b>
+                                <label>
+                                    <span>{{localize "PF2E.HitPointsShortLabel"}}</span>
+                                    <input name="system.attributes.hp.value" type="text" value="{{data.attributes.hp.value}}" placeholder="0"
+                                           data-dtype="Number" data-allow-delta data-min="0" data-max="{{effectiveMaxHP}}" />
+                                    <span>/ {{data.attributes.hp.max}}</span>
+                                </label>
+                                {{#if data.attributes.hp.unrecoverable}}
+                                    <i class="pss-unrecoverable" data-tooltip="{{localize "PF2E.Actor.HitPoints.Unrecoverable" value=data.attributes.hp.unrecoverable}}">*</i>
+                                {{/if}}
+                            </div>
+                            <div class="pss-hp-row">
+                                <label>{{localize "PF2E.TempHitPointsShortLabel"}}
+                                    <input name="system.attributes.hp.temp" type="text" value="{{data.attributes.hp.temp}}" placeholder="0"
+                                           data-dtype="Number" data-allow-delta data-min="0" />
+                                </label>
+                                {{#if hasStamina}}
+                                    <label>{{localize "PF2E.StaminaPointsShortLabel"}}
+                                        <input name="system.attributes.hp.sp.value" type="number" min="0" max="{{data.attributes.hp.sp.max}}" value="{{data.attributes.hp.sp.value}}" />
+                                        / {{data.attributes.hp.sp.max}}
+                                    </label>
+                                    <label>{{localize "PF2E.Actor.Resource.Resolve"}}
+                                        <input name="system.resources.resolve.value" type="number" min="0" max="{{data.resources.resolve.max}}" value="{{data.resources.resolve.value}}" />
+                                        / {{data.resources.resolve.max}}
+                                    </label>
+                                {{/if}}
+                                {{> pssModifiers slug="hp"}}
+                            </div>
+                        </div>
+
+                        {{!-- Handled in module.js, not by the system's `adjust-condition-value`: that one only
+                              knows dying and wounded, and a click always increases. --}}
+                        <div class="pss-block pss-bracketed pss-conditions">
+                            {{#each pss.conditions as |condition|}}
+                                <div class="pss-condition{{#if condition.value}} is-active{{/if}}" data-pss-condition="{{condition.slug}}">
+                                    <span>{{localize (concat "PF2E.condition." condition.slug ".name")}}</span>
+                                    <div class="pss-pips">{{#each condition.pips as |filled|}}<i class="fa-solid {{condition.icon}}{{#if filled}} filled{{/if}}"></i>{{/each}}</div>
+                                    <div class="pss-stepper">
+                                        {{#if @root.editable}}<a data-pss-step="-1" role="button" aria-label="&minus;"><i class="fa-solid fa-minus"></i></a>{{/if}}
+                                        {{condition.value}}/{{condition.max}}
+                                        {{#if @root.editable}}<a data-pss-step="1" role="button" aria-label="+"><i class="fa-solid fa-plus"></i></a>{{/if}}
+                                    </div>
+                                </div>
+                            {{/each}}
+                            {{#if data.attributes.dying.value}}
+                                <button type="button" class="pss-button is-alert" data-action="recovery-check">
+                                    <i class="fa-solid fa-dice-d20"></i>{{localize "PF2E.Check.Specific.Recovery"}}
+                                </button>
+                            {{/if}}
+                        </div>
+
+                        <div class="pss-ornament"></div>
+                        <div class="pss-xp">
+                            <b style="width: {{data.details.xp.pct}}%"></b>
+                            <label>
+                                <span>{{localize "PF2E.Encounter.XP"}}</span>
+                                <input name="system.details.xp.value" type="text" value="{{data.details.xp.value}}" placeholder="0"
+                                       data-dtype="Number" data-allow-delta data-min="0" />
+                                <span>/</span>
+                                <input name="system.details.xp.max" type="text" value="{{data.details.xp.max}}" placeholder="1000" data-dtype="Number" />
+                            </label>
+                        </div>
+
+                        <h3 class="pss-heading">{{localize "PF2E.Actor.Character.Proficiency.SavingThrow.Title"}}</h3>
+                        <div class="pss-rows">
+                            {{#each data.saves as |save|}}
+                                <div class="pss-row" data-rank="{{save.rank}}">
+                                    <a class="pss-row-main" data-action="roll-check" data-statistic="{{save.slug}}">
+                                        <i class="pss-gem"></i>
+                                        <span>{{localize save.label}}</span>
+                                        <em>{{lookup @root.numberToRank save.rank}}</em>
+                                        <b>{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
+                                    </a>
+                                    {{> pssModifiers slug=save.slug}}
+                                </div>
+                            {{/each}}
+                        </div>
+
+                        {{#if classDCs.dcs}}
+                            <h3 class="pss-heading">{{localize "PF2E.Actor.Character.ClassDC.Label"}}</h3>
+                            <div class="pss-rows">
+                                {{#each classDCs.dcs as |classDC|}}
+                                    <div class="pss-row" data-rank="{{classDC.rank}}">
+                                        <div class="pss-row-main" data-tooltip="{{classDC.breakdown}}">
+                                            <i class="pss-gem"></i>
+                                            <span>{{classDC.label}}</span>
+                                            <em>{{lookup @root.numberToRank classDC.rank}}</em>
+                                            <b>{{classDC.dc}}</b>
+                                        </div>
+                                    </div>
                                 {{/each}}
                             </div>
-                            <div class="pss-condition-value">
-                                <a data-action="adjust-condition-value" data-condition="{{condition.slug}}"
-                                   data-direction="decrease" aria-label="-"><i class="fa-solid fa-minus"></i></a>
-                                <span>{{condition.value}}/{{condition.max}}</span>
-                                <a data-action="adjust-condition-value" data-condition="{{condition.slug}}"
-                                   data-direction="increase" aria-label="+"><i class="fa-solid fa-plus"></i></a>
+                        {{/if}}
+
+                        <h3 class="pss-heading">{{localize "PF2E.Actor.Character.Proficiency.Defense.Title"}}</h3>
+                        <div class="pss-rows">
+                            {{#with data.attributes.shield as |shield|}}
+                                {{#if shield.hp.max}}
+                                    <div class="pss-field">
+                                        <span>{{localize "PF2E.ShieldLabel"}}</span>
+                                        <div class="pss-shield{{#if (or shield.broken shield.destroyed)}} is-broken{{/if}}">
+                                            <label>{{localize "PF2E.HitPointsShortLabel"}}
+                                                <input name="system.attributes.shield.hp.value" type="text" value="{{shield.hp.value}}" placeholder="0"
+                                                       data-dtype="Number" data-allow-delta data-max="{{shield.hp.max}}" /> / {{shield.hp.max}}
+                                            </label>
+                                            <span data-tooltip="PF2E.Actor.Creature.Shield.ACBonus">{{localize "PF2E.ArmorClassShortLabel"}} <b>{{numberFormat shield.ac decimals=0 sign=true}}</b></span>
+                                            <span data-tooltip="PF2E.Actor.Creature.Shield.Hardness.Hint">{{localize "PF2E.HardnessLabel"}} <b>{{shield.hardness}}</b></span>
+                                            <span data-tooltip="PF2E.Actor.Creature.Shield.BrokenThreshold">{{localize "PF2E.Item.Physical.BrokenThreshold.ShortLabel"}} <b>{{shield.brokenThreshold}}</b></span>
+                                            {{#if shield.destroyed}}<em>{{localize "PF2E.Item.Physical.Destroyed"}}</em>{{else if shield.broken}}<em>{{localize "PF2E.Item.Physical.Broken"}}</em>{{/if}}
+                                        </div>
+                                    </div>
+                                {{/if}}
+                            {{/with}}
+                            {{#each pss.iwr as |iwr|}}
+                                <div class="pss-field">
+                                    <span>{{localize iwr.title}}</span>
+                                    <div class="pss-tags">
+                                        {{#each iwr.entries as |entry|}}<span class="pss-tag">{{entry.label}}</span>{{else}}<span class="pss-none">&mdash;</span>{{/each}}
+                                    </div>
+                                    {{#if @root.editable}}
+                                        <a data-action="edit-{{iwr.slug}}" aria-label="{{localize "PF2E.Edit"}}" data-tooltip="PF2E.Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    {{/if}}
+                                </div>
+                            {{/each}}
+                        </div>
+
+                        <h3 class="pss-heading">{{localize "PF2E.PerceptionLabel"}}</h3>
+                        <div class="pss-rows">
+                            <div class="pss-field">
+                                <span>{{localize "PF2E.InitiativeLabel"}}</span>
+                                <select name="system.initiative.statistic" aria-label="{{localize "PF2E.InitiativeLabel"}}">
+                                    {{selectOptions initiativeOptions selected=data.initiative.statistic localize=true sort=true}}
+                                </select>
+                            </div>
+                            <div class="pss-field">
+                                <span>{{localize "PF2E.Actor.Creature.Sense.Plural"}}</span>
+                                <div class="pss-tags">
+                                    {{#each senses as |sense|}}{{#if sense.label}}<span class="pss-tag">{{sense.label}}</span>{{/if}}{{else}}<span class="pss-none">&mdash;</span>{{/each}}
+                                </div>
                             </div>
                         </div>
-                    {{/each}}
-                </div>
 
-                <div class="pss-xp">
-                    <div class="pss-xp-bar"><span style="width: {{pss.xp.pct}}%"></span></div>
-                    <label>{{localize "PF2E.Encounter.XP"}}</label>
-                    <input type="text" name="system.details.xp.value" value="{{pss.xp.value}}"
-                           data-dtype="Number" data-allow-delta />
-                    <span class="pss-xp-max">/ {{pss.xp.max}}</span>
-                </div>
+                        {{#if specialResources}}
+                            <h3 class="pss-heading">{{localize "PF2E.Actor.Resources"}}</h3>
+                            <div class="pss-rows">
+                                {{#each specialResources as |resource|}}
+                                    <div class="pss-field">
+                                        <span>{{resource.label}}</span>
+                                        <label><input type="text" data-dtype="Number" data-allow-delta data-min="0" data-max="{{resource.max}}"
+                                                      data-resource="{{resource.slug}}" value="{{resource.value}}" /> / {{resource.max}}</label>
+                                    </div>
+                                {{/each}}
+                            </div>
+                        {{/if}}
 
-                {{!-- Rows, not tiles. The reference lists the saves as a labelled ledger
-                      with the value flush right, which reads faster than three boxes and
-                      leaves room for the proficiency rank inline. --}}
-                <h3 class="pss-section-title pss-rule"><span>{{localize "PF2E.SavesHeader"}}</span></h3>
-                <div class="pss-rows pss-rows-saves">
-                    {{#each data.saves as |save slug|}}
-                        <a class="pss-row pss-row-roll" data-action="roll-check" data-statistic="{{save.slug}}">
-                            <i class="pss-gem" data-save="{{save.slug}}"></i>
-                            <span class="pss-row-label">{{localize save.label}}</span>
-                            <em class="pf-rank" data-rank="{{save.rank}}">{{lookup @root.numberToRank save.rank}}</em>
-                            <b class="pss-row-value">{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
-                        </a>
-                    {{/each}}
-                </div>
-
-                {{#if pss.classDC}}
-                    <h3 class="pss-section-title pss-rule">
-                        <span>{{localize "PF2E.Actor.Character.ClassDC.Label"}}</span>
-                    </h3>
-                    <div class="pss-rows">
-                        <div class="pss-row">
-                            <i class="pss-gem"></i>
-                            <span class="pss-row-label">{{pss.className}}</span>
-                            <b class="pss-row-value">{{pss.classDC}}</b>
-                        </div>
+                        {{!-- Popup contents for the modifier buttons above. Class DC popups are already in the
+                              Proficiencies tab. --}}
+                        {{#with data.attributes.hp}}{{> (resolvePath "templates/actors/partials/modifiers-tooltip.hbs") title="PF2E.HitPointsHeader"}}{{/with}}
+                        {{#with data.attributes.ac}}{{> (resolvePath "templates/actors/partials/modifiers-tooltip.hbs") title="PF2E.ArmorClassLabel"}}{{/with}}
+                        {{#with data.perception}}{{> (resolvePath "templates/actors/partials/modifiers-tooltip.hbs") title="PF2E.PerceptionHeader"}}{{/with}}
+                        {{#with data.initiative}}{{> (resolvePath "templates/actors/partials/modifiers-tooltip.hbs") title=label}}{{/with}}
+                        {{#each data.saves as |save|}}{{#with save}}{{> (resolvePath "templates/actors/partials/modifiers-tooltip.hbs") title=label}}{{/with}}{{/each}}
                     </div>
-                {{/if}}
 
-                <div class="pss-defenses">
-                    <a data-action="edit-immunities"><i class="fa-solid fa-shield"></i>{{localize "PF2E.ImmunitiesLabel"}}</a>
-                    <a data-action="edit-weaknesses"><i class="fa-solid fa-heart-crack"></i>{{localize "PF2E.WeaknessesLabel"}}</a>
-                    <a data-action="edit-resistances"><i class="fa-solid fa-shield-halved"></i>{{localize "PF2E.ResistancesLabel"}}</a>
-                </div>
-            </div>
-
-            {{!-- No wrapper around the body. The system styles the active tab as
-                  `height: 100%`, which needs a definite height from every ancestor;
-                  an intermediate grid whose row sized to content collapsed it to zero
-                  and made the sheet look like the navigation had stopped working. --}}
-                {{!-- The reference heads the content column with the active tab's name.
-                      That name lives in the nav's `.panel-title`, which the system owns and
-                      writes to — so this is filled by mirroring it (see `activateListeners`)
-                      rather than by duplicating the system's bookkeeping here. --}}
-                <h2 class="pss-content-title pss-rule"><span></span></h2>
-
-                <section class="sheet-body pss-panel pss-body">
-                    <section class="sheet-content">
-                        {{> (resolvePath "templates/actors/character/tabs/character.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/actions.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/inventory.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/spellcasting.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/crafting.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/proficiencies.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/feats.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/effects.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/biography.hbs")}}
-                        {{> (resolvePath "templates/actors/character/tabs/pfs.hbs")}}
-                    </section>
+                    {{> (resolvePath "templates/actors/character/tabs/character.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/actions.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/inventory.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/spellcasting.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/crafting.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/proficiencies.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/feats.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/effects.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/biography.hbs")}}
+                    {{> (resolvePath "templates/actors/character/tabs/pfs.hbs")}}
                 </section>
+            </section>
         </section>
-
     </div>
 </form>
+
+{{#*inline "pssModifiers"}}
+    <a class="pss-mods hover" data-tooltip-content="#{{@root.options.id}}-{{slug}}-modifiers"
+       aria-label="{{localize "PF2E.ModifiersTitle"}}"><i class="fa-solid fa-sliders"></i></a>
+{{/inline}}

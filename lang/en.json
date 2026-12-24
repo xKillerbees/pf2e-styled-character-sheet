@@ -1,6 +1,7 @@
 {
   "PF2E_STYLED_SHEET": {
     "sheetName": "PF2e Styled Character Sheet",
+    "editBoosts": "Edit Attribute Boosts",
     "settings": {
       "makeDefault": {
         "name": "Use as default character sheet",

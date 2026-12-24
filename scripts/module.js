@@ -31,6 +31,13 @@ const SHEET_ID = `${MODULE_ID}.StyledCharacterSheetPF2e`;
  */
 const STYLESHEETS = ["styles/sheet.css"];
 
+/** Conditions tracked on the Character tab, with the icon used for each pip. */
+const CONDITION_ICONS = {
+  dying: "fa-skull",
+  wounded: "fa-heart-crack",
+  doomed: "fa-hourglass-half",
+};
+
 function injectStyles() {
   const version = game.modules.get(MODULE_ID)?.version ?? "0";
   for (const path of STYLESHEETS) {
@@ -150,198 +157,148 @@ function registerSheet(phase) {
   }
 
   class StyledCharacterSheetPF2e extends SystemSheet {
-    /**
-     * The intended geometry, declared the way ApplicationV1 asks for it.
-     *
-     * Kept because it is what seeds `this.position`, which drag and resize carry on
-     * from — but on its own it has never been enough. See `#applyOpeningGeometry`.
-     */
     static get defaultOptions() {
       const options = super.defaultOptions;
       return foundry.utils.mergeObject(options, {
         classes: [...(options.classes ?? []), "pf2e-styled-sheet"],
+        // The Character tab scrolls as one with the attributes panel above it, so
+        // `.sheet-content` is its scroller. Listed here so an edit, which re-renders the
+        // sheet, does not jump back to the top.
+        scrollY: [...(options.scrollY ?? []), ".sheet-content"],
         ...openingGeometry(),
         resizable: true,
       });
     }
 
-    /** Set once the opening geometry has been forced onto the element. */
+    /** Set once the opening geometry has been applied to the element. */
     #positioned = false;
 
     /**
-     * Forces the opening geometry onto the window element, bypassing `setPosition`.
-     *
-     * Four earlier versions tried to get this right *through* Foundry: clamping the
-     * size in `defaultOptions`, re-centring after `_render`, waiting two animation
-     * frames before measuring, then supplying `left`/`top` as options so there was
-     * nothing to measure at all. Every one of them still opened in the top-left corner,
-     * and they all shared exactly one assumption — that `Application#setPosition` would
-     * honour what it was handed.
-     *
-     * The symptom says it does not. The window opens *narrower than the 640px floor*
-     * and *taller than the viewport*, which is not a mispositioned window: it is a
-     * window with no inline `width`/`height` at all, sizing to its content, with the
-     * absolute positioning falling back to the top-left. `setPosition` clamps against
-     * `el.style.maxWidth || innerWidth / scale` and writes the result as a template
-     * string, so a single non-finite intermediate produces `"NaNpx"` — which the
-     * browser discards outright, leaving no declaration behind. Nothing downstream of
-     * that call can tell the difference between "not applied" and "applied badly", which
-     * is why four rounds of adjusting *what* was passed to it changed nothing.
-     *
-     * So this writes the four values directly and keeps `this.position` in step, so
-     * dragging and the resize handle still start from the right numbers. Applied once
-     * per instance and never on re-renders, which would yank a window the user has
-     * since moved; applied again on the next frame in case anything repositions the
-     * window after this render resolves.
+     * Sizes and centres the window directly on the element, keeping `this.position` in
+     * step so that dragging and resizing start from the right numbers.
      */
     #applyOpeningGeometry() {
-      // jQuery under ApplicationV1, but unwrapped defensively — and null altogether if
-      // the render failed before the element existed, or if the sheet was closed
-      // between the render and the queued frame.
       const el = this.element?.[0] ?? this.element;
       if (!(el instanceof HTMLElement)) return false;
 
       const geometry = openingGeometry();
-      el.style.width = `${geometry.width}px`;
-      el.style.height = `${geometry.height}px`;
-      el.style.left = `${geometry.left}px`;
-      el.style.top = `${geometry.top}px`;
+      for (const [key, value] of Object.entries(geometry)) el.style[key] = `${value}px`;
       Object.assign(this.position, geometry);
       return true;
     }
 
     /**
-     * The `finally` is the whole point of this override.
-     *
-     * Five releases of positioning fixes did nothing because a system exception was
-     * being thrown partway through `super._render` — `#activateNavListeners`, on a
-     * `.panel-title` this template did not provide. That unwound the render chain
-     * before anything sequenced after it could run, Foundry's own
-     * `setPosition(this.position)` included, which is why the window opened unsized in
-     * the corner while `this.position` held perfectly good numbers.
-     *
-     * The template supplies that element now, so the specific throw is gone. This stays
-     * because the general shape of it will not be: any future system or module error in
-     * the render path would silently take the geometry with it again, and the symptom
-     * (a window in the corner) points nowhere near the cause. The error is re-thrown
-     * rather than swallowed, so it still reaches the console and Foundry's own handler —
-     * the sheet just ends up somewhere usable while it is being diagnosed.
+     * Applied in a `finally` because an exception anywhere in the render chain skips
+     * Foundry's own `setPosition`, leaving an unsized window in the corner of the screen:
+     * a symptom that points nowhere near its cause. The error itself still propagates.
+     * First render only; later ones must not move a window the user has placed.
      */
-    /**
-     * Mirrors the nav's panel title into the heading above the tab content.
-     *
-     * The reference heads the content column with the active tab's name. That name is
-     * the system's to maintain — it writes it into `nav > .panel-title` on render and
-     * again on every nav click — so this copies from there rather than tracking the
-     * active tab a second time and risking the two disagreeing.
-     *
-     * The listener is attached after `super.activateListeners`, so it runs after the
-     * system's own click handler has updated the source.
-     */
-    activateListeners(html) {
-      super.activateListeners(html);
-
-      const root = html?.[0] ?? html;
-      if (!(root instanceof HTMLElement)) return;
-
-      const nav = root.querySelector("nav.sheet-navigation");
-      const source = nav?.querySelector(":scope > .panel-title");
-      const target = root.querySelector(".pss-content-title > span");
-      if (!nav || !source || !target) return;
-
-      const mirror = () => {
-        target.textContent = source.textContent ?? "";
-      };
-      mirror();
-      nav.addEventListener("click", mirror);
-    }
-
     async _render(force, options) {
       try {
         await super._render(force, options);
       } finally {
         if (!this.#positioned && this.#applyOpeningGeometry()) {
           this.#positioned = true;
-          // Once more next frame, in case anything repositions the window after this
-          // render resolves.
           requestAnimationFrame(() => this.#applyOpeningGeometry());
         }
       }
     }
 
-    /**
-     * The one override that matters. Limited-permission actors fall through to the
-     * system's own limited sheet: it shows a deliberately reduced view, and
-     * reimplementing that would risk leaking data this sheet has no business showing.
-     */
+    activateListeners($html) {
+      const html = $html?.[0] ?? $html;
+
+      // The system's Character tab has its own portrait, hidden here. Foundry submits
+      // every `[data-edit]` image, so left alone its stale path would compete with a
+      // newly picked portrait.
+      for (const img of html.querySelectorAll(".sheet-content img[data-edit]")) {
+        img.removeAttribute("data-edit");
+      }
+
+      super.activateListeners($html);
+
+      // Head the content column with the active tab's name, copied from the nav title the
+      // system maintains. Attached after super, so it runs once that has been updated.
+      const nav = html.querySelector("nav.sheet-navigation");
+      const source = nav?.querySelector(":scope > .panel-title");
+      const target = html.querySelector(".pss-content-title > span");
+      if (source && target) {
+        const mirror = () => {
+          target.textContent = source.textContent;
+        };
+        mirror();
+        nav.addEventListener("click", mirror);
+      }
+
+      if (!this.isEditable) return;
+
+      for (const button of html.querySelectorAll("[data-pss-step]")) {
+        button.addEventListener("click", () => {
+          const slug = button.closest("[data-pss-condition]")?.dataset.pssCondition;
+          if (!slug) return;
+          if (Number(button.dataset.pssStep) < 0) return this.actor.decreaseCondition(slug);
+          const max = this.actor.system.attributes[slug]?.max;
+          return this.actor.increaseCondition(slug, max ? { max } : {});
+        });
+      }
+
+      // The name is a textarea only so that long names wrap; Enter commits it.
+      html.querySelector("textarea.pss-name")?.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        event.currentTarget.blur();
+      });
+    }
+
+    /** Players with limited permission keep the system's deliberately reduced sheet. */
     get template() {
-      if (this.actor.limited) return super.template;
+      const template = super.template;
+      if (template.endsWith("/limited.hbs")) return template;
       return `modules/${MODULE_ID}/templates/character-sheet.hbs`;
     }
 
     /**
-     * Adds only what the frame needs, under a `pss` namespace so nothing can collide
-     * with the system's context. Everything else the template renders comes from
-     * PF2e's own context, untouched.
+     * Adds only what the system's context lacks, under `pss` so nothing can collide.
      */
     async getData(options) {
       const data = await super.getData(options);
       const actor = this.actor;
-      const hp = actor.system?.attributes?.hp ?? {};
+      const { attributes, abilities, details, build } = actor.system;
+      const hp = attributes.hp;
+      const hpRatio = hp.max ? hp.value / hp.max : 0;
+      const land = data.speeds?.find((s) => s.slug === "land");
 
       data.pss = {
-        level: actor.system?.details?.level?.value ?? 1,
-        className: actor.class?.name ?? "",
-        ancestryName: actor.ancestry?.name ?? "",
-        heritageName: actor.heritage?.name ?? "",
-        portrait: actor.img,
+        hpPct: Math.round(Math.min(Math.max(hpRatio, 0), 1) * 100),
+        hpLow: hp.max > 0 && hpRatio <= 0.25,
+        speed: { value: land?.value ?? 0, breakdown: land?.breakdown ?? "" },
 
-        // Only values the system's own context does not already expose in a form the
-        // template can use directly. Everything else the tiles render — ac, abilities,
-        // saves, perception, initiative — is read straight from PF2e's context using
-        // the same expressions its own partials use, so it cannot drift out of sync.
-        speed: actor.system?.attributes?.speed?.total ?? actor.system?.attributes?.speed?.value ?? 0,
+        // PF2e stores only modifiers; the score shown above each is 10 + twice that.
+        abilities: Object.entries(abilities).map(([slug, { mod, label, shortLabel }]) => ({
+          slug,
+          label,
+          shortLabel,
+          mod,
+          score: 10 + mod * 2,
+          key: details.keyability?.value === slug,
+          apex: build?.attributes?.apex === slug,
+          apexOption: data.apexAttributeOptions?.includes(slug) ?? false,
+        })),
 
-        // The reference shows each attribute as a score above its modifier. PF2e stores
-        // only the modifier — the score stopped being a stored field when the system
-        // moved to modifier-first data — so it is derived here with the rule the system
-        // itself uses: a score is 10 + twice its modifier. Derived rather than read from
-        // `value` so it cannot silently become `undefined` if that field goes away.
-        abilities: Object.entries(actor.system?.abilities ?? {}).map(([slug, ability]) => {
-          const mod = Number(ability?.mod) || 0;
-          return { slug, mod, score: 10 + mod * 2 };
-        }),
-        classDC: actor.classDC?.value ?? null,
-        // Percentage for the HP bar's width. Clamped because temporary overheal and
-        // a zero max both produce values that break the bar.
-        hpPct: Math.max(0, Math.min(100, hp.max ? Math.round((hp.value / hp.max) * 100) : 0)),
-        // Drives the bar's colour shift. A threshold beats a gradient here: the point is
-        // to be noticeable across the table mid-combat, not to be subtle.
-        hpLow: hp.max ? hp.value / hp.max <= 0.25 : false,
-
-        // Dying / wounded / doomed, as pip arrays the template can iterate. Built here
-        // rather than with a Handlebars counting helper so the filled/empty state is
-        // decided in one place. `max` is read from the actor because dying's maximum
-        // moves with the doomed condition — hardcoding 4 would misreport a doomed PC.
-        conditions: ["dying", "wounded", "doomed"].map((slug) => {
-          const c = actor.system?.attributes?.[slug] ?? {};
-          const max = Number(c.max) || (slug === "dying" ? 4 : 3);
-          const value = Math.max(0, Math.min(max, Number(c.value) || 0));
-          return {
-            slug,
-            value,
-            max,
-            active: value > 0,
-            pips: Array.from({ length: max }, (_, i) => ({ filled: i < value })),
-          };
+        // `max` is read from the actor because doomed lowers the maximum for dying.
+        conditions: Object.entries(CONDITION_ICONS).map(([slug, icon]) => {
+          const max = attributes[slug]?.max ?? (slug === "wounded" ? 3 : 4);
+          const value = Math.min(attributes[slug]?.value ?? 0, max);
+          return { slug, icon, max, value, pips: Array.from({ length: max }, (_, i) => i < value) };
         }),
 
-        xp: (() => {
-          const xp = actor.system?.details?.xp ?? {};
-          const max = Number(xp.max) || 1000;
-          const value = Number(xp.value) || 0;
-          return { value, max, pct: Math.max(0, Math.min(100, Math.round((value / max) * 100))) };
-        })(),
+        iwr: ["immunities", "weaknesses", "resistances"].map((slug) => ({
+          slug,
+          title: `PF2E.${slug.charAt(0).toUpperCase()}${slug.slice(1)}Label`,
+          entries: data.data.attributes[slug] ?? [],
+        })),
+
+        effectCount:
+          (actor.conditions?.active?.length ?? 0) + (actor.itemTypes?.effect?.length ?? 0),
       };
       return data;
     }
