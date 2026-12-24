@@ -19,6 +19,7 @@
 
 const MODULE_ID = "pf2e-styled-character-sheet";
 const SHEET_ID = `${MODULE_ID}.StyledCharacterSheetPF2e`;
+const NPC_SHEET_ID = `${MODULE_ID}.StyledNPCSheetPF2e`;
 
 /**
  * Stylesheets, injected as unlayered <link>s rather than declared in module.json.
@@ -71,6 +72,37 @@ function currentNPCTheme() {
   return theme in THEMES ? theme : null;
 }
 
+/** The styled NPC sheet always needs a theme, so without one for NPCs it uses the character sheet's. */
+const styledNPCTheme = () => currentNPCTheme() ?? currentTheme();
+
+/** The palette menu's entries, by heading. */
+const themeMenu = () =>
+  Object.entries(THEME_GROUPS).map(([group, slugs]) => ({
+    label: `PF2E_STYLED_SHEET.themeGroups.${group}`,
+    themes: slugs.map((slug) => ({ slug, label: THEMES[slug] })),
+  }));
+
+/**
+ * Wires up a sheet's palette menu.
+ * @param {HTMLElement} html
+ * @param {(choice: HTMLElement) => boolean | void} onChoose Returns true to keep the menu open
+ */
+function activateThemeMenu(html, onChoose) {
+  const themes = html.querySelector(".pss-themes");
+  if (!themes) return;
+  const choose = (event) => {
+    const choice = event.target.closest(".pss-theme-menu [role^=menuitem]");
+    if (!choice || (event.type === "keydown" && event.key !== "Enter")) return;
+    event.preventDefault();
+    if (!onChoose(choice)) themes.open = false;
+  };
+  themes.addEventListener("click", choose);
+  themes.addEventListener("keydown", choose);
+  html.addEventListener("pointerdown", (event) => {
+    if (themes.open && !themes.contains(event.target)) themes.open = false;
+  });
+}
+
 /**
  * The colour of the player whose character this is, and whether light or dark text reads
  * better on it. Follows PF2e Styled Chat, so that a character has one colour in both.
@@ -105,16 +137,18 @@ function syncChat() {
 
 /** Recolours every open sheet in place, so that unsaved text and scroll survive. */
 function refreshSheets() {
-  const theme = currentTheme();
   for (const app of Object.values(ui.windows ?? {})) {
     const form = (app.element?.[0] ?? app.element)?.querySelector?.("form.pss-sheet");
     if (!form) continue;
+    const isNPC = form.classList.contains("pss-npc-sheet");
+    const theme = isNPC ? styledNPCTheme() : currentTheme();
+    const chosen = isNPC ? (currentNPCTheme() ?? NO_THEME) : theme;
     const { colour, ink } = playerColour(app.actor);
     form.style.setProperty("--pss-player", colour);
     form.dataset.pssInk = ink;
     form.dataset.pssTheme = theme;
-    for (const choice of form.querySelectorAll(".pss-theme")) {
-      choice.setAttribute("aria-checked", String(choice.dataset.pssTheme === theme));
+    for (const choice of form.querySelectorAll("[role=menuitemradio]")) {
+      choice.setAttribute("aria-checked", String((choice.dataset.pssChoice ?? choice.dataset.pssTheme) === chosen));
     }
     form.querySelector(".pss-theme-sync")?.setAttribute("aria-checked", String(getSetting("syncChat", true)));
   }
@@ -131,8 +165,11 @@ function applyNPCTheme(app) {
   const el = app.element?.[0] ?? app.element;
   const content = el?.querySelector?.(".window-content");
   if (!content || !el.classList.contains("npc")) return;
-  const theme = currentNPCTheme();
-  el.classList.toggle("pf2e-styled-sheet", !!theme);
+  // The styled NPC sheet themes itself, except for the system's reduced views, which it
+  // passes through: those are recoloured like any other.
+  const isStyled = !!content.querySelector(":scope > form.pss-sheet");
+  const theme = isStyled ? null : currentNPCTheme();
+  el.classList.toggle("pf2e-styled-sheet", isStyled || !!theme);
   content.classList.toggle("pss-npc", !!theme);
   if (!theme) {
     delete content.dataset.pssTheme;
@@ -147,6 +184,7 @@ function applyNPCTheme(app) {
 }
 
 function refreshNPCSheets() {
+  refreshSheets();
   for (const app of Object.values(ui.windows ?? {})) applyNPCTheme(app);
 }
 
@@ -242,6 +280,15 @@ function registerSettings() {
   game.settings.register(MODULE_ID, "makeDefault", {
     name: "PF2E_STYLED_SHEET.settings.makeDefault.name",
     hint: "PF2E_STYLED_SHEET.settings.makeDefault.hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    requiresReload: true,
+  });
+  game.settings.register(MODULE_ID, "makeDefaultNPC", {
+    name: "PF2E_STYLED_SHEET.settings.makeDefaultNPC.name",
+    hint: "PF2E_STYLED_SHEET.settings.makeDefaultNPC.hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -377,22 +424,12 @@ function registerSheet(phase) {
         nav.addEventListener("click", mirror);
       }
 
-      const themes = html.querySelector(".pss-themes");
-      const choose = (event) => {
-        const choice = event.target.closest(".pss-theme, .pss-theme-sync");
-        if (!choice || (event.type === "keydown" && event.key !== "Enter")) return;
-        event.preventDefault();
+      activateThemeMenu(html, (choice) => {
         if (choice.matches(".pss-theme-sync")) {
           game.settings.set(MODULE_ID, "syncChat", !getSetting("syncChat", true));
-          return;
+          return true;
         }
-        themes.open = false;
         game.settings.set(MODULE_ID, "theme", choice.dataset.pssTheme);
-      };
-      themes?.addEventListener("click", choose);
-      themes?.addEventListener("keydown", choose);
-      html.addEventListener("pointerdown", (event) => {
-        if (themes?.open && !themes.contains(event.target)) themes.open = false;
       });
 
       if (!this.isEditable) return;
@@ -437,10 +474,7 @@ function registerSheet(phase) {
         theme: currentTheme(),
         player: playerColour(actor),
         chat: { active: isChatActive(), sync: getSetting("syncChat", true) },
-        themeGroups: Object.entries(THEME_GROUPS).map(([group, slugs]) => ({
-          label: `PF2E_STYLED_SHEET.themeGroups.${group}`,
-          themes: slugs.map((slug) => ({ slug, label: THEMES[slug] })),
-        })),
+        themeGroups: themeMenu(),
         hpPct: Math.round(Math.min(Math.max(hpRatio, 0), 1) * 100),
         hpLow: hp.max > 0 && hpRatio <= 0.25,
         speed: { value: land?.value ?? 0, breakdown: land?.breakdown ?? "" },
@@ -511,9 +545,114 @@ function registerSheet(phase) {
   );
 }
 
+let npcSheetRegistered = false;
+
+/**
+ * Builds and registers the NPC sheet. The timing is as for the character sheet.
+ *
+ * It extends the system's NPC sheet and swaps the template, so rolls, elite and weak,
+ * attacks generated from weapons, spells and inventory are all inherited.
+ *
+ * @param {"setup"|"ready"} phase
+ */
+function registerNPCSheet(phase) {
+  if (npcSheetRegistered) return;
+  // By its own id only: the system also registers a simple NPC sheet, with less to extend.
+  const SystemSheet = CONFIG.Actor?.sheetClasses?.npc?.["pf2e.NPCSheetPF2e"]?.cls;
+  const Actors = foundry.documents?.collections?.Actors ?? globalThis.Actors;
+  if (!SystemSheet || typeof Actors?.registerSheet !== "function") {
+    if (phase === "ready") console.error(`${MODULE_ID} | PF2e's NPC sheet was not found; the styled one is unavailable.`);
+    return;
+  }
+
+  class StyledNPCSheetPF2e extends SystemSheet {
+    /** Whether numbers are fields to edit, rather than things to roll. Kept while the window is open. */
+    #editing = false;
+
+    static get defaultOptions() {
+      const options = super.defaultOptions;
+      return foundry.utils.mergeObject(options, {
+        classes: [...(options.classes ?? []), "pf2e-styled-sheet"],
+        width: Math.min(940, window.innerWidth),
+        height: Math.min(780, window.innerHeight),
+        resizable: true,
+      });
+    }
+
+    /** Looting a dead NPC, and limited permission, keep the system's own reduced views. */
+    get template() {
+      const template = super.template;
+      if (!template.endsWith("/npc/sheet.hbs")) return template;
+      return `modules/${MODULE_ID}/templates/npc-sheet.hbs`;
+    }
+
+    async getData(options) {
+      const data = await super.getData(options);
+      const { actor } = this;
+      const { attributes, traits } = actor.system;
+      const { hp } = attributes;
+      const ratio = hp.max ? Math.min(Math.max(hp.value / hp.max, 0), 1) : 0;
+
+      data.pss = {
+        theme: styledNPCTheme(),
+        follows: !currentNPCTheme(),
+        player: playerColour(actor),
+        themeGroups: themeMenu(),
+        editing: this.isEditable && this.#editing,
+        hpPct: Math.round(ratio * 100),
+        hpLow: hp.max > 0 && ratio <= 0.25,
+        effectCount: (actor.conditions?.active?.length ?? 0) + (actor.itemTypes?.effect?.length ?? 0),
+        hasSkills: Object.values(data.data.skills ?? {}).some((skill) => skill.visible),
+        hasLanguages: !!(data.languages?.length || data.data.details.languages?.details),
+        traits: (traits.value ?? [])
+          .map((slug) => ({
+            label: game.i18n.localize(CONFIG.PF2E.creatureTraits[slug] ?? slug),
+            description: CONFIG.PF2E.traitsDescriptions[slug] ?? null,
+          }))
+          .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang)),
+        iwr: ["immunities", "weaknesses", "resistances"].map((slug) => ({
+          slug,
+          title: `PF2E.${slug.charAt(0).toUpperCase()}${slug.slice(1)}Label`,
+          entries: data.data.attributes[slug] ?? [],
+        })),
+      };
+      return data;
+    }
+
+    activateListeners($html) {
+      super.activateListeners($html);
+      const html = $html?.[0] ?? $html;
+      if (!html.classList.contains("pss-npc-sheet")) return;
+
+      activateThemeMenu(html, (choice) => {
+        game.settings.set(MODULE_ID, "npcTheme", choice.dataset.pssChoice);
+      });
+
+      const toggle = html.querySelector(".pss-edit-toggle");
+      toggle?.addEventListener("click", () => {
+        this.#editing = !this.#editing;
+        html.classList.toggle("is-editing", this.#editing);
+        toggle.setAttribute("aria-pressed", String(this.#editing));
+      });
+    }
+  }
+
+  const makeDefault = getSetting("makeDefaultNPC", false);
+  try {
+    Actors.registerSheet(MODULE_ID, StyledNPCSheetPF2e, {
+      types: ["npc"],
+      makeDefault,
+      label: game.i18n.localize("PF2E_STYLED_SHEET.npcSheetName"),
+    });
+  } catch (err) {
+    console.error(`${MODULE_ID} | NPC sheet registration threw:`, err);
+    return;
+  }
+  npcSheetRegistered = !!CONFIG.Actor.sheetClasses?.npc?.[NPC_SHEET_ID];
+}
+
 Hooks.on("updateUser", (_user, changes) => {
   if (!("color" in changes || "character" in changes)) return;
-  refreshSheets();
   refreshNPCSheets();
 });
 
@@ -567,11 +706,13 @@ Hooks.once("setup", () => {
     return;
   }
   registerSheet("setup");
+  registerNPCSheet("setup");
 });
 
 Hooks.once("ready", () => {
   if (game.system.id === "pf2e") {
     registerSheet("ready");
+    registerNPCSheet("ready");
     if (!sheetRegistered) {
       // Genuinely wrong by this point: PF2e has finished setting up and its sheet
       // still is not in the registry.

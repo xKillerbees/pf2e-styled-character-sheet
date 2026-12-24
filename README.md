@@ -12,7 +12,7 @@ of the frame, not a reimplementation.
 |---|---|---|
 | [![Actions tab](screenshots/actions.png)](screenshots/actions.png) | [![Spellcasting tab](screenshots/spellcasting.png)](screenshots/spellcasting.png) | [![Inventory tab](screenshots/inventory.png)](screenshots/inventory.png) |
 
-There are [22 themes](#themes), and they can be used on [NPC sheets](#npc-sheets) too.
+There are [22 themes](#themes), and a matching [NPC sheet](#npc-sheets).
 
 <sub>Screenshots are of a made-up character in a preview page outside Foundry, so small details may
 differ in your world. The character art and icons in them come from the PF2e system and belong to their
@@ -32,6 +32,9 @@ Then pick it per actor, or make it the default:
   *PF2e Styled Character Sheet*.
 - **Everyone:** *Game Settings → Configure Settings → Sheet Configuration* → set the
   default `character` sheet.
+
+NPCs work the same way, with *PF2e Styled NPC Sheet*. To make either one the default for the
+whole world, tick it in this module's settings.
 
 It registers alongside the system sheet rather than replacing it, so you can switch
 back per-actor at any time.
@@ -113,21 +116,40 @@ Pick one from the palette button at the foot of the sheet's navigation, or in *G
 Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same setting, kept
 per browser, so each player chooses their own.
 
-### NPC sheets
+## NPC sheets
 
-![An NPC sheet in Crimson, Rulebook and Frost](screenshots/npc.png)
+There are two ways to restyle NPCs. Both use the *NPC sheet theme* setting, which is per
+browser, separate from the character sheet's theme, and does not affect chat.
 
-*NPC sheet theme*, in the same settings, puts any of these themes on PF2e's own NPC sheets,
-including the simple sheet, the reduced one that players see, and the loot view of a dead
-NPC. It is separate from the character sheet's theme and starts at *None*, which leaves
-those sheets exactly as PF2e made them. Only colours and fonts change, not the layout. It
-is also per browser, and does not affect chat.
+### The styled NPC sheet
 
-The module does not replace the NPC sheet: it adds a class and a theme attribute when one
-is rendered (`applyNPCTheme` in `scripts/module.js`), and section 10 of `styles/sheet.css`
-does the rest.
+![The styled NPC sheet in Crimson](screenshots/npc-sheet.png)
 
-### Adding a theme
+A new layout, for running a creature in play. Choose *PF2e Styled NPC Sheet* from the ⚙ *Sheet*
+button on one NPC, or tick *Use as default NPC sheet* in the settings.
+
+- AC, saves, Perception, initiative and hit points stay in view on every tab.
+- Click a number to roll it. The pencil button turns the numbers into fields and brings out the
+  edit, add and delete controls; while it is off, empty sections are hidden.
+- Hit points accept `-12` or `+5` as well as a new total.
+- Attacks and actions have the wide column, with defences, skills and senses beside them.
+
+Attacks, actions, spells, inventory, effects and notes are PF2e's own partials, and every roll
+goes through the system. Players looting a dead NPC, or with limited permission, still get PF2e's
+reduced views. Without an NPC theme it uses the character sheet's.
+
+### PF2e's own NPC sheets, recoloured
+
+![PF2e's NPC sheet in Crimson, Rulebook and Frost](screenshots/npc.png)
+
+An NPC theme also colours PF2e's NPC sheets, including the simple sheet, the reduced one that
+players see, and the loot view of a dead NPC. Only colours and fonts change, not the layout. The
+setting starts at *None*, which leaves those sheets exactly as PF2e made them.
+
+The module adds a class and a theme attribute when one is rendered (`applyNPCTheme` in
+`scripts/module.js`), and section 10 of `styles/sheet.css` does the rest.
+
+## Adding a theme
 
 A theme is a block of `--pss-*` variables under `[data-pss-theme="…"]` in
 `styles/sheet.css`. To add one, copy a block, add its slug to `THEME_GROUPS` in
@@ -183,6 +205,7 @@ pf2e-styled-character-sheet/
 ├── module.json
 ├── scripts/module.js                 sheet subclass, registration, style injection
 ├── templates/character-sheet.hbs     the frame; content is PF2e's own partials
+├── templates/npc-sheet.hbs           the NPC frame, vitals and Main tab
 ├── styles/sheet.css                  dark gilded treatment, scoped to the sheet
 ├── fonts/                            Cinzel and Cinzel Decorative, with their licences
 ├── screenshots/                      for this page only, not in the release

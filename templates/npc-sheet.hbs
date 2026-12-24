@@ -1,0 +1,344 @@
+{{!--
+    PF2e Styled Character Sheet: NPC sheet.
+
+    The frame, the vitals and the Main tab are this module's. Attacks and actions are the
+    system's own partials, and so are the other tabs.
+
+    Contracts with the system:
+      1. `nav.sheet-tabs` and `.sheet-body`: the tab controller's selectors.
+      2. `data-property` on an input instead of `name`: shows the prepared number, and swaps
+         in the unmodified one while focused. With `name`, saving would write elite, weak
+         and effect bonuses into the creature.
+      3. `modifier` on such an input: keeps the plus sign.
+      4. No two fields may share a `name`: Foundry would submit them as an array.
+
+    `pss-play` shows only in play, `pss-edit` only while editing. Both are always rendered.
+--}}
+<form class="{{cssClass}} pss-sheet pss-npc-sheet{{#if pss.editing}} is-editing{{/if}}"
+      data-pss-theme="{{pss.theme}}" data-pss-ink="{{pss.player.ink}}"
+      style="--pss-player: {{pss.player.colour}}" data-tooltip-class="pf2e" autocomplete="off" spellcheck="false">
+    {{#*inline "pssAdjusted"}}{{#if stat.adjustedHigher}} adjusted-higher{{else if stat.adjustedLower}} adjusted-lower{{/if}}{{/inline}}
+    <div class="pss-frame">
+
+        {{!-- LEFT: portrait and navigation --}}
+        <aside class="pss-rail pss-bracketed">
+            <div class="pss-npc-portrait">
+                <img src="{{actor.img}}" alt="{{actor.name}}" {{#if editable}}data-edit="img"{{/if}} />
+            </div>
+            <header class="pss-identity">
+                {{#if editable}}
+                    <a class="pss-adjust{{#if isElite}} is-active{{/if}}" data-action="adjust-elite-weak" data-adjustment="elite">{{localize "PF2E.NPC.Adjustment.EliteLabel"}}</a>
+                {{/if}}
+                <label class="pss-level" data-tooltip="PF2E.LevelLabel">
+                    <input class="{{> pssAdjusted stat=data.details.level}}" data-property="system.details.level.value" type="number"
+                           value="{{data.details.level.value}}" placeholder="1" aria-label="{{localize "PF2E.LevelLabel"}}" />
+                </label>
+                {{#if editable}}
+                    <a class="pss-adjust{{#if isWeak}} is-active{{/if}}" data-action="adjust-elite-weak" data-adjustment="weak">{{localize "PF2E.NPC.Adjustment.WeakLabel"}}</a>
+                {{/if}}
+            </header>
+
+            <nav class="sheet-tabs tabs pss-nav" data-group="primary">
+                <a class="item" data-tab="main" data-tooltip="PF2E.NPC.MainTab" aria-label="{{localize "PF2E.NPC.MainTab"}}">
+                    <i class="fa-solid fa-fw fa-hand-fist"></i><span>{{localize "PF2E.NPC.MainTab"}}</span>
+                </a>
+                <a class="item{{#unless document.isSpellcaster}} empty{{/unless}}" data-tab="spells" data-tooltip="PF2E.NPC.SpellsTab" aria-label="{{localize "PF2E.NPC.SpellsTab"}}">
+                    <i class="fa-solid fa-fw fa-fire"></i><span>{{localize "PF2E.NPC.SpellsTab"}}</span>
+                </a>
+                <a class="item{{#unless document.inventory.size}} empty{{/unless}}" data-tab="inventory" data-tooltip="PF2E.NPC.InventoryTab" aria-label="{{localize "PF2E.NPC.InventoryTab"}}">
+                    <i class="fa-solid fa-fw fa-box-open"></i><span>{{localize "PF2E.NPC.InventoryTab"}}</span>
+                </a>
+                <a class="item{{#unless pss.effectCount}} empty{{/unless}}" data-tab="effects" data-tooltip="PF2E.NPC.EffectsTab" aria-label="{{localize "PF2E.NPC.EffectsTab"}}">
+                    <i class="fa-solid fa-fw fa-skull"></i><span>{{localize "PF2E.NPC.EffectsTab"}}</span>
+                    {{#if pss.effectCount}}<em class="pss-badge">{{pss.effectCount}}</em>{{/if}}
+                </a>
+                <a class="item{{#unless (or data.details.publicNotes data.details.privateNotes)}} empty{{/unless}}" data-tab="notes" data-tooltip="PF2E.NPC.NotesTab" aria-label="{{localize "PF2E.NPC.NotesTab"}}">
+                    <i class="fa-solid fa-fw fa-book"></i><span>{{localize "PF2E.NPC.NotesTab"}}</span>
+                </a>
+            </nav>
+
+            <footer class="pss-tools">
+                {{#if editable}}
+                    <a class="pss-tool pss-edit-toggle" role="button" aria-pressed="{{#if pss.editing}}true{{else}}false{{/if}}"
+                       data-tooltip="PF2E_STYLED_SHEET.npc.edit" aria-label="{{localize "PF2E_STYLED_SHEET.npc.edit"}}"><i class="fa-solid fa-fw fa-pen"></i></a>
+                {{/if}}
+                <a class="pss-tool" data-action="show-image" data-tooltip="SIDEBAR.CharArt"
+                   aria-label="{{localize "SIDEBAR.CharArt"}}"><i class="fa-solid fa-fw fa-image"></i></a>
+                <details class="pss-themes">
+                    <summary class="pss-tool" data-tooltip="PF2E_STYLED_SHEET.settings.npcTheme.name"
+                             aria-label="{{localize "PF2E_STYLED_SHEET.settings.npcTheme.name"}}"><i class="fa-solid fa-fw fa-palette"></i></summary>
+                    <div class="pss-theme-menu" role="menu">
+                        <a class="pss-theme-follow" data-pss-choice="none" role="menuitemradio" tabindex="0"
+                           aria-checked="{{#if pss.follows}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.npc.follow"}}</a>
+                        {{#each pss.themeGroups as |group|}}
+                            <div class="pss-theme-section">
+                                <div class="pss-theme-group">{{localize group.label}}</div>
+                                {{#each group.themes as |theme|}}
+                                    <a class="pss-theme" data-pss-theme="{{theme.slug}}" data-pss-choice="{{theme.slug}}" role="menuitemradio" tabindex="0"
+                                       aria-checked="{{#if (and (not @root.pss.follows) (eq theme.slug @root.pss.theme))}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
+                                {{/each}}
+                            </div>
+                        {{/each}}
+                    </div>
+                </details>
+            </footer>
+        </aside>
+
+        <section class="pss-content pss-bracketed">
+            <header class="pss-npc-header">
+                <input class="pss-npc-name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize "PF2E.CharacterNamePlaceholder"}}"
+                       aria-label="{{localize "PF2E.CharacterNamePlaceholder"}}" />
+                <input class="pss-npc-blurb{{#unless data.details.blurb}} pss-edit{{/unless}}" name="system.details.blurb" type="text" value="{{data.details.blurb}}"
+                       placeholder="{{localize "PF2E_STYLED_SHEET.npc.blurb"}}" />
+                <div class="pss-traits pss-play">
+                    {{#if (ne data.traits.rarity "common")}}<span class="pss-trait {{data.traits.rarity}}">{{localize (lookup rarity data.traits.rarity)}}</span>{{/if}}
+                    <span class="pss-trait size">{{localize (lookup actorSizes data.traits.size.value)}}</span>
+                    {{#each pss.traits as |trait|}}<span class="pss-trait"{{#if trait.description}} data-tooltip="{{trait.description}}"{{/if}}>{{localize trait.label}}</span>{{/each}}
+                </div>
+                <div class="pss-traits pss-edit">
+                    <select data-property="system.traits.rarity">{{selectOptions rarity selected=data.traits.rarity localize=true}}</select>
+                    <select data-property="system.traits.size.value">{{selectOptions actorSizes selected=data.traits.size.value localize=true}}</select>
+                    <tagify-tags class="tags paizo-style" name="system.traits.value" value="{{json traitTagifyData}}"
+                        {{#unless data.traits.value.length}}placeholder="{{localize "PF2E.Traits"}}"{{/unless}}></tagify-tags>
+                </div>
+            </header>
+
+            {{!-- On every tab --}}
+            <section class="pss-attributes pss-npc-vitals">
+                <div class="pss-tiles">
+                    <div class="pss-tile" data-tooltip="{{data.attributes.ac.breakdown}}">
+                        <div class="pss-tile-main">
+                            <b class="pss-play{{> pssAdjusted stat=data.attributes.ac}}">{{data.attributes.ac.value}}</b>
+                            <input class="pss-edit" type="number" data-property="system.attributes.ac.value" value="{{data.attributes.ac.value}}" placeholder="0" />
+                            <span>{{localize "PF2E.ArmorClassShortLabel"}}</span>
+                        </div>
+                    </div>
+                    {{#each data.saves as |save saveType|}}
+                        <div class="pss-tile">
+                            <a class="pss-tile-main pss-play" data-action="roll-check" data-statistic="{{saveType}}" data-tooltip="{{save.breakdown}}">
+                                <b class="{{> pssAdjusted stat=save}}">{{numberFormat save.value decimals=0 sign=true}}</b>
+                                <span>{{localize save.labelShort}}</span>
+                            </a>
+                            <label class="pss-tile-main pss-edit">
+                                <input class="modifier" type="text" data-dtype="Number" data-property="system.saves.{{saveType}}.value" value="{{numberFormat save.value decimals=0 sign=true}}" placeholder="0" />
+                                <span>{{localize save.labelShort}}</span>
+                            </label>
+                        </div>
+                    {{/each}}
+                    <div class="pss-tile">
+                        <a class="pss-tile-main pss-play" data-action="roll-check" data-statistic="perception" data-tooltip="{{data.perception.breakdown}}">
+                            <b class="{{> pssAdjusted stat=data.perception}}">{{numberFormat data.perception.mod decimals=0 sign=true}}</b>
+                            <span>{{localize "PF2E.PerceptionLabel"}}</span>
+                        </a>
+                        <label class="pss-tile-main pss-edit">
+                            <input class="modifier" type="text" data-dtype="Number" data-property="system.perception.mod" value="{{numberFormat data.perception.mod decimals=0 sign=true}}" placeholder="0" />
+                            <span>{{localize "PF2E.PerceptionLabel"}}</span>
+                        </label>
+                        <a class="pss-secret pss-play" data-action="roll-check" data-statistic="perception" data-secret
+                           data-tooltip="PF2E.Check.Specific.Perception.Secret" aria-label="{{localize "PF2E.Check.Specific.Perception.Secret"}}"><i class="fa-solid fa-eye-slash"></i></a>
+                    </div>
+                    <div class="pss-tile pss-tile-init">
+                        <a class="pss-tile-main{{#unless editable}} disabled{{/unless}}" data-action="roll-initiative" data-tooltip="{{data.initiative.breakdown}}">
+                            <b>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b>
+                        </a>
+                        <select name="system.initiative.statistic" data-tooltip="PF2E.InitiativeLabel" aria-label="{{localize "PF2E.InitiativeLabel"}}">
+                            {{selectOptions initiativeOptions selected=data.initiative.statistic localize=true sort=true}}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pss-npc-hp{{#if pss.hpLow}} is-low{{/if}}">
+                    <div class="pss-bar" data-tooltip="{{data.attributes.hp.breakdown}}">
+                        <b style="width: {{pss.hpPct}}%"></b>
+                        <label>
+                            <span>{{localize "PF2E.HitPointsShortLabel"}}</span>
+                            <input name="system.attributes.hp.value" type="text" value="{{data.attributes.hp.value}}" placeholder="0" data-dtype="Number" data-allow-delta />
+                            <span>/</span>
+                            <span class="pss-play{{> pssAdjusted stat=data.attributes.hp}}">{{data.attributes.hp.max}}</span>
+                            <input class="pss-edit" type="number" data-property="system.attributes.hp.max" value="{{data.attributes.hp.max}}" placeholder="0" />
+                        </label>
+                    </div>
+                    <label>{{localize "PF2E.TempHitPointsShortLabel"}}
+                        <input name="system.attributes.hp.temp" type="text" value="{{data.attributes.hp.temp}}" placeholder="0" data-dtype="Number" data-allow-delta data-min="0" />
+                    </label>
+                    {{#if hasShield}}
+                        {{#with data.attributes.shield as |shield|}}
+                            <div class="pss-npc-shield{{#if shield.broken}} is-broken{{/if}}"
+                                 data-tooltip="{{localize "PF2E.ArmorClassShortLabel"}} {{numberFormat shield.ac decimals=0 sign=true}} · {{localize "PF2E.HardnessLabel"}} {{shield.hardness}} · {{localize "PF2E.Item.Physical.BrokenThreshold.ShortLabel"}} {{shield.brokenThreshold}}">
+                                {{#if @root.canRaiseShield}}
+                                    <button type="button" data-action="raise-a-shield" aria-pressed="{{#if shield.raised}}true{{else}}false{{/if}}"
+                                            aria-label="{{#if shield.raised}}{{localize "PF2E.Actions.RaiseAShield.LowerTitle"}}{{else}}{{localize "PF2E.Actions.RaiseAShield.Title"}}{{/if}}"
+                                            {{disabled (or shield.broken (not @root.editable))}}><i class="fa-{{#if shield.raised}}solid{{else}}regular{{/if}} fa-shield"></i></button>
+                                {{else}}
+                                    <i class="fa-solid fa-shield"></i>
+                                {{/if}}
+                                <input name="system.attributes.shield.hp.value" type="number" value="{{shield.hp.value}}" placeholder="0" aria-label="{{localize "PF2E.ShieldLabel"}}" />
+                                <span>/ {{shield.hp.max}}</span>
+                            </div>
+                        {{/with}}
+                    {{/if}}
+                </div>
+
+                <div class="pss-npc-details">
+                    <input class="{{#unless data.attributes.ac.details}}pss-edit{{/unless}}" type="text" name="system.attributes.ac.details" value="{{data.attributes.ac.details}}" placeholder="{{localize "PF2E.NPC.ArmorExtraInfoLabelPlaceholder"}}" data-tooltip="PF2E.ArmorClassLabel" />
+                    <input class="{{#unless data.attributes.hp.details}}pss-edit{{/unless}}" type="text" name="system.attributes.hp.details" value="{{data.attributes.hp.details}}" placeholder="{{localize "PF2E.NPC.HPExtraInfoLabelPlaceholder"}}" data-tooltip="PF2E.HitPointsHeader" />
+                    <input class="{{#unless data.attributes.allSaves.value}}pss-edit{{/unless}}" type="text" name="system.attributes.allSaves.value" value="{{data.attributes.allSaves.value}}" placeholder="{{localize "PF2E.NPC.SavesExtraInfoLabelPlaceholder"}}" data-tooltip="PF2E.SavesHeader" />
+                </div>
+            </section>
+
+            <section class="sheet-body sheet-content pss-body">
+                <section class="tab main" data-group="primary" data-tab="main">
+                    <div class="pss-npc-main">
+
+                        {{!-- What it does --}}
+                        <div class="pss-npc-acts">
+                            {{#if toggles.actions}}
+                                <div class="toggles section-container headerless">{{> (resolvePath "templates/actors/partials/toggles.hbs") toggles=toggles.actions}}</div>
+                            {{/if}}
+
+                            <section class="attacks{{#unless attacks.length}} pss-edit{{/unless}}">
+                                <h3 class="pss-heading">{{localize "PF2E.NPC.Attacks"}}
+                                    {{#if editable}}<a class="pss-edit" data-action="create-item" data-type="melee" data-tooltip="PF2E.TraitAttack" aria-label="{{localize "PF2E.TraitAttack"}}"><i class="fa-solid fa-plus"></i></a>{{/if}}
+                                </h3>
+                                <ol class="actions-list strikes-list item-list">
+                                    {{#each attacks as |attack index|}}{{> (resolvePath "templates/actors/npc/partials/attack.hbs") action=attack index=index}}{{/each}}
+                                </ol>
+                            </section>
+
+                            <section class="actions{{#unless actions.active.actions.length}} pss-edit{{/unless}}">
+                                <h3 class="pss-heading">{{localize "PF2E.ActionActionsLabel"}}
+                                    {{#if editable}}<a class="pss-edit" data-action="create-item" data-type="action" data-action-type="action" data-tooltip="PF2E.NPC.AddAction" aria-label="{{localize "PF2E.NPC.AddAction"}}"><i class="fa-solid fa-plus"></i></a>{{/if}}
+                                </h3>
+                                <ol class="actions-list item-list">
+                                    {{#each actions.active.actions as |action|}}{{> (resolvePath "templates/actors/npc/partials/action.hbs") action=action}}{{/each}}
+                                </ol>
+                            </section>
+
+                            <section class="passives{{#unless actions.passive.actions.length}} pss-edit{{/unless}}">
+                                <h3 class="pss-heading">{{localize "PF2E.NPC.PassivesLabel"}}
+                                    {{#if editable}}<a class="pss-edit" data-action="create-item" data-type="action" data-action-type="passive" data-tooltip="PF2E.NPC.AddPassive" aria-label="{{localize "PF2E.NPC.AddPassive"}}"><i class="fa-solid fa-plus"></i></a>{{/if}}
+                                </h3>
+                                <ol class="actions-list item-list">
+                                    {{#each actions.passive.actions as |action|}}{{> (resolvePath "templates/actors/npc/partials/action.hbs") action=action}}{{/each}}
+                                </ol>
+                            </section>
+                        </div>
+
+                        {{!-- What it is --}}
+                        <aside class="pss-npc-facts">
+                            <div class="pss-npc-abilities">
+                                {{#each data.abilities as |attribute slug|}}
+                                    <label data-attribute="{{slug}}" data-tooltip="{{attribute.label}}">
+                                        <span>{{localize attribute.shortLabel}}</span>
+                                        <b class="pss-play">{{numberFormat attribute.mod decimals=0 sign=true}}</b>
+                                        <input class="modifier pss-edit" type="text" data-dtype="Number" data-property="system.abilities.{{slug}}.mod" value="{{numberFormat attribute.mod decimals=0 sign=true}}" placeholder="0" />
+                                    </label>
+                                {{/each}}
+                            </div>
+
+                            {{#each pss.iwr as |iwr|}}
+                                <section class="pss-fact is-{{iwr.slug}}{{#unless iwr.entries.length}} pss-edit{{/unless}}">
+                                    <h4>{{localize iwr.title}}{{#if @root.editable}}<a class="pss-edit" data-action="edit-{{iwr.slug}}" data-tooltip="PF2E.Edit" aria-label="{{localize "PF2E.Edit"}}"><i class="fa-solid fa-pen-to-square"></i></a>{{/if}}</h4>
+                                    <div class="pss-tags">{{#each iwr.entries as |entry|}}<span class="pss-tag">{{entry.label}}</span>{{/each}}</div>
+                                </section>
+                            {{/each}}
+
+                            {{#if hasHardness}}
+                                <section class="pss-fact pss-fact-line">
+                                    <h4>{{localize "PF2E.HardnessLabel"}}</h4>
+                                    <b class="pss-play">{{data.attributes.hardness.value}}</b>
+                                    <input class="pss-edit" type="number" data-property="system.attributes.hardness.value" value="{{data.attributes.hardness.value}}" placeholder="0" />
+                                </section>
+                            {{/if}}
+
+                            {{#if hp.thresholds}}
+                                <section class="pss-fact">
+                                    <h4>{{localize "PF2E.Actor.NPC.Thresholds"}}</h4>
+                                    {{#each hp.thresholds as |threshold|}}
+                                        <p class="pss-threshold{{#if threshold.selected}} is-active{{/if}}"><span>{{localize "PF2E.Actor.NPC.SegmentsN" n=threshold.segments}}</span><span>{{threshold.hp}} {{localize "PF2E.HitPointsShortLabel"}}</span></p>
+                                    {{/each}}
+                                </section>
+                            {{/if}}
+
+                            {{#if specialResources}}
+                                <section class="pss-fact">
+                                    <h4>{{localize "PF2E.Actor.Resources"}}</h4>
+                                    {{#each specialResources as |resource|}}
+                                        <div class="pss-fact-line">
+                                            <span>{{resource.label}}</span>
+                                            {{#if (eq resource.slug "mythic-points")}}
+                                                <a class="pss-mythic" data-action="adjust-resource" data-resource="{{resource.slug}}">{{#times resource.max as |idx|}}<i class="fa-{{#if (gt resource.value idx)}}solid{{else}}regular{{/if}} fa-circle"></i>{{/times}}</a>
+                                            {{else}}
+                                                <label><input type="text" data-resource="{{resource.slug}}" value="{{resource.value}}" /> / {{resource.max}}</label>
+                                            {{/if}}
+                                        </div>
+                                    {{/each}}
+                                </section>
+                            {{/if}}
+
+                            <section class="pss-fact">
+                                <h4>{{localize "PF2E.Actor.Speed.Plural"}}{{#if editable}}<a class="tag-selector pss-edit" data-tag-selector="speed-types" data-options="speedTypes" data-has-values="true" data-tooltip="PF2E.NPC.EditSpeed" aria-label="{{localize "PF2E.NPC.EditSpeed"}}"><i class="fa-solid fa-pen-to-square"></i></a>{{/if}}</h4>
+                                <ul class="pss-npc-speeds">
+                                    {{#each speeds as |speed type|}}
+                                        {{#if speed}}
+                                            {{#if (eq type "land")}}
+                                                <li>{{localize "PF2E.Actor.Speed.Type.Land"}}
+                                                    <b class="pss-play{{> pssAdjusted stat=speed}}">{{speed.value}}</b>
+                                                    <input class="pss-edit" type="number" data-property="system.attributes.speed.value" value="{{speed.value}}" placeholder="0" /></li>
+                                            {{else}}
+                                                <li data-speed="{{type}}">{{localize speed.label}} <b class="{{> pssAdjusted stat=speed}}">{{speed.value}}</b></li>
+                                            {{/if}}
+                                        {{/if}}
+                                    {{/each}}
+                                </ul>
+                                <input class="pss-fact-note{{#unless speeds.land.details}} pss-edit{{/unless}}" type="text" name="system.attributes.speed.details" value="{{speeds.land.details}}" placeholder="{{localize "PF2E.NPC.SpeedExtraInfoLabelPlaceholder"}}" />
+                            </section>
+
+                            <section class="pss-fact">
+                                <h4>{{localize "PF2E.NPC.SensesLabel"}}{{#if editable}}<a class="tag-selector pss-edit" data-tag-selector="senses" data-tooltip="PF2E.NPC.EditSenses" aria-label="{{localize "PF2E.NPC.EditSenses"}}"><i class="fa-solid fa-pen-to-square"></i></a>{{/if}}</h4>
+                                <ul class="pss-list">
+                                    {{#each data.perception.senses as |sense|}}<li data-slug="{{sense.type}}">{{#if sense.emphasizeLabel}}<em>{{sense.label}}</em>{{else}}{{sense.label}}{{/if}}</li>{{/each}}
+                                    {{#unless data.perception.vision}}<li>{{localize "PF2E.Actor.Creature.Sense.NoVision"}}</li>{{/unless}}
+                                </ul>
+                                <input class="pss-fact-note{{#unless data.perception.details}} pss-edit{{/unless}}" type="text" name="system.perception.details" value="{{data.perception.details}}" placeholder="{{localize "PF2E.SpecialSensesLabel"}}" />
+                            </section>
+
+                            <section class="pss-fact{{#unless pss.hasSkills}} pss-edit{{/unless}}">
+                                <h4>{{localize "PF2E.SkillsLabel"}}{{#if editable}}<a class="pss-edit" data-action="edit-skills" data-tooltip="PF2E.NPC.EditSkills" aria-label="{{localize "PF2E.NPC.EditSkills"}}"><i class="fa-solid fa-pen-to-square"></i></a>{{/if}}</h4>
+                                <ul class="pss-npc-skills">
+                                    {{#each data.skills as |skill|}}
+                                        {{#if skill.visible}}
+                                            <li data-statistic="{{skill.slug}}">
+                                                <a data-action="roll-check" data-tooltip="{{skill.breakdown}}"><span>{{skill.label}}{{#if skill.note}} <small>({{skill.note}})</small>{{/if}}</span><b class="{{> pssAdjusted stat=skill}}">{{numberFormat skill.value decimals=0 sign=true}}</b></a>
+                                                {{#each skill.special as |special idx|}}<a class="is-special" data-action="roll-check" data-variant="{{idx}}"><span>{{special.label}}</span><b>{{numberFormat special.mod decimals=0 sign=true}}</b></a>{{/each}}
+                                            </li>
+                                        {{/if}}
+                                    {{/each}}
+                                </ul>
+                            </section>
+
+                            <section class="pss-fact{{#unless pss.hasLanguages}} pss-edit{{/unless}}">
+                                <h4>{{localize "PF2E.Actor.Creature.Language.Plural"}}{{#if editable}}<a class="tag-selector pss-edit" data-tag-selector="languages" data-tooltip="PF2E.NPC.EditLanguages" aria-label="{{localize "PF2E.NPC.EditLanguages"}}"><i class="fa-solid fa-pen-to-square"></i></a>{{/if}}</h4>
+                                <ul class="pss-list">
+                                    {{#each languages as |language|}}<li data-slug="{{language.slug}}">{{language.label}}</li>{{/each}}
+                                    {{#if data.details.languages.details}}<li>{{data.details.languages.details}}</li>{{/if}}
+                                </ul>
+                            </section>
+
+                            <section class="pss-fact">
+                                <h4>{{localize "PF2E.RecallKnowledge.Label"}}<a data-action="open-recall-breakdown" data-tooltip="PF2E.RecallKnowledge.Breakdown" aria-label="{{localize "PF2E.RecallKnowledge.Breakdown"}}"><i class="fa-solid fa-table-list"></i></a></h4>
+                                {{#if identificationDCs.standard}}<p data-tooltip="PF2E.Actor.NPC.Identification.Skills.Tooltip">{{identificationDCs.standard}}</p>{{/if}}
+                                <p data-tooltip="PF2E.Actor.NPC.Identification.Lore.Tooltip">{{identificationDCs.lore}}</p>
+                            </section>
+                        </aside>
+                    </div>
+                </section>
+
+                {{> (resolvePath "templates/actors/npc/tabs/inventory.hbs")}}
+                {{> (resolvePath "templates/actors/npc/tabs/spells.hbs")}}
+                {{> (resolvePath "templates/actors/npc/tabs/effects.hbs")}}
+                {{> (resolvePath "templates/actors/npc/tabs/notes.hbs")}}
+            </section>
+        </section>
+    </div>
+</form>

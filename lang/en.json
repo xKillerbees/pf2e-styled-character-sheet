@@ -1,7 +1,13 @@
 {
   "PF2E_STYLED_SHEET": {
     "sheetName": "PF2e Styled Character Sheet",
+    "npcSheetName": "PF2e Styled NPC Sheet",
     "editBoosts": "Edit Attribute Boosts",
+    "npc": {
+      "edit": "Edit this creature",
+      "blurb": "Short description",
+      "follow": "Same as the character sheet"
+    },
     "settings": {
       "theme": {
         "name": "Sheet theme",
@@ -9,8 +15,8 @@
       },
       "npcTheme": {
         "name": "NPC sheet theme",
-        "hint": "Colours for the system's NPC sheets, chosen separately from the character sheet's theme. Their layout stays the same. Applies to you only.",
-        "none": "None (PF2e's own look)"
+        "hint": "Colours for NPC sheets, chosen separately from the character sheet's theme. With None, PF2e's own NPC sheets keep their look, and the styled NPC sheet uses the character sheet's theme. Applies to you only.",
+        "none": "None"
       },
       "syncChat": {
         "name": "Use the same theme for chat",
@@ -19,6 +25,10 @@
       "makeDefault": {
         "name": "Use as default character sheet",
         "hint": "Makes this the default sheet for all player characters. Actors that already have a sheet explicitly set keep that one — switch those individually from the sheet's Sheet button. Takes effect after a reload."
+      },
+      "makeDefaultNPC": {
+        "name": "Use as default NPC sheet",
+        "hint": "Makes PF2e Styled NPC Sheet the default for all NPCs. Those that already have a sheet explicitly set keep that one. Takes effect after a reload."
       }
     },
     "notifications": {

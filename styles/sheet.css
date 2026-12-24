@@ -13,6 +13,7 @@
  *   2. Window and frame       5. Content column      8. Filled headings
  *   3. Rail                   6. Character panel      9. Narrow windows
  *                                                    10. NPC sheets
+ *                                                    11. The styled NPC sheet
  */
 
 /* ------------------------------------------------------------------ */
@@ -1810,7 +1811,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 10. NPC sheets                                                      */
+/* 10. The system's NPC sheets                                         */
 /* ------------------------------------------------------------------ */
 
 /*
@@ -1818,8 +1819,9 @@
  * colours and fonts. module.js puts `pss-npc` and `data-pss-theme` on the window's content
  * if the user has chosen a theme for NPCs; with "None" nothing here matches. The mappings
  * of the system's variables, and the rules for its tabs, are shared with the character sheet.
+ * The styled NPC sheet uses all of this too, for the tabs it takes from the system.
  */
-.pf2e-styled-sheet section.pss-npc {
+.pf2e-styled-sheet :is(section.pss-npc, form.pss-npc-sheet) {
   --color-pf-primary: var(--pss-fill);        /* a background here, under light text */
   --color-pf-primary-dark: var(--pss-gold-dim);
   --color-pf-primary-darker: var(--pss-gold);
@@ -1951,4 +1953,386 @@
 
   /* The summary of a dead NPC that players loot */
   form.dead .profile { background-color: var(--pss-raised); border-color: var(--pss-gold-dim); }
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. The styled NPC sheet                                            */
+/* ------------------------------------------------------------------ */
+
+.pf2e-styled-sheet form.pss-sheet.pss-npc-sheet {
+  background: var(--pss-page);
+
+  &.is-editing .pss-play, &:not(.is-editing) .pss-edit { display: none; }
+
+  .pss-frame { grid-template: minmax(0, 1fr) / 12.5rem minmax(0, 1fr); }
+  .pss-frame > .pss-rail { grid-area: 1 / 1; }
+  .pss-frame > .pss-content { grid-area: 1 / 2; }
+
+  .adjusted-higher { color: var(--pss-critical); }
+  .adjusted-lower { color: var(--pss-fumble); }
+
+  /* Rail */
+  .pss-npc-portrait {
+    flex: 0 1 12rem;
+    min-height: 5rem;
+    margin: 6px 6px 0;
+    background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--pss-aura) 45%, transparent), transparent 70%);
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
+      object-position: top center;
+      mask-image: linear-gradient(#000 70%, transparent);
+    }
+  }
+  .pss-identity {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-top: -14px;
+    padding: 6px 8px 14px;
+    background: none;
+    letter-spacing: 0;
+  }
+  .pss-level { grid-column: 2; margin: 0 12px; }
+  .pss-level input { appearance: textfield; }
+  .pss-adjust {
+    grid-row: 1;
+    text-align: center;
+    &[data-adjustment="weak"] { grid-column: 3; }
+    padding: 3px 0;
+    border: 1px solid var(--pss-line);
+    background: var(--pss-raised);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-shadow: none;
+    color: var(--pss-text-dim);
+    &:hover { color: var(--pss-gold); }
+    &.is-active { border-color: var(--pss-gold); background: var(--pss-fill); color: var(--pss-bright); }
+  }
+  nav.pss-nav {
+    margin-top: 0;
+    > a.item {
+      flex: none;
+      line-height: normal;
+      align-items: center;
+      &.empty:not(.active) > i { color: var(--pss-off); }
+      &.active { box-shadow: inset 2px 0 0 var(--pss-gold); }
+    }
+  }
+  .pss-tools { padding-right: 8px; }
+  .pss-edit-toggle[aria-pressed="true"] { border-color: var(--pss-gold); background: var(--pss-fill); color: var(--pss-bright); }
+  .pss-theme-follow {
+    display: block;
+    column-span: all;
+    margin-bottom: 4px;
+    padding: 4px 8px 6px;
+    border-bottom: 1px solid var(--pss-line);
+    color: var(--pss-text);
+    font-size: 0.8125rem;
+    &::before { content: "\2713"; display: inline-block; width: 18px; color: var(--pss-gold); }
+    &[aria-checked="false"]::before { visibility: hidden; }
+    &:hover { color: var(--pss-gold); }
+  }
+
+  /* Name, description and traits */
+  .pss-npc-header {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 18px 8px;
+    border-bottom: 1px solid var(--pss-line);
+    input { background: none; border: 1px solid transparent; }
+  }
+  .pss-npc-name {
+    height: auto;
+    padding: 0 4px;
+    font: 600 1.6rem / 1.25 var(--pss-name-font);
+    text-overflow: ellipsis;
+    color: var(--pss-bright);
+  }
+  .pss-npc-blurb { height: 22px; padding: 0 4px; font: italic 0.875rem var(--body-serif); color: var(--pss-text-dim); }
+  .pss-traits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+    select {
+      flex: none;
+      width: auto;
+      height: 26px;
+      border: 1px solid var(--pss-gold-dim);
+      border-radius: 0;
+      background: var(--pss-raised);
+      color: var(--pss-text);
+      option { background: var(--pss-raised); color: var(--pss-text); }
+    }
+    tagify-tags { flex: 1 1 14rem; }
+  }
+  /* Dark in every theme, like the system's tags */
+  .pss-trait {
+    padding: 2px 7px;
+    border: 1px solid var(--color-border-trait);
+    background: var(--color-bg-trait);
+    font: 500 0.6875rem var(--sans-serif);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #f6ead6;
+    &.size { background: var(--color-bg-size); }
+    &.uncommon { background: #8a3d14; }
+    &.rare { background: #1c3f80; }
+    &.unique { background: #5d1a78; }
+  }
+
+  /* Vitals */
+  .pss-npc-vitals {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px 8px;
+
+    .pss-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .pss-tile { display: flex; flex-direction: column; min-width: 0; }
+    .pss-tile-main {
+      flex: 1;
+      justify-content: center;
+      padding: 7px 2px 6px;
+      b { font-size: 1.5rem; }
+      b.adjusted-higher { color: var(--pss-critical); }
+      b.adjusted-lower { color: var(--pss-fumble); }
+      input { width: 80%; height: 1.65rem; border-bottom: 1px solid var(--pss-gold-soft); font-size: 1.25rem; font-weight: 600; appearance: textfield; }
+    }
+    &:is(.is-editing *) .pss-tile-main.pss-play { display: none; }
+    .pss-tile-init {
+      .pss-tile-main { padding-bottom: 0; }
+      select {
+        width: 100%;
+        height: 20px;
+        padding: 0 2px;
+        border: none;
+        background: none;
+        font: 0.6875rem var(--pss-display);
+        letter-spacing: 0.04em;
+        text-align: center;
+        text-align-last: center;
+        text-transform: uppercase;
+        color: var(--pss-text-dim);
+        option { background: var(--pss-raised); color: var(--pss-text); }
+      }
+    }
+  }
+  .pss-npc-hp {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    .pss-bar { flex: 1; height: 28px; > label input { width: 3.25rem; appearance: textfield; } input[name] { text-align: right; } }
+    > label, .pss-npc-shield {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      color: var(--pss-text-dim);
+      input { width: 2.5rem; height: 22px; border-bottom: 1px solid var(--pss-line); font-size: 0.875rem; color: var(--pss-text); appearance: textfield; }
+    }
+    .pss-npc-shield {
+      > i { color: var(--pss-gold-soft); }
+      &.is-broken { color: var(--pss-alert); }
+      button {
+        width: 26px;
+        height: 24px;
+        min-height: 0;
+        padding: 0;
+        border: 1px solid var(--pss-gold-dim);
+        border-radius: 0;
+        background: var(--pss-raised);
+        color: var(--pss-gold-soft);
+        &:hover { color: var(--pss-gold); }
+        &[aria-pressed="true"] { background: var(--pss-fill); border-color: var(--pss-gold); color: var(--pss-bright); }
+      }
+    }
+  }
+  .pss-npc-details {
+    display: flex;
+    gap: 12px;
+    &:not(:has(> input:not(.pss-edit))):not(:is(.is-editing *)) { display: none; }
+    input { flex: 1; min-width: 0; height: 22px; padding: 0 4px; font: 0.8125rem var(--body-serif); text-align: left; text-overflow: ellipsis; }
+  }
+
+  .pss-body { display: flex; flex-direction: column; margin-top: 0; }
+  .pss-body > .tab.active { flex: 1; min-height: 0; padding: 4px 6px; }
+
+  /* Main tab */
+  .pss-npc-main { display: grid; grid-template-columns: minmax(0, 1fr) 14.5rem; gap: 18px; }
+  .pss-npc-acts { display: flex; flex-direction: column; gap: 14px; }
+  .toggles.section-container .section-body, .toggles.section-container { border-color: var(--pss-line); }
+  .pss-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 6px;
+    font: 600 0.95rem var(--pss-display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pss-gold);
+    &::before { content: ""; width: 5px; height: 5px; rotate: 45deg; background: var(--pss-gold-soft); }
+    &::after { content: ""; order: 1; flex: 1; height: 1px; background: linear-gradient(90deg, var(--pss-gold-dim), transparent); }
+    > a { order: 2; font-size: 0.8125rem; }
+  }
+  .pss-npc-acts .actions-list li.action {
+    position: relative;
+    padding: 6px 2px 8px;
+    border-image: none;
+    border-bottom: 1px solid var(--pss-line);
+    > h4 {
+      flex: 1 1 80%;
+      font: 0.875rem / 1.4 var(--body-serif);
+      color: var(--pss-text-dim);
+      .name { font-size: 0.9375rem; color: var(--pss-bright); }
+      a.name:hover, .name a:hover { color: var(--pss-gold); }
+      .traits { font-size: 0.8125rem; }
+    }
+    > .controls { flex: none; color: var(--pss-gold-soft); a:hover { color: var(--pss-gold); } }
+    .effects { font: 0.8125rem var(--body-serif); color: var(--pss-text-dim); }
+    .button-group { gap: 8px; margin-top: 2px; }
+    .button-group .subsection { gap: 4px; }
+    .button-group button { height: 26px; padding: 0 11px; border-radius: 0; font: 500 0.8125rem var(--sans-serif); }
+    .frequency input { flex: none; width: 2.25rem; height: 22px; }
+    > .item-summary { margin-top: 4px; padding: 4px 10px; font: 0.875rem / 1.45 var(--body-serif); }
+  }
+  /* Nothing to click by accident in play; the button to post an action stays. */
+  &:not(.is-editing) .pss-npc-acts li.action > .controls :is([data-action="edit-item"], [data-action="delete-item"]) { display: none; }
+
+  /* Facts */
+  .pss-npc-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 0 4px 14px;
+    border-left: 1px solid var(--pss-line);
+    font: 0.8125rem / 1.4 var(--body-serif);
+
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { margin: 0; }
+    p { margin: 0 0 3px; }
+    input {
+      background: color-mix(in srgb, var(--pss-text) 5%, transparent);
+      border: none;
+      border-bottom: 1px solid var(--pss-line);
+      border-radius: 0;
+      height: 22px;
+      font: inherit;
+      color: var(--pss-text);
+      appearance: textfield;
+    }
+  }
+  .pss-fact h4 {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 3px;
+    font: 600 0.75rem / 1.5 var(--pss-display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pss-gold);
+    a { color: var(--pss-gold-soft); &:hover { color: var(--pss-gold); } }
+  }
+  .pss-fact-note { width: 100%; padding: 0 4px; margin-top: 3px; text-overflow: ellipsis; }
+  &:not(.is-editing) .pss-fact-note { padding: 0; background: none; border: none; }
+  .pss-fact-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    input { width: 2.5rem; text-align: center; }
+  }
+  .pss-mythic { display: flex; gap: 4px; color: var(--pss-star); }
+  .pss-threshold { display: flex; justify-content: space-between; color: var(--pss-text-dim); &.is-active { font-weight: 700; color: var(--pss-bright); } }
+  .is-weaknesses .pss-tag { border-color: color-mix(in srgb, var(--pss-blood-bright) 65%, transparent); }
+  .pss-list { display: flex; flex-wrap: wrap; column-gap: 0.4em; li:not(:last-child)::after { content: ","; } }
+  .pss-npc-speeds { display: flex; flex-wrap: wrap; gap: 0 12px; input { width: 3rem; text-align: center; } }
+
+  .pss-npc-abilities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 2px;
+      border: 1px solid var(--pss-line);
+      background: linear-gradient(color-mix(in srgb, var(--pss-raised) 90%, transparent), transparent);
+      font-family: var(--pss-display);
+      line-height: 1.25;
+    }
+    span { font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pss-text-dim); }
+    b { font-size: 1.05rem; font-weight: 600; color: var(--pss-bright); }
+    input { width: 2.5rem; font-size: 0.9375rem; text-align: center; }
+  }
+  .pss-npc-skills {
+    a {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+      &:hover { background: color-mix(in srgb, var(--pss-gold) 12%, transparent); }
+    }
+    .is-special { padding-left: 14px; color: var(--pss-text-dim); }
+    small { font-size: 0.75rem; color: var(--pss-text-dim); }
+  }
+  /* Restated: the colour of a name or number set above would otherwise win. */
+  .pss-npc-facts b.adjusted-higher { color: var(--pss-critical); }
+  .pss-npc-facts b.adjusted-lower { color: var(--pss-fumble); }
+
+  /* Neither green nor red reads on the bar or the seal. */
+  .pss-bar > label > * { color: inherit; }
+  &[data-pss-theme="waxseal"] .pss-level input { color: var(--pss-band-ink); }
+
+  /* Themes whose headings are filled with a colour */
+  &:is(
+    [data-pss-theme="classic"], [data-pss-theme="nightfall"], [data-pss-theme="stainedglass"], [data-pss-theme="bgbrown"],
+    [data-pss-theme="bgblue"], [data-pss-theme="foundry2"], [data-pss-theme="crusade"], [data-pss-theme="exile"]
+  ) {
+    .pss-npc-header { padding-top: 0; }
+    .pss-npc-name {
+      width: calc(100% + 36px);
+      margin: 0 -18px 4px;
+      padding: 7px 22px;
+      background: var(--pss-band);
+      border-bottom: 1px solid var(--pss-gold-dim);
+      color: var(--pss-band-ink);
+      text-shadow: var(--pss-band-halo);
+    }
+    .pss-level { background: var(--pss-panel); }
+  }
+}
+
+/* The facts move under the actions, then the rail shrinks to icons, as on the character sheet. */
+@container pss (max-width: 760px) {
+  .pf2e-styled-sheet form.pss-sheet.pss-npc-sheet {
+    .pss-npc-main { grid-template-columns: minmax(0, 1fr); }
+    .pss-npc-facts { padding: 10px 0 0; border-left: none; border-top: 1px solid var(--pss-line); }
+    .pss-npc-abilities { grid-template-columns: repeat(6, 1fr); }
+    .pss-npc-vitals .pss-tile-main span { font-size: 0.625rem; letter-spacing: 0; }
+    .pss-npc-skills { columns: 2; li { break-inside: avoid; } }
+  }
+}
+@container pss (max-width: 660px) {
+  .pf2e-styled-sheet form.pss-sheet.pss-npc-sheet {
+    .pss-frame { grid-template: minmax(0, 1fr) / 3.75rem minmax(0, 1fr); }
+    .pss-rail {
+      .pss-npc-portrait { flex: none; height: 48px; min-height: 0; img { mask-image: none; } }
+      .pss-identity { display: flex; flex-direction: column; gap: 4px; margin-top: 0; padding: 10px 4px 6px; }
+      .pss-identity > .pss-adjust { display: block; width: 100%; font-size: 0.625rem; letter-spacing: 0; }
+      .pss-level { order: -1; margin-bottom: 6px; }
+      .pss-tools { padding: 6px 0 12px; }
+    }
+    .pss-npc-vitals .pss-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pss-npc-hp { flex-wrap: wrap; .pss-bar { flex: 1 0 100%; } }
+    .pss-npc-details { flex-wrap: wrap; input { flex: 1 0 100%; } }
+  }
 }
