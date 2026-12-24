@@ -14,7 +14,7 @@
 
     `pss-play` shows only in play, `pss-edit` only while editing. Both are always rendered.
 --}}
-<form class="{{cssClass}} pss-sheet pss-npc-sheet{{#if pss.editing}} is-editing{{/if}}{{#if pss.smallPortrait}} has-small-portrait{{/if}}"
+<form class="{{cssClass}} pss-sheet pss-npc-sheet{{#if pss.editing}} is-editing{{/if}}{{#if pss.smallPortrait}} has-small-portrait{{/if}}{{#if pss.isDown}} is-down{{/if}}"
       data-pss-theme="{{pss.theme}}" data-pss-ink="{{pss.player.ink}}"
       style="--pss-player: {{pss.player.colour}}" data-tooltip-class="pf2e" autocomplete="off" spellcheck="false">
     {{#*inline "pssAdjusted"}}{{#if stat.adjustedHigher}} adjusted-higher{{else if stat.adjustedLower}} adjusted-lower{{/if}}{{/inline}}
@@ -149,6 +149,7 @@
                     <div class="pss-tile pss-tile-init">
                         <a class="pss-tile-main{{#unless editable}} disabled{{/unless}}" data-action="roll-initiative" data-tooltip="{{data.initiative.breakdown}}">
                             <b>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b>
+                            <span>{{localize "PF2E.InitiativeLabel"}}</span>
                         </a>
                         <select name="system.initiative.statistic" data-tooltip="PF2E.InitiativeLabel" aria-label="{{localize "PF2E.InitiativeLabel"}}">
                             {{selectOptions initiativeOptions selected=data.initiative.statistic localize=true sort=true}}
@@ -160,6 +161,7 @@
                     <div class="pss-bar" data-tooltip="{{data.attributes.hp.breakdown}}">
                         <b style="width: {{pss.hpPct}}%"></b>
                         <label>
+                            {{#if pss.isDown}}<i class="fa-solid fa-skull"></i>{{/if}}
                             <span>{{localize "PF2E.HitPointsShortLabel"}}</span>
                             <input name="system.attributes.hp.value" type="text" value="{{data.attributes.hp.value}}" placeholder="0" data-dtype="Number" data-allow-delta />
                             <span>/</span>
@@ -187,6 +189,14 @@
                         {{/with}}
                     {{/if}}
                 </div>
+
+                {{#if pss.effects.length}}
+                    <div class="pss-chips">
+                        {{#each pss.effects as |effect|}}
+                            <a class="pss-chip{{#if effect.isCondition}} is-condition{{/if}}" role="button" data-tooltip="{{effect.name}}"><img src="{{effect.img}}" alt="" />{{effect.label}}{{#if effect.count}} <b>{{effect.count}}</b>{{/if}}</a>
+                        {{/each}}
+                    </div>
+                {{/if}}
 
                 <div class="pss-npc-details">
                     <input class="{{#unless data.attributes.ac.details}}pss-edit{{/unless}}" type="text" name="system.attributes.ac.details" value="{{data.attributes.ac.details}}" placeholder="{{localize "PF2E.NPC.ArmorExtraInfoLabelPlaceholder"}}" data-tooltip="PF2E.ArmorClassLabel" />

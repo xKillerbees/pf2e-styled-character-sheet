@@ -57,13 +57,15 @@ const THEMES = Object.fromEntries(
     .map((slug) => [slug, `PF2E_STYLED_SHEET.themes.${slug}`])
 );
 
+const DEFAULT_THEME = "classic";
+
 /** The setting's value for an NPC sheet that looks the way PF2e made it. */
 const NO_THEME = "none";
 
 /** The user's theme, or the default if the stored one no longer exists. */
 function currentTheme() {
-  const theme = getSetting("theme", "gilded");
-  return theme in THEMES ? theme : "gilded";
+  const theme = getSetting("theme", DEFAULT_THEME);
+  return theme in THEMES ? theme : DEFAULT_THEME;
 }
 
 /** The user's theme for NPC sheets, or null for none. */
@@ -99,7 +101,63 @@ function ownTheme(app) {
   return { canSet, use, active: isSet && use, canIgnore: isSet && !canSet, locked: isSet && use && !canSet };
 }
 
-const hasSmallPortrait = (type) => !!getSetting("smallPortraits", {})[type];
+/** Characters start with a small portrait, NPCs with a full one. */
+const hasSmallPortrait = (type) => getSetting("smallPortraits", {})[type] ?? type === "character";
+
+/** The size to open a sheet at: as this user last left one of its kind, within the screen. */
+function openingSize(type) {
+  const preferred = { character: { width: 760, height: 880 }, npc: { width: 970, height: 910 } }[type];
+  const { width, height } = { ...preferred, ...getSetting("sizes", {})[type] };
+  // The screen's limit comes last, so that a small screen still gets a window that fits.
+  return {
+    width: Math.min(Math.max(width, 480), window.innerWidth),
+    height: Math.min(Math.max(height, 400), window.innerHeight),
+  };
+}
+
+/** Remembers a closing sheet's size, unless it was showing one of the system's reduced views. */
+function rememberSize(app) {
+  const el = app.element?.[0] ?? app.element;
+  if (!el?.querySelector?.("form.pss-sheet")) return;
+  const { type } = app.actor;
+  const width = Math.round(app.position?.width);
+  const height = Math.round(app.position?.height);
+  if (!(width > 0 && height > 0)) return;
+  const sizes = getSetting("sizes", {});
+  if (sizes[type]?.width === width && sizes[type]?.height === height) return;
+  game.settings.set(MODULE_ID, "sizes", { ...sizes, [type]: { width, height } });
+}
+
+/** Conditions the Character tab has its own counters for. */
+const COUNTED_CONDITIONS = Object.keys(CONDITION_ICONS);
+
+/** The conditions and effects on an actor, for the row of them under its vitals. */
+function activeEffects(actor) {
+  const conditions = (actor.conditions?.active ?? []).filter(
+    (c) => actor.type !== "character" || !COUNTED_CONDITIONS.includes(c.slug)
+  );
+  // As on the Effects tab, only the GM sees those that are unidentified.
+  const effects = (actor.itemTypes?.effect ?? []).filter((e) => e.isIdentified || game.user.isGM);
+  return [...conditions, ...effects].map((item) => {
+    const { name, img, badge, type } = item;
+    const count = type === "effect" && badge?.type === "counter" ? (badge.label ?? badge.value) : null;
+    return {
+      name,
+      img,
+      count,
+      isCondition: type === "condition",
+      // "Spell Effect: Bless" is long, and says no more than "Bless" does here.
+      label: name.replace(/^[^:]*\beffect:\s*/i, "") || name,
+    };
+  });
+}
+
+/** Has the row of effects open the Effects tab. */
+function activateEffectChips(html) {
+  html.querySelector(".pss-chips")?.addEventListener("click", (event) => {
+    if (event.target.closest(".pss-chip")) html.querySelector('nav.pss-nav > [data-tab="effects"]')?.click();
+  });
+}
 
 /** The palette menu's entries, by heading. */
 const themeMenu = () =>
@@ -339,7 +397,7 @@ function registerSettings() {
     config: true,
     type: String,
     choices: THEMES,
-    default: "gilded",
+    default: DEFAULT_THEME,
     onChange: onThemeChange,
   });
   game.settings.register(MODULE_ID, "npcTheme", {
@@ -369,6 +427,13 @@ function registerSettings() {
     default: {},
     onChange: refreshSheets,
   });
+  // Kept on closing a sheet, by actor type.
+  game.settings.register(MODULE_ID, "sizes", {
+    scope: "client",
+    config: false,
+    type: Object,
+    default: {},
+  });
   game.settings.register(MODULE_ID, "syncChat", {
     name: "PF2E_STYLED_SHEET.settings.syncChat.name",
     hint: "PF2E_STYLED_SHEET.settings.syncChat.hint",
@@ -384,7 +449,7 @@ function registerSettings() {
     scope: "world",
     config: true,
     type: Boolean,
-    default: false,
+    default: true,
     requiresReload: true,
   });
   game.settings.register(MODULE_ID, "makeDefaultNPC", {
@@ -393,7 +458,7 @@ function registerSettings() {
     scope: "world",
     config: true,
     type: Boolean,
-    default: false,
+    default: true,
     requiresReload: true,
   });
 }
@@ -408,14 +473,7 @@ function registerSettings() {
  * @returns {{width: number, height: number, left: number, top: number}}
  */
 function openingGeometry() {
-  const margin = 80;
-  const preferredWidth = window.innerWidth - margin;
-  const preferredHeight = window.innerHeight - margin;
-  // The viewport cap is applied last, after the floor. Clamping in the other order
-  // can hand back a window larger than the screen it has to fit on — a 640 floor
-  // against an available 560 gives 640.
-  const width = Math.min(Math.max(640, Math.min(preferredWidth, 1180)), window.innerWidth);
-  const height = Math.min(Math.max(480, Math.min(preferredHeight, 880)), window.innerHeight);
+  const { width, height } = openingSize("character");
   return {
     width,
     height,
@@ -526,6 +584,7 @@ function registerSheet(phase) {
       }
 
       activatePortrait(this, html);
+      activateEffectChips(html);
       activateThemeMenu(this, html, (choice) => {
         if (choice.matches(".pss-theme-sync")) {
           game.settings.set(MODULE_ID, "syncChat", !getSetting("syncChat", true));
@@ -554,6 +613,11 @@ function registerSheet(phase) {
       });
     }
 
+    async close(options) {
+      rememberSize(this);
+      return super.close(options);
+    }
+
     /** Players with limited permission keep the system's deliberately reduced sheet. */
     get template() {
       const template = super.template;
@@ -576,6 +640,7 @@ function registerSheet(phase) {
         theme: sheetTheme(actor),
         own: ownTheme(this),
         smallPortrait: hasSmallPortrait(actor.type),
+        effects: activeEffects(actor),
         player: playerColour(actor),
         chat: { active: isChatActive(), sync: getSetting("syncChat", true) },
         themeGroups: themeMenu(),
@@ -621,7 +686,7 @@ function registerSheet(phase) {
     return;
   }
 
-  const makeDefault = getSetting("makeDefault", false);
+  const makeDefault = getSetting("makeDefault", true);
 
   try {
     Actors.registerSheet(MODULE_ID, StyledCharacterSheetPF2e, {
@@ -677,10 +742,14 @@ function registerNPCSheet(phase) {
       const options = super.defaultOptions;
       return foundry.utils.mergeObject(options, {
         classes: [...(options.classes ?? []), "pf2e-styled-sheet"],
-        width: Math.min(940, window.innerWidth),
-        height: Math.min(780, window.innerHeight),
+        ...openingSize("npc"),
         resizable: true,
       });
+    }
+
+    async close(options) {
+      rememberSize(this);
+      return super.close(options);
     }
 
     /** Looting a dead NPC, and limited permission, keep the system's own reduced views. */
@@ -702,11 +771,13 @@ function registerNPCSheet(phase) {
         own: ownTheme(this),
         follows: !actorTheme(actor) && !currentNPCTheme(),
         smallPortrait: hasSmallPortrait(actor.type),
+        effects: activeEffects(actor),
         player: playerColour(actor),
         themeGroups: themeMenu(),
         editing: this.isEditable && this.#editing,
         hpPct: Math.round(ratio * 100),
         hpLow: hp.max > 0 && ratio <= 0.25,
+        isDown: hp.max > 0 && hp.value <= 0,
         effectCount: (actor.conditions?.active?.length ?? 0) + (actor.itemTypes?.effect?.length ?? 0),
         hasSkills: Object.values(data.data.skills ?? {}).some((skill) => skill.visible),
         hasLanguages: !!(data.languages?.length || data.data.details.languages?.details),
@@ -731,6 +802,7 @@ function registerNPCSheet(phase) {
       if (!html.classList.contains("pss-npc-sheet")) return;
 
       activatePortrait(this, html);
+      activateEffectChips(html);
       activateThemeMenu(this, html, (choice) => {
         game.settings.set(MODULE_ID, "npcTheme", choice.dataset.pssChoice);
       });
@@ -744,7 +816,7 @@ function registerNPCSheet(phase) {
     }
   }
 
-  const makeDefault = getSetting("makeDefaultNPC", false);
+  const makeDefault = getSetting("makeDefaultNPC", true);
   try {
     Actors.registerSheet(MODULE_ID, StyledNPCSheetPF2e, {
       types: ["npc"],

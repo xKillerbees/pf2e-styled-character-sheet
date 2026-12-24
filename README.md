@@ -1,12 +1,12 @@
 # PF2e Styled Character Sheet
 
-An alternate Pathfinder 2e character sheet: a portrait as the centre column, an icon
-rail for navigation, and a dark gilded frame with ornate corner bracketing.
+Alternate Pathfinder 2e sheets for characters and NPCs, with headings in the player's colour, the
+navigation down the side, and 22 themes.
 
 **Rolls, strikes, spells, feats and inventory are the system's own.** This is a reskin
 of the frame, not a reimplementation.
 
-![The Character tab in the Gilded theme](screenshots/character.png)
+![The Character tab in Player Colours, the default theme](screenshots/character.png)
 
 | Actions, in Crimson | Spellcasting, in Arcane | Inventory, in Parchment |
 |---|---|---|
@@ -26,15 +26,14 @@ Foundry → *Add-on Modules* → *Install Module* → **Manifest URL**:
 https://raw.githubusercontent.com/xKillerbees/pf2e-styled-character-sheet/refs/heads/main/module.json
 ```
 
-Then pick it per actor, or make it the default:
+Characters and NPCs then use the styled sheets, except those that already have a sheet chosen.
 
-- **One actor:** open the sheet → the ⚙ *Sheet* button in the window header →
-  *PF2e Styled Character Sheet*.
-- **Everyone:** *Game Settings → Configure Settings → Sheet Configuration* → set the
-  default `character` sheet.
+- **One actor:** open the sheet → the ⚙ *Sheet* button in the window header → *PF2e Styled
+  Character Sheet*, *PF2e Styled NPC Sheet*, or PF2e's own.
+- **Everyone:** to keep PF2e's sheets as the default, untick *Use as default character sheet* or
+  *Use as default NPC sheet* in this module's settings, and reload.
 
-NPCs work the same way, with *PF2e Styled NPC Sheet*. To make either one the default for the
-whole world, tick it in this module's settings.
+Sheets open at the size you last left one at.
 
 It registers alongside the system sheet rather than replacing it, so you can switch
 back per-actor at any time.
@@ -102,8 +101,8 @@ moves under the navigation; below 660px it is hidden and the navigation becomes 
 
 ![All 22 themes](screenshots/themes.png)
 
-- **Player colours:** Player Colours and Player Colours, Night, with headings in the colour of the character's player
-- **Dark:** Gilded (the default), Crimson, Arcane, Verdant, Frost, Obsidian
+- **Player colours:** Player Colours (the default) and Player Colours, Night, with headings in the colour of the character's player
+- **Dark:** Gilded, Crimson, Arcane, Verdant, Frost, Obsidian
 - **Light:** Parchment, Rulebook, Marble
 - **More:** Stained Glass, Wax Seal, Field Journal, High Contrast
 - **Inspired by [PF2e Dorako UI](https://github.com/Dorako/pf2e-dorako-ui):** Baldur's Gate (Brown and Blue), Foundry Dusk, Discord (Dark and Light), Crusade, Exile
@@ -126,14 +125,15 @@ Untick it to go back.
 To see your own themes throughout, untick *Show themes set on single actors* in the settings.
 If you can't edit the actor, that choice is in its palette menu too.
 
-## Small portrait
+## Large or small portrait
 
-![The character sheet with a small portrait](screenshots/small-portrait.png)
+![The character sheet with a large portrait, in Gilded](screenshots/large-portrait.png)
 
-Right-click the portrait, or use the button with four arrows, to make it small and give the width
-to the rest of the sheet. On a character, the portrait moves under the navigation. On an NPC, the
-left column shrinks to icons. Each is remembered separately, in your browser. Narrow windows
-are laid out that way already, so the button is not shown there.
+Right-click the portrait, or use the button with four arrows, to switch. On a character, a small
+portrait sits under the navigation, and a large one has a column of its own; small is the default.
+On an NPC, large is the default, and small shrinks the left column to icons. Each is remembered
+separately, in your browser. Narrow windows are always laid out the small way, so widen the
+window first if there is no button.
 
 ## NPC sheets
 
@@ -142,14 +142,16 @@ browser, separate from the character sheet's theme, and does not affect chat.
 
 ### The styled NPC sheet
 
-![The styled NPC sheet in Crimson](screenshots/npc-sheet.png)
+![The styled NPC sheet in Player Colours](screenshots/npc-sheet.png)
 
-A new layout, for running a creature in play. Choose *PF2e Styled NPC Sheet* from the ⚙ *Sheet*
-button on one NPC, or tick *Use as default NPC sheet* in the settings.
+A new layout, for running a creature in play.
 
 - AC, saves, Perception, initiative and hit points stay in view on every tab.
 - Click a number to roll it. The pencil button turns the numbers into fields and brings out the
   edit, add and delete controls; while it is off, empty sections are hidden.
+- Conditions and effects are listed under the hit points on every tab. Click one to open the
+  Effects tab. The character sheet lists them on its Character tab.
+- At 0 hit points the bar is hatched and the portrait goes grey.
 - Hit points accept `-12` or `+5` as well as a new total.
 - Attacks and actions have the wide column, with defences, skills and senses beside them.
 

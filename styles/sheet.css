@@ -1059,7 +1059,7 @@
     gap: 5px;
     padding: 5px 8px;
     border: 1px solid var(--pss-line);
-    background: color-mix(in srgb, var(--pss-black) 72%, transparent);
+    background: color-mix(in srgb, var(--pss-black) 92%, transparent); /* over any portrait */
     font-size: 0.95rem;
     color: var(--pss-off);
 
@@ -1313,6 +1313,25 @@
   }
 
   .pss-block { padding: 10px; }
+
+  /* Conditions and effects now on the actor */
+  .pss-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 3.5rem; overflow: hidden auto; }
+  .pss-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 14rem;
+    height: 24px;
+    padding-right: 8px;
+    border: 1px solid var(--pss-line);
+    background: var(--pss-raised);
+    font: 0.75rem var(--body-serif);
+    white-space: nowrap;
+    color: var(--pss-text);
+    img { flex: none; width: 22px; height: 22px; border: none; object-fit: cover; }
+    &.is-condition { border-color: color-mix(in srgb, var(--pss-blood-bright) 65%, transparent); }
+    &:hover { border-color: var(--pss-gold); color: var(--pss-gold); }
+  }
 
   /* Hit points */
   .pss-bar {
@@ -1982,6 +2001,8 @@
       color: var(--pss-gold);
       h4.name input { background: none; color: var(--pss-gold); font-family: var(--pss-display); }
       .inline-field :is(.attack-input, .dc-input) { background: var(--pss-black); }
+      /* Important, because something outside PF2e has been seen to turn these lime green. */
+      .inline-field label { color: var(--pss-gold) !important; }
     }
   }
   ol.spell-list > li {
@@ -2094,6 +2115,25 @@
     &:hover { color: var(--pss-gold); }
   }
 
+  /* At 0 hit points */
+  &.is-down {
+    .pss-npc-portrait img { filter: grayscale(0.85); }
+    .pss-npc-hp .pss-bar {
+      border-color: var(--pss-blood-bright);
+      background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--pss-blood-bright) 26%, transparent) 0 8px, color-mix(in srgb, var(--pss-blood-bright) 12%, transparent) 0 16px);
+    }
+  }
+
+  /* Spells: in play, only what casting needs. An entry with nothing in it is hidden, and
+     the button to add one stays when there would otherwise be nothing on the tab. */
+  &:not(.is-editing) .tab.spells {
+    [data-action]:is([data-action="edit-item"], [data-action="delete-item"], [data-action="create-item"], [data-action="browse-spells"],
+      [data-action="unprepare-spell"], [data-action="spellcasting-edit"], [data-action="spellcasting-remove"], [data-action="toggle-show-slotless-ranks"]) { display: none; }
+    .spellcasting-entry:not(:has(ol.spell-list > li[data-group-id])) { display: none; }
+    .entries-list:has(ol.spell-list > li[data-group-id]) ~ .footer { display: none; }
+    .spellcasting-entry .header input, .spell-max-input input { pointer-events: none; }
+  }
+
   /* Name, description and traits */
   .pss-npc-header {
     flex: none;
@@ -2164,10 +2204,10 @@
     }
     &:is(.is-editing *) .pss-tile-main.pss-play { display: none; }
     .pss-tile-init {
-      .pss-tile-main { padding-bottom: 0; }
+      .pss-tile-main { padding-block: 5px 0; b { font-size: 1.3rem; } }
       select {
         width: 100%;
-        height: 20px;
+        height: 18px;
         padding: 0 2px;
         border: none;
         background: none;
@@ -2185,7 +2225,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    .pss-bar { flex: 1; height: 28px; > label input { width: 3.25rem; appearance: textfield; } input[name] { text-align: right; } }
+    .pss-bar { flex: 1; height: 28px; > label input { width: 3.25rem; appearance: textfield; } input[name] { field-sizing: content; width: auto; min-width: 1.25rem; max-width: 5rem; text-align: right; } }
     > label, .pss-npc-shield {
       display: flex;
       align-items: center;
