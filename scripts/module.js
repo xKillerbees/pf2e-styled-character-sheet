@@ -38,10 +38,15 @@ const CONDITION_ICONS = {
   doomed: "fa-hourglass-half",
 };
 
-/** Palettes defined in sheet.css, by slug, in menu order. */
+const CHAT_MODULE_ID = "pf2e-styled-chat";
+
+/** Palettes defined in sheet.css, by slug. The same list, in the same order, as PF2e Styled Chat. */
 const THEME_GROUPS = {
+  main: ["classic", "nightfall"],
   dark: ["gilded", "crimson", "arcane", "verdant", "frost", "obsidian"],
   light: ["parchment", "rulebook", "marble"],
+  extra: ["stainedglass", "waxseal", "journal", "contrast"],
+  dorako: ["bgbrown", "bgblue", "foundry2", "discorddark", "discordlight", "crusade", "exile"],
 };
 
 /** Every theme's slug, with the i18n key of its name. */
@@ -57,17 +62,58 @@ function currentTheme() {
   return theme in THEMES ? theme : "gilded";
 }
 
+/**
+ * The colour of the player whose character this is, and whether light or dark text reads
+ * better on it. Follows PF2e Styled Chat, so that a character has one colour in both.
+ */
+function playerColour(actor) {
+  const players = game.users?.filter((user) => !user.isGM) ?? [];
+  const owner =
+    players.find((user) => user.character?.id === actor.id) ??
+    players.find((user) => actor.ownership?.[user.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) ??
+    game.user;
+  const css = String(owner?.color?.css ?? owner?.color ?? "");
+  const colour = /^#[0-9a-f]{6}$/i.test(css) ? css : "#6b5b4b";
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(colour.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const ink = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? "dark" : "light";
+  return { colour, ink };
+}
+
+const isChatActive = () => !!game.modules.get(CHAT_MODULE_ID)?.active;
+
+/** Gives PF2e Styled Chat the sheet's theme, if the user wants that and it has one by that name. */
+function syncChat() {
+  if (!isChatActive() || !getSetting("syncChat", true)) return;
+  const theme = currentTheme();
+  const choices = game.settings.settings.get(`${CHAT_MODULE_ID}.theme`)?.choices ?? {};
+  if (theme in choices && game.settings.get(CHAT_MODULE_ID, "theme") !== theme) {
+    game.settings.set(CHAT_MODULE_ID, "theme", theme);
+  }
+}
+
 /** Recolours every open sheet in place, so that unsaved text and scroll survive. */
-function applyTheme() {
+function refreshSheets() {
   const theme = currentTheme();
   for (const app of Object.values(ui.windows ?? {})) {
     const form = (app.element?.[0] ?? app.element)?.querySelector?.("form.pss-sheet");
     if (!form) continue;
+    const { colour, ink } = playerColour(app.actor);
+    form.style.setProperty("--pss-player", colour);
+    form.dataset.pssInk = ink;
     form.dataset.pssTheme = theme;
     for (const choice of form.querySelectorAll(".pss-theme")) {
       choice.setAttribute("aria-checked", String(choice.dataset.pssTheme === theme));
     }
+    form.querySelector(".pss-theme-sync")?.setAttribute("aria-checked", String(getSetting("syncChat", true)));
   }
+}
+
+function onThemeChange() {
+  refreshSheets();
+  syncChat();
 }
 
 function injectStyles() {
@@ -133,7 +179,16 @@ function registerSettings() {
     type: String,
     choices: THEMES,
     default: "gilded",
-    onChange: applyTheme,
+    onChange: onThemeChange,
+  });
+  game.settings.register(MODULE_ID, "syncChat", {
+    name: "PF2E_STYLED_SHEET.settings.syncChat.name",
+    hint: "PF2E_STYLED_SHEET.settings.syncChat.hint",
+    scope: "client",
+    config: isChatActive(),
+    type: Boolean,
+    default: true,
+    onChange: onThemeChange,
   });
   game.settings.register(MODULE_ID, "makeDefault", {
     name: "PF2E_STYLED_SHEET.settings.makeDefault.name",
@@ -275,9 +330,13 @@ function registerSheet(phase) {
 
       const themes = html.querySelector(".pss-themes");
       const choose = (event) => {
-        const choice = event.target.closest(".pss-theme");
+        const choice = event.target.closest(".pss-theme, .pss-theme-sync");
         if (!choice || (event.type === "keydown" && event.key !== "Enter")) return;
         event.preventDefault();
+        if (choice.matches(".pss-theme-sync")) {
+          game.settings.set(MODULE_ID, "syncChat", !getSetting("syncChat", true));
+          return;
+        }
         themes.open = false;
         game.settings.set(MODULE_ID, "theme", choice.dataset.pssTheme);
       };
@@ -327,6 +386,8 @@ function registerSheet(phase) {
 
       data.pss = {
         theme: currentTheme(),
+        player: playerColour(actor),
+        chat: { active: isChatActive(), sync: getSetting("syncChat", true) },
         themeGroups: Object.entries(THEME_GROUPS).map(([group, slugs]) => ({
           label: `PF2E_STYLED_SHEET.themeGroups.${group}`,
           themes: slugs.map((slug) => ({ slug, label: THEMES[slug] })),
@@ -400,6 +461,37 @@ function registerSheet(phase) {
           `button, or enable "Use as default character sheet" in this module's settings.`)
   );
 }
+
+Hooks.on("updateUser", (_user, changes) => {
+  if ("color" in changes || "character" in changes) refreshSheets();
+});
+
+/** Lists the themes under headings, which the setting's plain list of choices cannot express. */
+Hooks.on("renderSettingsConfig", (_app, element) => {
+  const root = element?.[0] ?? element;
+  const select = root?.querySelector?.(`select[name="${MODULE_ID}.theme"]`);
+  if (!select || select.querySelector("optgroup")) return;
+  const selected = select.value;
+  const options = new Map([...select.options].map((option) => [option.value, option]));
+  for (const [group, slugs] of Object.entries(THEME_GROUPS)) {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = game.i18n.localize(`PF2E_STYLED_SHEET.themeGroups.${group}`);
+    optgroup.append(...slugs.map((slug) => options.get(slug)).filter(Boolean));
+    select.append(optgroup);
+  }
+  select.value = selected;
+
+  // Saving this window writes every setting in it, so a chat theme left showing its old
+  // value would undo the sync. Moving it along also lets the user see it, and change it.
+  const sync = root.querySelector(`[name="${MODULE_ID}.syncChat"]`);
+  const chat = root.querySelector(`select[name="${CHAT_MODULE_ID}.theme"]`);
+  if (!sync || !chat) return;
+  const follow = () => {
+    if (sync.checked && [...chat.options].some((option) => option.value === select.value)) chat.value = select.value;
+  };
+  select.addEventListener("change", follow);
+  sync.addEventListener("change", follow);
+});
 
 Hooks.once("init", () => {
   registerSettings();

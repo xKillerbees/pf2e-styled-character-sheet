@@ -7,6 +7,10 @@
         "name": "Sheet theme",
         "hint": "Colours of the styled character sheet. Applies to you only, and can also be changed from the palette button on the sheet."
       },
+      "syncChat": {
+        "name": "Use the same theme for chat",
+        "hint": "Choosing a sheet theme also sets the theme of PF2e Styled Chat. Applies to you only."
+      },
       "makeDefault": {
         "name": "Use as default character sheet",
         "hint": "Makes this the default sheet for all player characters. Actors that already have a sheet explicitly set keep that one — switch those individually from the sheet's Sheet button. Takes effect after a reload."
@@ -16,6 +20,8 @@
       "registerFailed": "PF2e Styled Character Sheet could not attach to the system's character sheet. See the console (F12) for the list of sheet classes it did find."
     },
     "themes": {
+      "classic": "Player Colours",
+      "nightfall": "Player Colours, Night",
       "gilded": "Gilded",
       "crimson": "Crimson",
       "arcane": "Arcane",
@@ -24,11 +30,25 @@
       "obsidian": "Obsidian",
       "parchment": "Parchment",
       "rulebook": "Rulebook",
-      "marble": "Marble"
+      "marble": "Marble",
+      "stainedglass": "Stained Glass",
+      "waxseal": "Wax Seal",
+      "journal": "Field Journal",
+      "contrast": "High Contrast",
+      "bgbrown": "Baldur's Gate, Brown",
+      "bgblue": "Baldur's Gate, Blue",
+      "foundry2": "Foundry Dusk",
+      "discorddark": "Discord, Dark",
+      "discordlight": "Discord, Light",
+      "crusade": "Crusade",
+      "exile": "Exile"
     },
     "themeGroups": {
+      "main": "Player colours",
       "dark": "Dark",
-      "light": "Light"
+      "light": "Light",
+      "extra": "More",
+      "dorako": "Inspired by Dorako UI"
     }
   }
 }

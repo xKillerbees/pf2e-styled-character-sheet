@@ -14,7 +14,8 @@
       5. No two fields may share a `name`: Foundry would submit them as an array.
 --}}
 <form class="{{cssClass}} crb-style pss-sheet{{#if isProficiencyLocked}} proficiency-lock{{/if}}"
-      data-pss-theme="{{pss.theme}}" data-tooltip-class="pf2e" autocomplete="off">
+      data-pss-theme="{{pss.theme}}" data-pss-ink="{{pss.player.ink}}"
+      style="--pss-player: {{pss.player.colour}}" data-tooltip-class="pf2e" autocomplete="off">
     <div class="pss-frame">
 
         {{!-- LEFT: identity and navigation --}}
@@ -125,12 +126,18 @@
                              aria-label="{{localize "PF2E_STYLED_SHEET.settings.theme.name"}}"><i class="fa-solid fa-fw fa-palette"></i></summary>
                     <div class="pss-theme-menu" role="menu">
                         {{#each pss.themeGroups as |group|}}
-                            <div class="pss-theme-group">{{localize group.label}}</div>
-                            {{#each group.themes as |theme|}}
-                                <a class="pss-theme" data-pss-theme="{{theme.slug}}" role="menuitemradio" tabindex="0"
-                                   aria-checked="{{#if (eq theme.slug @root.pss.theme)}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
-                            {{/each}}
+                            <div class="pss-theme-section">
+                                <div class="pss-theme-group">{{localize group.label}}</div>
+                                {{#each group.themes as |theme|}}
+                                    <a class="pss-theme" data-pss-theme="{{theme.slug}}" role="menuitemradio" tabindex="0"
+                                       aria-checked="{{#if (eq theme.slug @root.pss.theme)}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
+                                {{/each}}
+                            </div>
                         {{/each}}
+                        {{#if pss.chat.active}}
+                            <a class="pss-theme-sync" role="menuitemcheckbox" tabindex="0"
+                               aria-checked="{{#if pss.chat.sync}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.settings.syncChat.name"}}</a>
+                        {{/if}}
                     </div>
                 </details>
             </footer>

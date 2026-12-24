@@ -85,8 +85,15 @@ moves under the navigation; below 660px it is hidden and the navigation becomes 
 
 ## Themes
 
+- **Player colours:** Player Colours and Player Colours, Night, with headings in the colour of the character's player
 - **Dark:** Gilded (the default), Crimson, Arcane, Verdant, Frost, Obsidian
 - **Light:** Parchment, Rulebook, Marble
+- **More:** Stained Glass, Wax Seal, Field Journal, High Contrast
+- **Inspired by [PF2e Dorako UI](https://github.com/Dorako/pf2e-dorako-ui):** Baldur's Gate (Brown and Blue), Foundry Dusk, Discord (Dark and Light), Crusade, Exile
+
+These are the themes of [PF2e Styled Chat](https://github.com/xKillerbees/pf2e-styled-chat), under the same names.
+If that module is active, picking a sheet theme sets the chat theme too. To choose them
+separately, untick *Use the same theme for chat* in the palette menu or the settings.
 
 Pick one from the palette button at the foot of the sheet's navigation, or in *Game Settings → Configure
 Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same setting, kept
@@ -95,11 +102,15 @@ per browser, so each player chooses their own.
 A theme is a block of `--pss-*` variables under `[data-pss-theme="…"]` in
 `styles/sheet.css`. To add one, copy a block, add its slug to `THEME_GROUPS` in
 `scripts/module.js`, and name it under `themes` in `lang/en.json`. A light theme also
-goes in the selector of the block shared by the light themes.
+goes in the selector of the block shared by the light themes. Keep slugs the same as in
+PF2e Styled Chat, since that is how the two are matched.
 
 HP, conditions, proficiency ranks and item rarities keep their hues in every theme,
-because there the colour is the information; the light themes use darker shades. The fonts are Cinzel and Cinzel
-Decorative, bundled in `fonts/`.
+because there the colour is the information; the light themes use darker shades. Cinzel and
+Cinzel Decorative are bundled in `fonts/`, under the SIL Open Font License. The palettes
+listed as inspired by PF2e Dorako UI come from it, copyright (c) 2022 Dorako, MIT licensed;
+its art is not included. Baldur's Gate, Discord, Foundry and the other names belong to
+their owners, who have nothing to do with this module.
 
 `hotReload` is declared for `.css` and `.hbs`, so edits apply without restarting
 Foundry.

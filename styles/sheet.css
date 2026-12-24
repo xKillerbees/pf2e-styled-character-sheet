@@ -9,8 +9,8 @@
  * specificity: a plain selector is enough to override the system here.
  *
  *   1. Fonts and palette      4. Portrait            7. System tabs
- *   2. Window and frame       5. Content column      8. Narrow windows
- *   3. Rail                   6. Character panel
+ *   2. Window and frame       5. Content column      8. Filled headings
+ *   3. Rail                   6. Character panel      9. Narrow windows
  */
 
 /* ------------------------------------------------------------------ */
@@ -86,6 +86,11 @@
   --pss-wound: #46100e;     /* an active condition */
   --pss-pip: #ff6b5e;
   --pss-scheme: dark;
+
+  --pss-page: radial-gradient(ellipse at 40% 20%, color-mix(in srgb, var(--pss-gold) 6%, var(--pss-black)), var(--pss-black) 65%) var(--pss-black);
+  --pss-display: "PSS Cinzel", "Palatino Linotype", Palatino, serif;
+  --pss-title: "PSS Cinzel Decorative", var(--pss-display);
+  --pss-name-font: var(--pss-display);
 
   --pss-line: color-mix(in srgb, var(--pss-gold-soft) 28%, transparent);
   --pss-fill: color-mix(in srgb, var(--pss-gold-dim) 50%, var(--pss-black));
@@ -168,7 +173,11 @@
 }
 
 /* Shared by the light themes: ink-dark versions of the colours that carry meaning. */
-.pf2e-styled-sheet :is([data-pss-theme="parchment"], [data-pss-theme="rulebook"], [data-pss-theme="marble"]) {
+.pf2e-styled-sheet :is(
+  [data-pss-theme="parchment"], [data-pss-theme="rulebook"], [data-pss-theme="marble"],
+  [data-pss-theme="classic"], [data-pss-theme="waxseal"], [data-pss-theme="journal"],
+  [data-pss-theme="discordlight"], [data-pss-theme="crusade"]
+) {
   --pss-blood: #b03a30;
   --pss-blood-bright: #dc6a5c;
   --pss-alert: #9c2318;
@@ -236,10 +245,271 @@
   --pss-halo: #f5f7f9;
 }
 
-.pf2e-styled-sheet form.pss-sheet {
-  --pss-display: "PSS Cinzel", "Palatino Linotype", Palatino, serif;
-  --pss-title: "PSS Cinzel Decorative", var(--pss-display);
+/* The rest match PF2e Styled Chat, under the names used there. Keep them in step with
+   styles/chat.css in that module. */
+/* The player's colour on parchment */
+.pf2e-styled-sheet [data-pss-theme="classic"] {
+  --pss-black: #e4dfd9;
+  --pss-panel: #efebe6;
+  --pss-raised: #d3cabd;
+  --pss-gold: #5e1a12;
+  --pss-gold-soft: #74452b;
+  --pss-gold-dim: #b9a47c;
+  --pss-text: #1b1613;
+  --pss-text-dim: #554b43;
+  --pss-bright: #120e0b;
+  --pss-off: #b3a898;
+  --pss-ember: #a8361f;
+  --pss-aura: #b39a6a;
+  --pss-halo: #efebe6;
+  --pss-page: #dcd6cf url("../assets/paper.webp");
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+.pf2e-styled-sheet [data-pss-theme="nightfall"] {
+  --pss-black: #1c1a1f;
+  --pss-panel: #262329;
+  --pss-raised: #353139;
+  --pss-gold: #e3c58c;
+  --pss-gold-soft: #bfa678;
+  --pss-gold-dim: #5f5757;
+  --pss-text: #ebe6e0;
+  --pss-text-dim: #b0a8a4;
+  --pss-bright: #fbf7f1;
+  --pss-off: #5c5660;
+  --pss-ember: #f0b860;
+  --pss-aura: #4a3d52;
+  --pss-star: #f0c060;
+  --pss-halo: #0c0b0d;
+  --pss-page: linear-gradient(#262329, #1c1a1f) #1c1a1f;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+/* Facets of the player's colour, held in lead */
+.pf2e-styled-sheet [data-pss-theme="stainedglass"] {
+  --pss-black: #11141d;
+  --pss-panel: #1a2030;
+  --pss-raised: #262f45;
+  --pss-gold: #f0cf86;
+  --pss-gold-soft: #c4a96e;
+  --pss-gold-dim: #4a5570;
+  --pss-text: #e8ebf2;
+  --pss-text-dim: #a5aec0;
+  --pss-bright: #ffffff;
+  --pss-off: #4c5670;
+  --pss-ember: #ffcf70;
+  --pss-aura: #2f4a86;
+  --pss-star: #f0cf86;
+  --pss-page: linear-gradient(160deg, #1a2030, #11141d) #11141d;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+/* A letter, sealed in the player's colour */
+.pf2e-styled-sheet [data-pss-theme="waxseal"] {
+  --pss-black: #f7f0e0;
+  --pss-panel: #fbf6ea;
+  --pss-raised: #ebe0c8;
+  --pss-gold: #5e1a12;
+  --pss-gold-soft: #76452f;
+  --pss-gold-dim: #cbb88f;
+  --pss-text: #2a2119;
+  --pss-text-dim: #5f5245;
+  --pss-bright: #170f09;
+  --pss-off: #c4b495;
+  --pss-ember: #a8361f;
+  --pss-aura: #d2bd8c;
+  --pss-halo: #fbf6ea;
+  --pss-page: linear-gradient(#fbf6ea, #f3ead6) #f3ead6;
+  --pss-display: var(--body-serif);
+  --pss-title: var(--body-serif);
+}
+/* Dotted notebook paper. The handwriting ships with the system. */
+.pf2e-styled-sheet [data-pss-theme="journal"] {
+  --pss-black: #f4f1e6;
+  --pss-panel: #fbf9f2;
+  --pss-raised: #e6e1d0;
+  --pss-gold: #1f4e79;
+  --pss-gold-soft: #38617f;
+  --pss-gold-dim: #9db0bf;
+  --pss-text: #25303a;
+  --pss-text-dim: #4d5a65;
+  --pss-bright: #111a22;
+  --pss-off: #b3bcc2;
+  --pss-ember: #2f72b4;
+  --pss-aura: #a9bccb;
+  --pss-halo: #fbf9f2;
+  --pss-page: #f4f1e6 radial-gradient(circle, #a9b4bd 0.8px, transparent 1.2px) 0 0 / 12px 12px;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+  --pss-name-font: var(--journal-cursive), cursive;
+}
+/* For reading, not for atmosphere */
+.pf2e-styled-sheet [data-pss-theme="contrast"] {
+  --pss-black: #000;
+  --pss-panel: #000;
+  --pss-raised: #1f1f1f;
+  --pss-gold: #ffe14d;
+  --pss-gold-soft: #ffe14d;
+  --pss-gold-dim: #8c8c8c;
+  --pss-text: #fff;
+  --pss-text-dim: #e0e0e0;
+  --pss-bright: #fff;
+  --pss-off: #7a7a7a;
+  --pss-ember: #ffe14d;
+  --pss-aura: #1f1f1f;
+  --pss-star: #ffe14d;
+  --pss-blood-bright: #e0453c;
+  --pss-alert: #ff9a9a;
+  --pss-rank-0: #d0d0d0;
+  --pss-rank-1: #8fc7ff;
+  --pss-rank-2: #d3b0ff;
+  --pss-rank-3: #ffb066;
+  --pss-rank-4: #ff9a9a;
+  --pss-critical: #5dff86;
+  --pss-success: #8fc7ff;
+  --pss-failure: #ffb066;
+  --pss-fumble: #ff9a9a;
+  --pss-line: #8c8c8c;
+  --pss-fill: #2b2b2b;
+  --pss-fill-low: #1f1f1f;
+  --pss-page: #000;
+  --pss-display: var(--sans-serif);
+  --pss-title: var(--sans-serif);
+}
 
+/*
+ * After the themes of PF2e Dorako UI (copyright (c) 2022 Dorako, MIT licensed), which took
+ * them from games and apps.
+ */
+.pf2e-styled-sheet [data-pss-theme="bgbrown"] {
+  --pss-black: #1b1a19;
+  --pss-panel: #241d16;
+  --pss-raised: #332a20;
+  --pss-gold: #ecc090;
+  --pss-gold-soft: #c48f5a;
+  --pss-gold-dim: #7b542e;
+  --pss-text: #efe6d8;
+  --pss-text-dim: #d1c9b9;
+  --pss-bright: #fafafa;
+  --pss-off: #62564a;
+  --pss-ember: #ffb066;
+  --pss-aura: #5b3a1c;
+  --pss-page: linear-gradient(to right, #1b1a19, #241d16 50%, #1b1a19) #1b1a19;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+.pf2e-styled-sheet [data-pss-theme="bgblue"] {
+  --pss-black: #151e29;
+  --pss-panel: #182830;
+  --pss-raised: #22343f;
+  --pss-gold: #ecc090;
+  --pss-gold-soft: #c48f5a;
+  --pss-gold-dim: #48606a;
+  --pss-text: #efe6d8;
+  --pss-text-dim: #d1c9b9;
+  --pss-bright: #fafafa;
+  --pss-off: #50646f;
+  --pss-ember: #ffb066;
+  --pss-aura: #234a5c;
+  --pss-rank-0: #b5b0a8;
+  --pss-page: linear-gradient(to right, #151e29, #182830 50%, #151e29) #151e29;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+.pf2e-styled-sheet [data-pss-theme="foundry2"] {
+  --pss-black: #14111c;
+  --pss-panel: #1c1826;
+  --pss-raised: #302831;
+  --pss-gold: #ee9b3a;
+  --pss-gold-soft: #cf8f52;
+  --pss-gold-dim: #584a75;
+  --pss-text: #efe6d8;
+  --pss-text-dim: #d0b8a3;
+  --pss-bright: #f7f3e8;
+  --pss-off: #5f546c;
+  --pss-ember: #ff7a3a;
+  --pss-aura: #5d142b;
+  --pss-page: radial-gradient(120% 40% at 50% 100%, #5d142b66, transparent) #14111c;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+.pf2e-styled-sheet [data-pss-theme="discorddark"] {
+  --pss-black: #313338;
+  --pss-panel: #2b2d31;
+  --pss-raised: #3c3f45;
+  --pss-gold: #a5acff;
+  --pss-gold-soft: #a0a8f5;
+  --pss-gold-dim: #5a5d66;
+  --pss-text: #dcdee1;
+  --pss-text-dim: #b6bac0;
+  --pss-bright: #fff;
+  --pss-off: #757982;
+  --pss-ember: #a5acff;
+  --pss-aura: #4952bd;
+  --pss-rank-0: #b5b0a8;
+  --pss-rank-1: #86baf5;
+  --pss-rank-2: #c8a6f7;
+  --pss-rank-4: #ff9a90;
+  --pss-page: #313338;
+  --pss-display: var(--sans-serif);
+  --pss-title: var(--sans-serif);
+}
+.pf2e-styled-sheet [data-pss-theme="discordlight"] {
+  --pss-black: #fff;
+  --pss-panel: #f7f8f9;
+  --pss-raised: #eceef1;
+  --pss-gold: #4952bd;
+  --pss-gold-soft: #5059bd;
+  --pss-gold-dim: #c5c9cd;
+  --pss-text: #313338;
+  --pss-text-dim: #51535b;
+  --pss-bright: #1e1f22;
+  --pss-off: #b3b7bd;
+  --pss-ember: #4952bd;
+  --pss-aura: #cfd4ff;
+  --pss-halo: #fff;
+  --pss-well: #dfe2e6;
+  --pss-page: #fff;
+  --pss-display: var(--sans-serif);
+  --pss-title: var(--sans-serif);
+}
+.pf2e-styled-sheet [data-pss-theme="crusade"] {
+  --pss-black: #efe9da;
+  --pss-panel: #f6f1e4;
+  --pss-raised: #ddd4bf;
+  --pss-gold: #612e34;
+  --pss-gold-soft: #71402e;
+  --pss-gold-dim: #a99f88;
+  --pss-text: #2c2e3c;
+  --pss-text-dim: #4c4a43;
+  --pss-bright: #1a1b26;
+  --pss-off: #b5ab95;
+  --pss-ember: #9c3c48;
+  --pss-aura: #b9a27c;
+  --pss-halo: #f6f1e4;
+  --pss-page: radial-gradient(130% 100% at 50% 45%, #f6f1e4 55%, #d3cab4) #efe9da;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+.pf2e-styled-sheet [data-pss-theme="exile"] {
+  --pss-black: #0f0f0f;
+  --pss-panel: #141310;
+  --pss-raised: #26231b;
+  --pss-gold: #f2c462;
+  --pss-gold-soft: #bd9350;
+  --pss-gold-dim: #734e32;
+  --pss-text: #dfcf99;
+  --pss-text-dim: #aa9e82;
+  --pss-bright: #f3e6bb;
+  --pss-off: #5d5442;
+  --pss-ember: #ff9d3c;
+  --pss-aura: #4f2e12;
+  --pss-page: linear-gradient(#0f0f0f, #141310) #0f0f0f;
+  --pss-display: var(--serif);
+  --pss-title: var(--serif);
+}
+
+.pf2e-styled-sheet form.pss-sheet {
   /*
    * The system's own variables. It is designed for dark ink on parchment, so its text and
    * surface colours all have to swap ends. Prefer adding a variable here over writing a
@@ -331,7 +601,7 @@
 .pf2e-styled-sheet form.pss-sheet {
   display: block;
   height: 100%;
-  background: radial-gradient(ellipse at 40% 20%, color-mix(in srgb, var(--pss-gold) 6%, var(--pss-black)), var(--pss-black) 65%) var(--pss-black);
+  background: var(--pss-page);
   color: var(--pss-text);
   color-scheme: var(--pss-scheme);
 
@@ -678,12 +948,26 @@
     z-index: 10;
     bottom: 54px;
     left: 10px;
-    width: 12.25rem;
+    width: 27rem;
+    columns: 2;
+    column-gap: 4px;
     margin: 0;
     padding: 4px;
     border: 1px solid var(--pss-gold-dim);
     background: var(--pss-panel);
     box-shadow: 0 4px 18px rgb(0 0 0 / 60%);
+  }
+  .pss-theme-section { break-inside: avoid; }
+  .pss-theme-sync {
+    display: block;
+    column-span: all;
+    margin-top: 4px;
+    padding: 6px 8px 4px;
+    border-top: 1px solid var(--pss-line);
+    color: var(--pss-text);
+    &::before { content: "\2713"; display: inline-block; width: 18px; color: var(--pss-gold); }
+    &[aria-checked="false"]::before { visibility: hidden; }
+    &:hover { color: var(--pss-gold); }
   }
   .pss-theme-group {
     padding: 4px 8px 2px;
@@ -700,7 +984,8 @@
     border: 1px solid transparent;
     background: var(--pss-black);
     color: var(--pss-text);
-    letter-spacing: 0.06em;
+    font-size: 0.8125rem;
+    white-space: nowrap;
     /* Swatch, in the entry's own palette */
     &::before {
       content: "";
@@ -772,6 +1057,7 @@
     resize: none;
     overflow: hidden;
     field-sizing: content;
+    font-family: var(--pss-name-font);
     font-size: 1.55rem;
     font-weight: 600;
     line-height: 1.15;
@@ -1254,7 +1540,7 @@
 
   /* Tags keep dark backgrounds in every theme, so their text stays light. */
   .tags .tag:not(.light *), .button-group > .tag { color: #f6ead6; }
-  .tags .tag.tag_alt { background: color-mix(in srgb, var(--pss-gold-dim) 55%, #000); }
+  .tags .tag.tag_alt { background: color-mix(in srgb, var(--pss-gold-dim) 50%, #000); }
   .button-group > .tag.tag_secondary { color: var(--pss-text); }
   .d20-svg path { fill: var(--pss-gold-soft); }
   .tab .framed, .tab .framed img { box-shadow: 0 0 0 1px var(--pss-gold-dim); }
@@ -1352,7 +1638,97 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 8. Narrow windows                                                   */
+/* 8. Headings filled with a colour                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * `--pss-player` and `data-pss-ink`, whether light or dark text reads better on it, are
+ * set by module.js.
+ */
+.pf2e-styled-sheet form.pss-sheet {
+  --pss-band-ink: #fff;
+  --pss-band-halo: 0 1px 2px rgb(0 0 0 / 70%);
+  &[data-pss-ink="dark"] { --pss-band-ink: #16110d; --pss-band-halo: none; }
+
+  /* With the player's own */
+  &:is([data-pss-theme="classic"], [data-pss-theme="nightfall"], [data-pss-theme="stainedglass"]) {
+    --pss-band: linear-gradient(color-mix(in srgb, var(--pss-player), #fff 8%), color-mix(in srgb, var(--pss-player), #000 8%));
+    nav.pss-nav > a.item.active { box-shadow: inset 3px 0 0 var(--pss-player); }
+  }
+  /* Glowing down from the top */
+  &:is([data-pss-theme="bgbrown"], [data-pss-theme="bgblue"]) {
+    --pss-band: linear-gradient(color-mix(in srgb, var(--pss-player) 42%, transparent), transparent);
+  }
+  /* With the theme's */
+  &[data-pss-theme="foundry2"] { --pss-band: linear-gradient(#302831, #221c29); --pss-band-ink: #e7d1b1; }
+  &[data-pss-theme="crusade"] { --pss-band: linear-gradient(#5a475a, #443546); --pss-band-ink: #f3ebee; }
+  &[data-pss-theme="exile"] { --pss-band: linear-gradient(#332f24, #1b1914); --pss-band-ink: #e9cf9f; }
+  &:is([data-pss-theme="bgbrown"], [data-pss-theme="bgblue"], [data-pss-theme="foundry2"], [data-pss-theme="crusade"], [data-pss-theme="exile"]) {
+    --pss-band-halo: 0 1px 2px rgb(0 0 0 / 70%);
+  }
+  &:is([data-pss-theme="bgbrown"], [data-pss-theme="bgblue"]) { --pss-band-ink: #fafafa; }
+
+  &:is(
+    [data-pss-theme="classic"], [data-pss-theme="nightfall"], [data-pss-theme="stainedglass"], [data-pss-theme="bgbrown"],
+    [data-pss-theme="bgblue"], [data-pss-theme="foundry2"], [data-pss-theme="crusade"], [data-pss-theme="exile"]
+  ) {
+    .pss-rail, .pss-content { --ink: linear-gradient(transparent, transparent); }
+    .pss-content-title {
+      margin: 0 0 8px;
+      padding: 9px 20px 8px;
+      background: var(--pss-band);
+      border-bottom: 1px solid var(--pss-gold-dim);
+      color: var(--pss-band-ink);
+      letter-spacing: 0.04em;
+      text-transform: none;
+      > span { text-shadow: var(--pss-band-halo); }
+      &::before, &::after { background: linear-gradient(90deg, transparent, currentcolor); opacity: 0.5; }
+    }
+    .pss-identity { background: var(--pss-band); color: var(--pss-band-ink); }
+    .pss-rail .pss-identity > div { color: inherit; text-shadow: var(--pss-band-halo); }
+    .pss-rail > .pss-ornament { display: none; }
+  }
+  &[data-pss-theme="stainedglass"] {
+    --pss-band:
+      linear-gradient(115deg, transparent 21.3%, #05060a 21.5% 22.3%, transparent 22.5%),
+      linear-gradient(62deg, transparent 43.3%, #05060a 43.5% 44.3%, transparent 44.5%),
+      linear-gradient(118deg, transparent 69.3%, #05060a 69.5% 70.3%, transparent 70.5%),
+      linear-gradient(115deg, #ffffff30 22%, transparent 22%),
+      linear-gradient(62deg, #00000038 44%, transparent 44%),
+      linear-gradient(118deg, transparent 70%, #ffffff26 70%),
+      linear-gradient(var(--pss-player), var(--pss-player));
+  }
+
+  /* Dark text has to stay legible where it crosses the lead. */
+  &[data-pss-theme="stainedglass"][data-pss-ink="dark"] {
+    --pss-band-halo: 0 0 2px var(--pss-player), 0 0 3px var(--pss-player), 0 0 4px var(--pss-player), 0 0 5px var(--pss-player);
+  }
+
+  /* The level is the seal. */
+  &[data-pss-theme="waxseal"] .pss-level {
+    rotate: 0deg;
+    border: 2px solid color-mix(in srgb, var(--pss-player), #000 25%);
+    border-radius: 50%;
+    outline: none;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pss-player), #fff 25%), var(--pss-player) 60%);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 50%), inset 0 0 0 3px color-mix(in srgb, var(--pss-player), #000 12%);
+    input { rotate: 0deg; color: var(--pss-band-ink); text-shadow: var(--pss-band-halo); }
+  }
+
+  &:is([data-pss-theme="discorddark"], [data-pss-theme="discordlight"]) {
+    .pss-bracketed { --ink: linear-gradient(transparent, transparent); }
+    .pss-content-title, .pss-name, .pss-heading, nav.pss-nav > a.item { letter-spacing: 0; text-transform: none; }
+    .pss-content-title > span { text-shadow: none; }
+  }
+
+  &[data-pss-theme="journal"] {
+    .pss-name { text-transform: none; font-weight: 400; }
+    .pss-content-title { text-transform: none; letter-spacing: 0.02em; }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. Narrow windows                                                   */
 /* ------------------------------------------------------------------ */
 
 /*
