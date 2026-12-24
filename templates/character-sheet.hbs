@@ -161,10 +161,7 @@
                 <div class="pss-ornament"></div>
                 <textarea class="pss-name" name="name" rows="1" spellcheck="false"
                           placeholder="{{localize "PF2E.CharacterNamePlaceholder"}}">{{actor.name}}</textarea>
-                <p>
-                    {{#if ancestry}}{{ancestry.name}} {{/if}}{{#if class}}{{class.name}} {{/if}}
-                    <span>&middot; {{localize "PF2E.LevelLabel"}} {{data.details.level.value}}</span>
-                </p>
+                <p>{{ancestry.name}} {{class.name}}</p>
             </div>
         </section>
 
