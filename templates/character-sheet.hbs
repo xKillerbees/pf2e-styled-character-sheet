@@ -13,7 +13,7 @@
          link to disable it outside an encounter. Hence `sidebar` on `.pss-attributes`.
       5. No two fields may share a `name`: Foundry would submit them as an array.
 --}}
-<form class="{{cssClass}} crb-style pss-sheet{{#if isProficiencyLocked}} proficiency-lock{{/if}}"
+<form class="{{cssClass}} crb-style pss-sheet{{#if isProficiencyLocked}} proficiency-lock{{/if}}{{#if pss.smallPortrait}} has-small-portrait{{/if}}"
       data-pss-theme="{{pss.theme}}" data-pss-ink="{{pss.player.ink}}"
       style="--pss-player: {{pss.player.colour}}" data-tooltip-class="pf2e" autocomplete="off">
     <div class="pss-frame">
@@ -124,7 +124,14 @@
                 <details class="pss-themes">
                     <summary class="pss-tool" data-tooltip="PF2E_STYLED_SHEET.settings.theme.name"
                              aria-label="{{localize "PF2E_STYLED_SHEET.settings.theme.name"}}"><i class="fa-solid fa-fw fa-palette"></i></summary>
-                    <div class="pss-theme-menu" role="menu">
+                    <div class="pss-theme-menu{{#if pss.own.locked}} is-locked{{/if}}" role="menu">
+                        {{#if pss.own.canSet}}
+                            <a class="pss-theme-check pss-theme-own" role="menuitemcheckbox" tabindex="0"
+                               aria-checked="{{#if pss.own.active}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.ownTheme.character"}}</a>
+                        {{else if pss.own.canIgnore}}
+                            <a class="pss-theme-check pss-theme-ignore" role="menuitemcheckbox" tabindex="0"
+                               aria-checked="{{#if pss.own.use}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.settings.actorThemes.name"}}</a>
+                        {{/if}}
                         {{#each pss.themeGroups as |group|}}
                             <div class="pss-theme-section">
                                 <div class="pss-theme-group">{{localize group.label}}</div>
@@ -135,7 +142,7 @@
                             </div>
                         {{/each}}
                         {{#if pss.chat.active}}
-                            <a class="pss-theme-sync" role="menuitemcheckbox" tabindex="0"
+                            <a class="pss-theme-check pss-theme-sync" role="menuitemcheckbox" tabindex="0"
                                aria-checked="{{#if pss.chat.sync}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.settings.syncChat.name"}}</a>
                         {{/if}}
                     </div>
@@ -146,6 +153,8 @@
         {{!-- CENTRE: portrait --}}
         <section class="pss-portrait-col">
             <img class="pss-portrait" src="{{actor.img}}" alt="{{actor.name}}" {{#if editable}}data-edit="img"{{/if}} />
+            <a class="pss-portrait-toggle" role="button" aria-pressed="{{#if pss.smallPortrait}}true{{else}}false{{/if}}"
+               data-tooltip="PF2E_STYLED_SHEET.smallPortrait" aria-label="{{localize "PF2E_STYLED_SHEET.smallPortrait"}}"><i class="fa-solid fa-fw fa-compress"></i></a>
 
             {{#with headerResource as |resource|}}
                 {{#if resource.max}}

@@ -116,6 +116,25 @@ Pick one from the palette button at the foot of the sheet's navigation, or in *G
 Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same setting, kept
 per browser, so each player chooses their own.
 
+### A theme for one character or NPC
+
+Tick *Own theme for this character* (or *this NPC*) at the top of the palette menu, then pick.
+The theme is saved on the actor, so its styled sheet opens that way for everyone, whatever they
+use elsewhere. It needs permission to edit the actor, and it never changes the chat theme.
+Untick it to go back.
+
+To see your own themes throughout, untick *Show themes set on single actors* in the settings.
+If you can't edit the actor, that choice is in its palette menu too.
+
+## Small portrait
+
+![The character sheet with a small portrait](screenshots/small-portrait.png)
+
+Right-click the portrait, or use the button with four arrows, to make it small and give the width
+to the rest of the sheet. On a character, the portrait moves under the navigation. On an NPC, the
+left column shrinks to icons. Each is remembered separately, in your browser. Narrow windows
+are laid out that way already, so the button is not shown there.
+
 ## NPC sheets
 
 There are two ways to restyle NPCs. Both use the *NPC sheet theme* setting, which is per

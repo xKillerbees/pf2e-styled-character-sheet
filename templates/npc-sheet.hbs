@@ -14,7 +14,7 @@
 
     `pss-play` shows only in play, `pss-edit` only while editing. Both are always rendered.
 --}}
-<form class="{{cssClass}} pss-sheet pss-npc-sheet{{#if pss.editing}} is-editing{{/if}}"
+<form class="{{cssClass}} pss-sheet pss-npc-sheet{{#if pss.editing}} is-editing{{/if}}{{#if pss.smallPortrait}} has-small-portrait{{/if}}"
       data-pss-theme="{{pss.theme}}" data-pss-ink="{{pss.player.ink}}"
       style="--pss-player: {{pss.player.colour}}" data-tooltip-class="pf2e" autocomplete="off" spellcheck="false">
     {{#*inline "pssAdjusted"}}{{#if stat.adjustedHigher}} adjusted-higher{{else if stat.adjustedLower}} adjusted-lower{{/if}}{{/inline}}
@@ -62,12 +62,21 @@
                     <a class="pss-tool pss-edit-toggle" role="button" aria-pressed="{{#if pss.editing}}true{{else}}false{{/if}}"
                        data-tooltip="PF2E_STYLED_SHEET.npc.edit" aria-label="{{localize "PF2E_STYLED_SHEET.npc.edit"}}"><i class="fa-solid fa-fw fa-pen"></i></a>
                 {{/if}}
+                <a class="pss-tool pss-portrait-toggle" role="button" aria-pressed="{{#if pss.smallPortrait}}true{{else}}false{{/if}}"
+                   data-tooltip="PF2E_STYLED_SHEET.smallPortrait" aria-label="{{localize "PF2E_STYLED_SHEET.smallPortrait"}}"><i class="fa-solid fa-fw fa-compress"></i></a>
                 <a class="pss-tool" data-action="show-image" data-tooltip="SIDEBAR.CharArt"
                    aria-label="{{localize "SIDEBAR.CharArt"}}"><i class="fa-solid fa-fw fa-image"></i></a>
                 <details class="pss-themes">
                     <summary class="pss-tool" data-tooltip="PF2E_STYLED_SHEET.settings.npcTheme.name"
                              aria-label="{{localize "PF2E_STYLED_SHEET.settings.npcTheme.name"}}"><i class="fa-solid fa-fw fa-palette"></i></summary>
-                    <div class="pss-theme-menu" role="menu">
+                    <div class="pss-theme-menu{{#if pss.own.active}} has-own{{/if}}{{#if pss.own.locked}} is-locked{{/if}}" role="menu">
+                        {{#if pss.own.canSet}}
+                            <a class="pss-theme-check pss-theme-own" role="menuitemcheckbox" tabindex="0"
+                               aria-checked="{{#if pss.own.active}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.ownTheme.npc"}}</a>
+                        {{else if pss.own.canIgnore}}
+                            <a class="pss-theme-check pss-theme-ignore" role="menuitemcheckbox" tabindex="0"
+                               aria-checked="{{#if pss.own.use}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.settings.actorThemes.name"}}</a>
+                        {{/if}}
                         <a class="pss-theme-follow" data-pss-choice="none" role="menuitemradio" tabindex="0"
                            aria-checked="{{#if pss.follows}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.npc.follow"}}</a>
                         {{#each pss.themeGroups as |group|}}

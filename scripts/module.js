@@ -75,6 +75,32 @@ function currentNPCTheme() {
 /** The styled NPC sheet always needs a theme, so without one for NPCs it uses the character sheet's. */
 const styledNPCTheme = () => currentNPCTheme() ?? currentTheme();
 
+/**
+ * The theme saved on one actor, for everyone who opens its styled sheet, or null.
+ * A user can turn these off, and then sees their own choice throughout.
+ */
+function actorTheme(actor) {
+  const theme = actor?.flags?.[MODULE_ID]?.theme;
+  return theme in THEMES && getSetting("actorThemes", true) ? theme : null;
+}
+
+/** The theme a styled sheet shows: the actor's own, or else the user's for that kind of sheet. */
+const sheetTheme = (actor) => actorTheme(actor) ?? (actor.type === "npc" ? styledNPCTheme() : currentTheme());
+
+/**
+ * What the palette menu offers for the actor's own theme. Someone who can edit the actor
+ * can set it; anyone else can only choose whether to see it, and until they stop, the
+ * themes in the menu are locked because picking one would change nothing.
+ */
+function ownTheme(app) {
+  const isSet = app.actor.flags?.[MODULE_ID]?.theme in THEMES;
+  const use = getSetting("actorThemes", true);
+  const canSet = app.isEditable && use;
+  return { canSet, use, active: isSet && use, canIgnore: isSet && !canSet, locked: isSet && use && !canSet };
+}
+
+const hasSmallPortrait = (type) => !!getSetting("smallPortraits", {})[type];
+
 /** The palette menu's entries, by heading. */
 const themeMenu = () =>
   Object.entries(THEME_GROUPS).map(([group, slugs]) => ({
@@ -82,25 +108,70 @@ const themeMenu = () =>
     themes: slugs.map((slug) => ({ slug, label: THEMES[slug] })),
   }));
 
+/** Sheets whose palette menu is open, so that it survives the render that saving a theme causes. */
+const openMenus = new WeakSet();
+
 /**
  * Wires up a sheet's palette menu.
+ * @param {ActorSheet} app
  * @param {HTMLElement} html
- * @param {(choice: HTMLElement) => boolean | void} onChoose Returns true to keep the menu open
+ * @param {(choice: HTMLElement) => boolean | void} onChoose Handles what is particular to this
+ *   kind of sheet. Returns true to keep the menu open
  */
-function activateThemeMenu(html, onChoose) {
+function activateThemeMenu(app, html, onChoose) {
   const themes = html.querySelector(".pss-themes");
   if (!themes) return;
+  themes.open = openMenus.has(app);
+  const setOpen = (open) => {
+    themes.open = open;
+    openMenus[open ? "add" : "delete"](app);
+  };
+  // Not the `toggle` event, which arrives late enough to be lost to a render.
+  themes.querySelector("summary").addEventListener("click", (event) => {
+    event.preventDefault();
+    setOpen(!themes.open);
+  });
+
+  /** Returns true to keep the menu open. */
+  const apply = (choice) => {
+    const { actor } = app;
+    const own = ownTheme(app);
+    if (choice.matches(".pss-theme-own")) {
+      // Turned off by value rather than by removing the flag, so that a token can also
+      // turn off a theme it inherits from its actor.
+      actor.setFlag(MODULE_ID, "theme", own.active ? NO_THEME : sheetTheme(actor));
+      return true;
+    }
+    if (choice.matches(".pss-theme-ignore")) {
+      game.settings.set(MODULE_ID, "actorThemes", !own.use);
+      return true;
+    }
+    if (!choice.matches(".pss-theme") || !own.active) return onChoose(choice);
+    if (own.locked) return true;
+    actor.setFlag(MODULE_ID, "theme", choice.dataset.pssTheme);
+  };
   const choose = (event) => {
     const choice = event.target.closest(".pss-theme-menu [role^=menuitem]");
     if (!choice || (event.type === "keydown" && event.key !== "Enter")) return;
     event.preventDefault();
-    if (!onChoose(choice)) themes.open = false;
+    if (!apply(choice)) setOpen(false);
   };
   themes.addEventListener("click", choose);
   themes.addEventListener("keydown", choose);
   html.addEventListener("pointerdown", (event) => {
-    if (themes.open && !themes.contains(event.target)) themes.open = false;
+    if (themes.open && !themes.contains(event.target)) setOpen(false);
   });
+}
+
+/** Lets the portrait be made small, by its button or a right-click. Kept per kind of sheet. */
+function activatePortrait(app, html) {
+  const toggle = (event) => {
+    event.preventDefault();
+    const { type } = app.actor;
+    game.settings.set(MODULE_ID, "smallPortraits", { ...getSetting("smallPortraits", {}), [type]: !hasSmallPortrait(type) });
+  };
+  html.querySelector(".pss-portrait-toggle")?.addEventListener("click", toggle);
+  html.querySelector("img.pss-portrait, .pss-npc-portrait img")?.addEventListener("contextmenu", toggle);
 }
 
 /**
@@ -141,12 +212,16 @@ function refreshSheets() {
     const form = (app.element?.[0] ?? app.element)?.querySelector?.("form.pss-sheet");
     if (!form) continue;
     const isNPC = form.classList.contains("pss-npc-sheet");
-    const theme = isNPC ? styledNPCTheme() : currentTheme();
-    const chosen = isNPC ? (currentNPCTheme() ?? NO_THEME) : theme;
+    const own = actorTheme(app.actor);
+    const theme = sheetTheme(app.actor);
+    const chosen = own ?? (isNPC ? (currentNPCTheme() ?? NO_THEME) : theme);
     const { colour, ink } = playerColour(app.actor);
     form.style.setProperty("--pss-player", colour);
     form.dataset.pssInk = ink;
     form.dataset.pssTheme = theme;
+    const small = hasSmallPortrait(app.actor.type);
+    form.classList.toggle("has-small-portrait", small);
+    form.querySelector(".pss-portrait-toggle")?.setAttribute("aria-pressed", String(small));
     for (const choice of form.querySelectorAll("[role=menuitemradio]")) {
       choice.setAttribute("aria-checked", String((choice.dataset.pssChoice ?? choice.dataset.pssTheme) === chosen));
     }
@@ -168,7 +243,9 @@ function applyNPCTheme(app) {
   // The styled NPC sheet themes itself, except for the system's reduced views, which it
   // passes through: those are recoloured like any other.
   const isStyled = !!content.querySelector(":scope > form.pss-sheet");
-  const theme = isStyled ? null : currentNPCTheme();
+  // An actor's own theme belongs to the styled sheet, so PF2e's own sheets do not show it.
+  const isOurs = app.options?.classes?.includes("pf2e-styled-sheet");
+  const theme = isStyled ? null : ((isOurs ? actorTheme(app.actor) : null) ?? currentNPCTheme());
   el.classList.toggle("pf2e-styled-sheet", isStyled || !!theme);
   content.classList.toggle("pss-npc", !!theme);
   if (!theme) {
@@ -186,6 +263,13 @@ function applyNPCTheme(app) {
 function refreshNPCSheets() {
   refreshSheets();
   for (const app of Object.values(ui.windows ?? {})) applyNPCTheme(app);
+}
+
+/** Renders the open styled sheets again, for a change that alters what their menus offer. */
+function renderStyledSheets() {
+  for (const app of Object.values(ui.windows ?? {})) {
+    if (app.actor && app.options?.classes?.includes("pf2e-styled-sheet")) app.render(false);
+  }
 }
 
 function onThemeChange() {
@@ -267,6 +351,23 @@ function registerSettings() {
     choices: { [NO_THEME]: "PF2E_STYLED_SHEET.settings.npcTheme.none", ...THEMES },
     default: NO_THEME,
     onChange: refreshNPCSheets,
+  });
+  game.settings.register(MODULE_ID, "actorThemes", {
+    name: "PF2E_STYLED_SHEET.settings.actorThemes.name",
+    hint: "PF2E_STYLED_SHEET.settings.actorThemes.hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: renderStyledSheets,
+  });
+  // Set from the sheets themselves, by actor type.
+  game.settings.register(MODULE_ID, "smallPortraits", {
+    scope: "client",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: refreshSheets,
   });
   game.settings.register(MODULE_ID, "syncChat", {
     name: "PF2E_STYLED_SHEET.settings.syncChat.name",
@@ -424,7 +525,8 @@ function registerSheet(phase) {
         nav.addEventListener("click", mirror);
       }
 
-      activateThemeMenu(html, (choice) => {
+      activatePortrait(this, html);
+      activateThemeMenu(this, html, (choice) => {
         if (choice.matches(".pss-theme-sync")) {
           game.settings.set(MODULE_ID, "syncChat", !getSetting("syncChat", true));
           return true;
@@ -471,7 +573,9 @@ function registerSheet(phase) {
       const land = data.speeds?.find((s) => s.slug === "land");
 
       data.pss = {
-        theme: currentTheme(),
+        theme: sheetTheme(actor),
+        own: ownTheme(this),
+        smallPortrait: hasSmallPortrait(actor.type),
         player: playerColour(actor),
         chat: { active: isChatActive(), sync: getSetting("syncChat", true) },
         themeGroups: themeMenu(),
@@ -594,8 +698,10 @@ function registerNPCSheet(phase) {
       const ratio = hp.max ? Math.min(Math.max(hp.value / hp.max, 0), 1) : 0;
 
       data.pss = {
-        theme: styledNPCTheme(),
-        follows: !currentNPCTheme(),
+        theme: sheetTheme(actor),
+        own: ownTheme(this),
+        follows: !actorTheme(actor) && !currentNPCTheme(),
+        smallPortrait: hasSmallPortrait(actor.type),
         player: playerColour(actor),
         themeGroups: themeMenu(),
         editing: this.isEditable && this.#editing,
@@ -624,7 +730,8 @@ function registerNPCSheet(phase) {
       const html = $html?.[0] ?? $html;
       if (!html.classList.contains("pss-npc-sheet")) return;
 
-      activateThemeMenu(html, (choice) => {
+      activatePortrait(this, html);
+      activateThemeMenu(this, html, (choice) => {
         game.settings.set(MODULE_ID, "npcTheme", choice.dataset.pssChoice);
       });
 
@@ -658,6 +765,8 @@ Hooks.on("updateUser", (_user, changes) => {
 
 // Called for every subclass of ActorSheet, on each render.
 Hooks.on("renderActorSheet", (app) => applyNPCTheme(app));
+
+Hooks.on("closeActorSheet", (app) => openMenus.delete(app));
 
 /** Lists the themes under headings, which the setting's plain list of choices cannot express. */
 function groupThemes(select) {

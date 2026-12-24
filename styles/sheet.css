@@ -963,17 +963,21 @@
     box-shadow: 0 4px 18px rgb(0 0 0 / 60%);
   }
   .pss-theme-section { break-inside: avoid; }
-  .pss-theme-sync {
+  /* Yes-or-no choices: a last line for the chat, and a first one for the actor's own theme. */
+  .pss-theme-check {
     display: block;
     column-span: all;
-    margin-top: 4px;
-    padding: 6px 8px 4px;
-    border-top: 1px solid var(--pss-line);
+    padding: 4px 8px 6px;
     color: var(--pss-text);
+    font-size: 0.8125rem;
     &::before { content: "\2713"; display: inline-block; width: 18px; color: var(--pss-gold); }
     &[aria-checked="false"]::before { visibility: hidden; }
     &:hover { color: var(--pss-gold); }
   }
+  .pss-theme-sync { margin-top: 4px; padding: 6px 8px 4px; border-top: 1px solid var(--pss-line); font-size: inherit; }
+  .pss-theme-own, .pss-theme-ignore { margin-bottom: 4px; border-bottom: 1px solid var(--pss-line); }
+  /* The actor's own theme is showing and this user cannot change it. */
+  .is-locked :is(.pss-theme, .pss-theme-follow) { opacity: 0.45; pointer-events: none; }
   .pss-theme-group {
     padding: 4px 8px 2px;
     font-size: 0.6875rem;
@@ -1028,6 +1032,23 @@
     object-fit: cover;
     object-position: top center;
     mask-image: linear-gradient(#000 62%, transparent 92%);
+  }
+
+  .pss-portrait-toggle {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--pss-line);
+    background: color-mix(in srgb, var(--pss-black) 72%, transparent);
+    font-size: 0.8rem;
+    color: var(--pss-gold-soft);
+    opacity: 0.75;
+    &:hover { opacity: 1; border-color: var(--pss-gold); color: var(--pss-gold); }
+    &[aria-pressed="true"] > i::before { content: "\f065"; } /* fa-expand */
   }
 
   .pss-hero {
@@ -1773,6 +1794,39 @@
   }
 }
 
+/* A portrait made small by its button gives a wide window the same arrangement. Already
+   there in a narrower one, so the button is not. */
+@container pss (max-width: 940px) {
+  .pf2e-styled-sheet form.pss-sheet .pss-portrait-col .pss-portrait-toggle { display: none; }
+}
+@container pss (min-width: 940.02px) {
+  .pf2e-styled-sheet form.pss-sheet.has-small-portrait:not(.pss-npc-sheet) {
+    .pss-frame {
+      grid-template: minmax(0, max-content) minmax(4rem, 1fr) auto / 13.75rem minmax(0, 1fr);
+      > .pss-rail { grid-area: 1 / 1; }
+      > .pss-portrait-col { grid-area: 2 / 1 / 4; border-left-width: 1px; border-bottom: 1px solid var(--pss-line); }
+      > .pss-content { grid-area: 1 / 2 / 3; }
+      > .pss-perception { grid-area: 3 / 2; }
+    }
+    .pss-rail .pss-facts { display: none; }
+    .sheet-content > .tab.character .subsection:is(.languages, .speeds) { display: block; }
+    .pss-perception { padding-block: 8px; }
+    .pss-perception .pss-tags { flex: 0 1 auto; }
+    .pss-rail {
+      .pss-identity { padding-top: 16px; }
+      .pss-level { margin-bottom: 14px; }
+      .pss-identity-name, .pss-identity-class { display: block; }
+      nav.pss-nav { gap: 1px; }
+      nav.pss-nav > a.item { height: 28px; }
+    }
+    .pss-portrait-col {
+      .pss-nameplate { padding: 16px 10px 8px; }
+      .pss-name, p, .pss-ornament { display: none; }
+      .pss-vitals { margin: 0; }
+    }
+  }
+}
+
 /* Then it goes, and the rail shrinks to its icons. */
 @container pss (max-width: 660px) {
   .pf2e-styled-sheet form.pss-sheet {
@@ -2024,6 +2078,8 @@
     }
   }
   .pss-tools { padding-right: 8px; }
+  .pss-portrait-toggle[aria-pressed="true"] > i::before { content: "\f065"; } /* fa-expand */
+  .pss-theme-menu.has-own .pss-theme-follow { display: none; }
   .pss-edit-toggle[aria-pressed="true"] { border-color: var(--pss-gold); background: var(--pss-fill); color: var(--pss-bright); }
   .pss-theme-follow {
     display: block;
@@ -2334,5 +2390,31 @@
     .pss-npc-vitals .pss-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pss-npc-hp { flex-wrap: wrap; .pss-bar { flex: 1 0 100%; } }
     .pss-npc-details { flex-wrap: wrap; input { flex: 1 0 100%; } }
+  }
+}
+
+/* With a small portrait, a wide window gets the icon rail as well. */
+@container pss (max-width: 660px) {
+  .pf2e-styled-sheet form.pss-sheet.pss-npc-sheet .pss-portrait-toggle { display: none; }
+}
+@container pss (min-width: 660.02px) {
+  .pf2e-styled-sheet form.pss-sheet.pss-npc-sheet.has-small-portrait {
+    .pss-frame { grid-template: minmax(0, 1fr) / 3.75rem minmax(0, 1fr); }
+    .pss-rail {
+      --arm: 12px;
+      .pss-npc-portrait { flex: none; height: 48px; min-height: 0; img { mask-image: none; } }
+      .pss-identity { display: flex; flex-direction: column; gap: 4px; margin-top: 0; padding: 10px 4px 6px; }
+      .pss-identity > .pss-adjust { width: 100%; font-size: 0.625rem; letter-spacing: 0; }
+      .pss-level { order: -1; width: 28px; height: 28px; margin-bottom: 6px; }
+      .pss-level input { width: 26px; height: 22px; font-size: 0.95rem; }
+      nav.pss-nav { padding-inline: 6px; }
+      nav.pss-nav > a.item {
+        justify-content: center;
+        padding: 0;
+        > span, > em, &.active::after { display: none; }
+      }
+      .pss-theme-menu { bottom: 10px; left: calc(100% + 6px); }
+      .pss-tools { flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 12px; }
+    }
   }
 }

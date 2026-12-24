@@ -3,6 +3,11 @@
     "sheetName": "PF2e Styled Character Sheet",
     "npcSheetName": "PF2e Styled NPC Sheet",
     "editBoosts": "Edit Attribute Boosts",
+    "smallPortrait": "Small portrait",
+    "ownTheme": {
+      "character": "Own theme for this character, seen by everyone",
+      "npc": "Own theme for this NPC, seen by everyone"
+    },
     "npc": {
       "edit": "Edit this creature",
       "blurb": "Short description",
@@ -17,6 +22,10 @@
         "name": "NPC sheet theme",
         "hint": "Colours for NPC sheets, chosen separately from the character sheet's theme. With None, PF2e's own NPC sheets keep their look, and the styled NPC sheet uses the character sheet's theme. Applies to you only.",
         "none": "None"
+      },
+      "actorThemes": {
+        "name": "Show themes set on single actors",
+        "hint": "A character or NPC can be given its own theme from the palette button on its styled sheet, and it then opens in that theme for everyone. Untick this to see your own themes throughout. Applies to you only."
       },
       "syncChat": {
         "name": "Use the same theme for chat",
