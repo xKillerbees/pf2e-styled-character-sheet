@@ -85,17 +85,20 @@ moves under the navigation; below 660px it is hidden and the navigation becomes 
 
 ## Themes
 
-Gilded (the default), Crimson, Arcane, Verdant, Frost and Obsidian. Pick one from the
-palette button at the foot of the sheet's navigation, or in *Game Settings → Configure
+- **Dark:** Gilded (the default), Crimson, Arcane, Verdant, Frost, Obsidian
+- **Light:** Parchment, Rulebook, Marble
+
+Pick one from the palette button at the foot of the sheet's navigation, or in *Game Settings → Configure
 Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same setting, kept
 per browser, so each player chooses their own.
 
 A theme is a block of `--pss-*` variables under `[data-pss-theme="…"]` in
-`styles/sheet.css`. To add one, copy a block, add its slug to `THEMES` in
-`scripts/module.js`, and name it under `themes` in `lang/en.json`.
+`styles/sheet.css`. To add one, copy a block, add its slug to `THEME_GROUPS` in
+`scripts/module.js`, and name it under `themes` in `lang/en.json`. A light theme also
+goes in the selector of the block shared by the light themes.
 
-HP, conditions, proficiency ranks and item rarities keep their colours in every theme,
-because there the colour is the information. The fonts are Cinzel and Cinzel
+HP, conditions, proficiency ranks and item rarities keep their hues in every theme,
+because there the colour is the information; the light themes use darker shades. The fonts are Cinzel and Cinzel
 Decorative, bundled in `fonts/`.
 
 `hotReload` is declared for `.css` and `.hbs`, so edits apply without restarting

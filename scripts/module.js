@@ -38,12 +38,17 @@ const CONDITION_ICONS = {
   doomed: "fa-hourglass-half",
 };
 
-/** Palettes defined in sheet.css, by slug, with the i18n key of each name. */
+/** Palettes defined in sheet.css, by slug, in menu order. */
+const THEME_GROUPS = {
+  dark: ["gilded", "crimson", "arcane", "verdant", "frost", "obsidian"],
+  light: ["parchment", "rulebook", "marble"],
+};
+
+/** Every theme's slug, with the i18n key of its name. */
 const THEMES = Object.fromEntries(
-  ["gilded", "crimson", "arcane", "verdant", "frost", "obsidian"].map((slug) => [
-    slug,
-    `PF2E_STYLED_SHEET.themes.${slug}`,
-  ])
+  Object.values(THEME_GROUPS)
+    .flat()
+    .map((slug) => [slug, `PF2E_STYLED_SHEET.themes.${slug}`])
 );
 
 /** The user's theme, or the default if the stored one no longer exists. */
@@ -322,7 +327,10 @@ function registerSheet(phase) {
 
       data.pss = {
         theme: currentTheme(),
-        themes: THEMES,
+        themeGroups: Object.entries(THEME_GROUPS).map(([group, slugs]) => ({
+          label: `PF2E_STYLED_SHEET.themeGroups.${group}`,
+          themes: slugs.map((slug) => ({ slug, label: THEMES[slug] })),
+        })),
         hpPct: Math.round(Math.min(Math.max(hpRatio, 0), 1) * 100),
         hpLow: hp.max > 0 && hpRatio <= 0.25,
         speed: { value: land?.value ?? 0, breakdown: land?.breakdown ?? "" },

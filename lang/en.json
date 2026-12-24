@@ -21,7 +21,14 @@
       "arcane": "Arcane",
       "verdant": "Verdant",
       "frost": "Frost",
-      "obsidian": "Obsidian"
+      "obsidian": "Obsidian",
+      "parchment": "Parchment",
+      "rulebook": "Rulebook",
+      "marble": "Marble"
+    },
+    "themeGroups": {
+      "dark": "Dark",
+      "light": "Light"
     }
   }
 }

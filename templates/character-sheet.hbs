@@ -124,9 +124,12 @@
                     <summary class="pss-tool" data-tooltip="PF2E_STYLED_SHEET.settings.theme.name"
                              aria-label="{{localize "PF2E_STYLED_SHEET.settings.theme.name"}}"><i class="fa-solid fa-fw fa-palette"></i></summary>
                     <div class="pss-theme-menu" role="menu">
-                        {{#each pss.themes as |label slug|}}
-                            <a class="pss-theme" data-pss-theme="{{slug}}" role="menuitemradio" tabindex="0"
-                               aria-checked="{{#if (eq slug @root.pss.theme)}}true{{else}}false{{/if}}">{{localize label}}</a>
+                        {{#each pss.themeGroups as |group|}}
+                            <div class="pss-theme-group">{{localize group.label}}</div>
+                            {{#each group.themes as |theme|}}
+                                <a class="pss-theme" data-pss-theme="{{theme.slug}}" role="menuitemradio" tabindex="0"
+                                   aria-checked="{{#if (eq theme.slug @root.pss.theme)}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
+                            {{/each}}
                         {{/each}}
                     </div>
                 </details>
