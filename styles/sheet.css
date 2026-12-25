@@ -1262,6 +1262,8 @@
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 6px;
+    &:has(> .pss-button) { grid-template-columns: repeat(6, 1fr) 30px; }
+    > .pss-button { height: auto; min-height: 0; padding: 0; }
   }
   .pss-ability {
     position: relative;
@@ -1381,6 +1383,25 @@
     .pss-mods { margin-left: auto; }
   }
 
+  /* Saving throws and class DCs */
+  .pss-saves {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 4px;
+    .pss-tile-main { padding-block: 7px 6px; b { font-size: 1.45rem; } span { text-align: center; } }
+    em { font-size: 0.6875rem; font-style: normal; font-weight: 600; text-transform: uppercase; color: var(--rank); }
+    .pss-save { border-bottom: 2px solid var(--rank); }
+  }
+
+  /* Hit points, with the conditions beside them or, in a narrow sheet, under them */
+  .pss-condition-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    > .pss-hp { flex: 1 1 18rem; display: flex; flex-direction: column; justify-content: center; }
+    > .pss-conditions { flex: 1 1 22rem; }
+  }
+
   /* Dying, Wounded, Doomed */
   .pss-conditions {
     display: flex;
@@ -1395,7 +1416,6 @@
     flex-direction: column;
     align-items: center;
     gap: 5px;
-    max-width: 11rem;
     padding: 7px 4px;
     border: 1px solid color-mix(in srgb, var(--pss-blood) 30%, transparent);
     background: color-mix(in srgb, var(--pss-blood) 8%, transparent);
@@ -1458,28 +1478,13 @@
   }
   .pss-rows { display: flex; flex-direction: column; }
 
-  .pss-row {
+  .pss-save {
     --rank: var(--pss-rank-0);
-    display: flex;
-    align-items: center;
     &[data-rank="1"] { --rank: var(--pss-rank-1); }
     &[data-rank="2"] { --rank: var(--pss-rank-2); }
     &[data-rank="3"] { --rank: var(--pss-rank-3); }
     &[data-rank="4"] { --rank: var(--pss-rank-4); }
   }
-  .pss-row-main {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 10px minmax(7rem, 11rem) 1fr auto;
-    align-items: center;
-    gap: 12px;
-    padding: 7px 8px;
-    font-size: 0.9rem;
-    em { font-size: 0.75rem; font-style: normal; font-weight: 600; text-transform: uppercase; color: var(--rank); }
-    b { font-size: 1.05rem; font-weight: 600; }
-  }
-  a.pss-row-main:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--pss-gold) 14%, transparent), transparent); }
-  .pss-gem { width: 8px; height: 8px; rotate: 45deg; background: var(--rank); box-shadow: 0 0 6px var(--rank); }
 
   .pss-field {
     display: grid;
@@ -1493,6 +1498,26 @@
     > a { color: var(--pss-gold-soft); &:hover { color: var(--pss-gold); } }
     select { justify-self: start; width: auto; min-width: 10rem; }
     input { width: 2.5rem; height: 22px; border-bottom: 1px solid var(--pss-line); }
+  }
+  /* Several to a line, each with its label over its value */
+  .pss-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 4px 12px;
+    .pss-field {
+      grid-template-columns: 1fr auto;
+      align-content: start;
+      gap: 2px 8px;
+      padding-block: 4px 6px;
+      > :nth-child(2) { grid-area: 2 / 1 / auto / -1; }
+    }
+  }
+  .pss-resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    .pss-field { display: flex; border-bottom: none; }
+    label { white-space: nowrap; }
   }
   .pss-none { color: var(--pss-text-dim); }
   .pss-shield {
@@ -1662,6 +1687,21 @@
   .spell-ability-data .skill-score { letter-spacing: 0; color: var(--pss-gold); }
   input[type="checkbox"] { accent-color: var(--pss-gold-soft); }
 
+  /* Two columns where there is room for them, as these rows are short */
+  > .tab :is(.actions-list, .effects-list):not(:empty), > .tab.feats .feats-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    column-gap: 20px;
+    align-items: start;
+    > li { min-width: 0; }
+  }
+  > .tab.feats .feats-list > li.slot {
+    align-self: stretch;
+    align-content: start;
+    background: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--pss-gold-soft) 18%, transparent);
+  }
+
   /* Character tab: the panel above has the portrait and the attributes. */
   > .tab.character {
     border-top: 1px solid var(--pss-line);
@@ -1670,10 +1710,19 @@
 
     .subsection.attributes, .image-container, .subsection.details > hr { display: none; }
     .subsection.details { display: block; }
+    /* Flexible boxes rather than a grid, so that a last short row is stretched to fill it */
+    &.active { display: flex; flex-flow: row wrap; align-content: start; column-gap: 20px; }
+    > .subsection { flex: 1 1 100%; min-width: 0; }
+    > .subsection.languages { flex: 1 1 16rem; }
+    > .subsection.speeds { flex: 1 1 18rem; }
+    .speeds .speed:has(> .value.empty) { display: none; }
     .subsection.details .abcd {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
       padding-left: 0;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 8px;
+      > .traits { flex: 1 0 100%; }
+      > .detail { flex: 1 1 13rem; min-width: 0; }
       .detail h3 { width: 100%; background: var(--tertiary); }
       .deity.selected { min-width: 0; }
     }

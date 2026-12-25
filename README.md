@@ -207,6 +207,9 @@ hit points, stamina and resolve, conditions, saves, class DCs, immunities, weakn
 and resistances, and special resources. Perception, senses and the initiative statistic
 sit under the portrait, on every tab.
 
+Its parts sit side by side and wrap when they run out of room, so a wide window shows more
+rather than wider gaps. The lists of attacks, actions, feats and effects become two columns.
+
 Speeds and languages are at the foot of the navigation. The system's own sections for
 them are hidden, and return below 940px, where the navigation has no room.
 

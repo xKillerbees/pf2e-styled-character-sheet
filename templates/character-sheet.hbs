@@ -252,15 +252,44 @@
                                     {{/if}}
                                 </div>
                             {{/each}}
+                            {{#if (and editable attributeBoostsAllocated)}}
+                                <button type="button" class="pss-button" data-action="edit-attribute-boosts" data-tooltip="PF2E_STYLED_SHEET.editBoosts"
+                                        aria-label="{{localize "PF2E_STYLED_SHEET.editBoosts"}}"><i class="fa-solid fa-chart-simple"></i></button>
+                            {{/if}}
                         </div>
 
-                        {{#if editable}}
-                            <button type="button" class="pss-button{{#unless attributeBoostsAllocated}} is-alert{{/unless}}" data-action="edit-attribute-boosts">
-                                <i class="fa-solid {{#if attributeBoostsAllocated}}fa-chart-simple{{else}}fa-triangle-exclamation{{/if}}"></i>
+                        {{#if (and editable (not attributeBoostsAllocated))}}
+                            <button type="button" class="pss-button is-alert" data-action="edit-attribute-boosts">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
                                 {{localize "PF2E_STYLED_SHEET.editBoosts"}}
                             </button>
                         {{/if}}
 
+                        {{!-- Saving throws and class DCs --}}
+                        <div class="pss-saves">
+                            {{#each data.saves as |save|}}
+                                <div class="pss-tile pss-save" data-rank="{{save.rank}}">
+                                    <a class="pss-tile-main" data-action="roll-check" data-statistic="{{save.slug}}">
+                                        <b>{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
+                                        <span>{{localize save.label}}</span>
+                                        <em>{{lookup @root.numberToRank save.rank}}</em>
+                                    </a>
+                                    {{> pssModifiers slug=save.slug}}
+                                </div>
+                            {{/each}}
+                            {{#each classDCs.dcs as |classDC|}}
+                                <div class="pss-tile pss-save" data-rank="{{classDC.rank}}">
+                                    <div class="pss-tile-main" data-tooltip="{{classDC.breakdown}}">
+                                        <b>{{classDC.dc}}</b>
+                                        <span>{{classDC.label}} {{localize "PF2E.NPC.Spells.DCLabel"}}</span>
+                                        <em>{{lookup @root.numberToRank classDC.rank}}</em>
+                                    </div>
+                                </div>
+                            {{/each}}
+                        </div>
+
+                        {{!-- Side by side where there is room --}}
+                        <div class="pss-condition-row">
                         <div class="pss-block pss-bracketed pss-hp{{#if pss.hpLow}} is-low{{/if}}">
                             <div class="pss-bar">
                                 <b style="width: {{pss.hpPct}}%"></b>
@@ -313,6 +342,7 @@
                                 </button>
                             {{/if}}
                         </div>
+                        </div>
 
                         {{#if pss.effects.length}}
                             <div class="pss-chips">
@@ -322,7 +352,6 @@
                             </div>
                         {{/if}}
 
-                        <div class="pss-ornament"></div>
                         <div class="pss-xp">
                             <b style="width: {{data.details.xp.pct}}%"></b>
                             <label>
@@ -333,37 +362,6 @@
                                 <input name="system.details.xp.max" type="text" value="{{data.details.xp.max}}" placeholder="1000" data-dtype="Number" />
                             </label>
                         </div>
-
-                        <h3 class="pss-heading">{{localize "PF2E.Actor.Character.Proficiency.SavingThrow.Title"}}</h3>
-                        <div class="pss-rows">
-                            {{#each data.saves as |save|}}
-                                <div class="pss-row" data-rank="{{save.rank}}">
-                                    <a class="pss-row-main" data-action="roll-check" data-statistic="{{save.slug}}">
-                                        <i class="pss-gem"></i>
-                                        <span>{{localize save.label}}</span>
-                                        <em>{{lookup @root.numberToRank save.rank}}</em>
-                                        <b>{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
-                                    </a>
-                                    {{> pssModifiers slug=save.slug}}
-                                </div>
-                            {{/each}}
-                        </div>
-
-                        {{#if classDCs.dcs}}
-                            <h3 class="pss-heading">{{localize "PF2E.Actor.Character.ClassDC.Label"}}</h3>
-                            <div class="pss-rows">
-                                {{#each classDCs.dcs as |classDC|}}
-                                    <div class="pss-row" data-rank="{{classDC.rank}}">
-                                        <div class="pss-row-main" data-tooltip="{{classDC.breakdown}}">
-                                            <i class="pss-gem"></i>
-                                            <span>{{classDC.label}}</span>
-                                            <em>{{lookup @root.numberToRank classDC.rank}}</em>
-                                            <b>{{classDC.dc}}</b>
-                                        </div>
-                                    </div>
-                                {{/each}}
-                            </div>
-                        {{/if}}
 
                         <h3 class="pss-heading">{{localize "PF2E.Actor.Character.Proficiency.Defense.Title"}}</h3>
                         <div class="pss-rows">
@@ -384,6 +382,7 @@
                                     </div>
                                 {{/if}}
                             {{/with}}
+                            <div class="pss-fields">
                             {{#each pss.iwr as |iwr|}}
                                 <div class="pss-field">
                                     <span>{{localize iwr.title}}</span>
@@ -395,11 +394,12 @@
                                     {{/if}}
                                 </div>
                             {{/each}}
+                            </div>
                         </div>
 
                         {{#if specialResources}}
                             <h3 class="pss-heading">{{localize "PF2E.Actor.Resources"}}</h3>
-                            <div class="pss-rows">
+                            <div class="pss-resources">
                                 {{#each specialResources as |resource|}}
                                     <div class="pss-field">
                                         <span>{{resource.label}}</span>
