@@ -20,11 +20,14 @@
 
         {{!-- LEFT: identity and navigation --}}
         <aside class="pss-rail pss-bracketed">
-            <header class="pss-identity">
-                <label class="pss-level" data-tooltip="PF2E.LevelLabel">
-                    <input name="system.details.level.value" type="number" min="0" value="{{data.details.level.value}}"
-                           placeholder="1" aria-label="{{localize "PF2E.LevelLabel"}}" />
-                </label>
+            {{!-- `char-header` and `char-level` are where the level-up wizard modules put their button. --}}
+            <header class="pss-identity char-header">
+                <section class="char-level">
+                    <label class="pss-level" data-tooltip="PF2E.LevelLabel">
+                        <input name="system.details.level.value" type="number" min="0" value="{{data.details.level.value}}"
+                               placeholder="1" aria-label="{{localize "PF2E.LevelLabel"}}" />
+                    </label>
+                </section>
                 <div class="pss-identity-name">{{actor.name}}</div>
                 <div class="pss-identity-class">{{ancestry.name}} {{class.name}}</div>
             </header>

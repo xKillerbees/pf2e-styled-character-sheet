@@ -730,6 +730,10 @@
   font-size: 0.875rem;
 
   .pss-identity {
+    display: block;
+    height: auto;
+    margin: 0;
+    border: none;
     padding: 22px 14px 10px;
     text-align: center;
     text-transform: uppercase;
@@ -758,6 +762,30 @@
       color: var(--pss-gold);
       &:hover:enabled { background: none; }
     }
+  }
+
+  /* The button of the level-up wizard modules, beside the level */
+  .char-level { position: relative; display: block; margin: 0; padding: 0; }
+  .char-level > :is(.level-up-icon-button, .level-up-wizard-button) {
+    position: absolute;
+    top: 21px;
+    left: 0;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--pss-line);
+    border-radius: 0;
+    background: var(--pss-raised);
+    color: var(--pss-gold-soft);
+    font-size: 1rem;
+    line-height: 1;
+    > i { margin: 0; }
+    &:hover, &:focus-visible { border-color: var(--pss-gold); color: var(--pss-gold); text-shadow: none; }
   }
 
   /* The portrait column has these; they show here once it has no room for them. */
@@ -815,7 +843,9 @@
     white-space: nowrap;
     transition: color 120ms, background-color 120ms;
 
-    &.hidden { display: none; }
+    /* `to-hide` is how the system previews hidden tabs while its tab manager is open. Here they would
+       push the manager's button out from under the pointer, and that closes it. */
+    &.hidden, &.to-hide { display: none; }
     &[data-tab="pfs"] { gap: 8px; font-size: 0.7rem; letter-spacing: 0; } /* the one name too long to fit */
     > i { color: var(--pss-gold-soft); font-size: 0.95rem; }
     > span { overflow: hidden; text-overflow: ellipsis; }
@@ -1560,6 +1590,10 @@
     }
   }
 
+  /* Names under the pointer: the system's colours for this are for its own parchment, and its glow blurs them. */
+  a:hover, button:hover { text-shadow: none; }
+  :is(h3, h4, .name, .item-name) > a:not(.content-link, .inline-roll):hover { color: var(--pss-gold); }
+
   /* Encounter / Exploration / Downtime, and the spell collections */
   nav.sub-nav {
     flex-basis: 2.25rem;
@@ -1609,7 +1643,12 @@
   }
 
   /* Tags keep dark backgrounds in every theme, so their text stays light. */
-  .tags .tag:not(.light *), .button-group > .tag { color: #f6ead6; }
+  .tags .tag:not(.light *, .light, .tag_transparent), .button-group > .tag { color: #f6ead6; }
+  /* Except for these, which have none: a spell's base rank and heightening */
+  .tags .tag.tag_transparent {
+    color: var(--pss-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pss-text) 45%, transparent);
+  }
   .tags .tag.tag_alt { background: color-mix(in srgb, var(--pss-gold-dim) 50%, #000); }
   .button-group > .tag.tag_secondary { color: var(--pss-text); }
   .d20-svg path { fill: var(--pss-gold-soft); }
@@ -1907,10 +1946,11 @@
     }
     .pss-rail {
       --arm: 12px;
-      > .pss-ornament, .pss-identity > :not(.pss-level) { display: none; }
+      > .pss-ornament, .pss-identity > :not(.char-level) { display: none; }
       .pss-identity { padding: 16px 0 6px; }
       .pss-level { width: 28px; height: 28px; margin-bottom: 6px; }
       .pss-level input { width: 26px; height: 22px; font-size: 0.95rem; }
+      .char-level > :is(.level-up-icon-button, .level-up-wizard-button) { position: static; translate: none; margin: 0 auto 14px; }
 
       nav.pss-nav { padding-inline: 6px; }
       nav.pss-nav > a.item {
@@ -2039,7 +2079,7 @@
       &:hover { box-shadow: inset 0 0 0 1px var(--pss-gold); color: var(--pss-gold); text-shadow: none; }
     }
     /* Dark in every theme, like the tags */
-    .damage button { background: var(--color-bg-trait); color: #f6ead6; }
+    .damage button { background: var(--color-bg-trait); color: #f6ead6; &:hover { color: #fff; } }
   }
 
   /* Spells */
