@@ -984,19 +984,22 @@
     bottom: 54px;
     left: 10px;
     width: 27rem;
-    columns: 2;
-    column-gap: 4px;
     margin: 0;
     padding: 4px;
     border: 1px solid var(--pss-gold-dim);
     background: var(--pss-panel);
     box-shadow: 0 4px 18px rgb(0 0 0 / 60%);
+    /* The script keeps it inside the window, and limits its size to the window's. */
+    overflow: hidden auto;
+    /* No room above the buttons, as in a rail with the portrait under it. */
+    &.is-beside { bottom: 10px; left: calc(100% + 6px); }
   }
+  /* Apart from the menu, since columns that run out of height would add more to the side. */
+  .pss-theme-columns { columns: 2; column-gap: 4px; }
   .pss-theme-section { break-inside: avoid; }
   /* Yes-or-no choices: a last line for the chat, and a first one for the actor's own theme. */
   .pss-theme-check {
     display: block;
-    column-span: all;
     padding: 4px 8px 6px;
     color: var(--pss-text);
     font-size: 0.8125rem;
@@ -2193,7 +2196,6 @@
   .pss-edit-toggle[aria-pressed="true"] { border-color: var(--pss-gold); background: var(--pss-fill); color: var(--pss-bright); }
   .pss-theme-follow {
     display: block;
-    column-span: all;
     margin-bottom: 4px;
     padding: 4px 8px 6px;
     border-bottom: 1px solid var(--pss-line);

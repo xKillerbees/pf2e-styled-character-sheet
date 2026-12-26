@@ -169,6 +169,26 @@ const themeMenu = () =>
 /** Sheets whose palette menu is open, so that it survives the render that saving a theme causes. */
 const openMenus = new WeakSet();
 
+/** Keeps an open palette menu inside its window, which would cut off whatever stuck out. */
+function placeThemeMenu(html) {
+  const menu = html.querySelector(".pss-themes[open] .pss-theme-menu");
+  const form = menu?.closest("form.pss-sheet");
+  if (!form?.clientHeight) return;
+  const margin = 6;
+  menu.classList.remove("is-beside");
+  menu.style.translate = "";
+  menu.style.maxHeight = `${form.clientHeight - 2 * margin}px`;
+  menu.style.maxWidth = `${form.clientWidth - 2 * margin}px`;
+  const bounds = form.getBoundingClientRect();
+  if (menu.getBoundingClientRect().top < bounds.top + margin) menu.classList.add("is-beside");
+  const rect = menu.getBoundingClientRect();
+  // A window can be drawn scaled, and `translate` is in the pixels from before that.
+  const scale = bounds.width / form.offsetWidth || 1;
+  const x = Math.min(0, bounds.right - margin * scale - rect.right) / scale;
+  const y = Math.max(0, bounds.top + margin * scale - rect.top) / scale;
+  menu.style.translate = `${x}px ${y}px`;
+}
+
 /**
  * Wires up a sheet's palette menu.
  * @param {ActorSheet} app
@@ -183,7 +203,10 @@ function activateThemeMenu(app, html, onChoose) {
   const setOpen = (open) => {
     themes.open = open;
     openMenus[open ? "add" : "delete"](app);
+    placeThemeMenu(html);
   };
+  // Also runs once the sheet is in the page, for a menu left open through a render.
+  new ResizeObserver(() => placeThemeMenu(html)).observe(themes.closest("form.pss-sheet"));
   // Not the `toggle` event, which arrives late enough to be lost to a render.
   themes.querySelector("summary").addEventListener("click", (event) => {
     event.preventDefault();

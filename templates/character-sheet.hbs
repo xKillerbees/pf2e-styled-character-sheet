@@ -135,15 +135,17 @@
                             <a class="pss-theme-check pss-theme-ignore" role="menuitemcheckbox" tabindex="0"
                                aria-checked="{{#if pss.own.use}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.settings.actorThemes.name"}}</a>
                         {{/if}}
-                        {{#each pss.themeGroups as |group|}}
-                            <div class="pss-theme-section">
-                                <div class="pss-theme-group">{{localize group.label}}</div>
-                                {{#each group.themes as |theme|}}
-                                    <a class="pss-theme" data-pss-theme="{{theme.slug}}" role="menuitemradio" tabindex="0"
-                                       aria-checked="{{#if (eq theme.slug @root.pss.theme)}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
-                                {{/each}}
-                            </div>
-                        {{/each}}
+                        <div class="pss-theme-columns">
+                            {{#each pss.themeGroups as |group|}}
+                                <div class="pss-theme-section">
+                                    <div class="pss-theme-group">{{localize group.label}}</div>
+                                    {{#each group.themes as |theme|}}
+                                        <a class="pss-theme" data-pss-theme="{{theme.slug}}" role="menuitemradio" tabindex="0"
+                                           aria-checked="{{#if (eq theme.slug @root.pss.theme)}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
+                                    {{/each}}
+                                </div>
+                            {{/each}}
+                        </div>
                         {{#if pss.chat.active}}
                             <a class="pss-theme-check pss-theme-sync" role="menuitemcheckbox" tabindex="0"
                                aria-checked="{{#if pss.chat.sync}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.settings.syncChat.name"}}</a>

@@ -79,15 +79,17 @@
                         {{/if}}
                         <a class="pss-theme-follow" data-pss-choice="none" role="menuitemradio" tabindex="0"
                            aria-checked="{{#if pss.follows}}true{{else}}false{{/if}}">{{localize "PF2E_STYLED_SHEET.npc.follow"}}</a>
-                        {{#each pss.themeGroups as |group|}}
-                            <div class="pss-theme-section">
-                                <div class="pss-theme-group">{{localize group.label}}</div>
-                                {{#each group.themes as |theme|}}
-                                    <a class="pss-theme" data-pss-theme="{{theme.slug}}" data-pss-choice="{{theme.slug}}" role="menuitemradio" tabindex="0"
-                                       aria-checked="{{#if (and (not @root.pss.follows) (eq theme.slug @root.pss.theme))}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
-                                {{/each}}
-                            </div>
-                        {{/each}}
+                        <div class="pss-theme-columns">
+                            {{#each pss.themeGroups as |group|}}
+                                <div class="pss-theme-section">
+                                    <div class="pss-theme-group">{{localize group.label}}</div>
+                                    {{#each group.themes as |theme|}}
+                                        <a class="pss-theme" data-pss-theme="{{theme.slug}}" data-pss-choice="{{theme.slug}}" role="menuitemradio" tabindex="0"
+                                           aria-checked="{{#if (and (not @root.pss.follows) (eq theme.slug @root.pss.theme))}}true{{else}}false{{/if}}">{{localize theme.label}}</a>
+                                    {{/each}}
+                                </div>
+                            {{/each}}
+                        </div>
                     </div>
                 </details>
             </footer>
