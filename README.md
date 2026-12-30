@@ -159,6 +159,9 @@ A new layout, for running a creature in play.
 - At 0 hit points the bar is hatched and the portrait goes grey.
 - Hit points accept `-12` or `+5` as well as a new total.
 - Attacks and actions have the wide column, with defences, skills and senses beside them.
+- With [PF2e See Simple Scale Statistics](https://foundryvtt.com/packages/pf2e-see-simple-scale-statistics)
+  active, its *Mark stats* toggle is at the right of the traits, and its colours, borders, tooltips and
+  warnings work as on PF2e's sheet. As there, it leaves elite and weak creatures unmarked.
 
 Attacks, actions, spells, inventory, effects and notes are PF2e's own partials, and every roll
 goes through the system. Players looting a dead NPC, or with limited permission, still get PF2e's

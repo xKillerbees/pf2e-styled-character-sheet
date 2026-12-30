@@ -199,6 +199,36 @@ function activateEffectChips(html) {
   });
 }
 
+const SCALE_MODULE_ID = "pf2e-see-simple-scale-statistics";
+
+/**
+ * Shows the marks of PF2e See Simple Scale Statistics on the numbers of the styled NPC sheet.
+ *
+ * That module marks the fields of PF2e's sheet, which here are hidden except while editing.
+ * It does so after each render and again when toggled, with its tooltips a moment later, so
+ * the marks are copied over whenever they change.
+ */
+function mirrorScaleMarks(html) {
+  if (!game.modules.get(SCALE_MODULE_ID)?.active) return;
+  for (const target of html.querySelectorAll("[data-pss-scale]")) {
+    const key = CSS.escape(target.dataset.pssScale);
+    const source = html.querySelector(`[data-property="${key}"], [data-pss-scale-source="${key}"]`);
+    if (!source) continue;
+    const copy = () => {
+      const isMark = (name) => name.startsWith(SCALE_MODULE_ID);
+      target.classList.remove(...[...target.classList].filter(isMark));
+      target.classList.add(...[...source.classList].filter(isMark));
+      // The tooltip stays on the field after the marks are turned off.
+      const isMarked = source.classList.contains("pf2e-ssss");
+      for (const name of ["tooltipHtml", "tooltipClass"]) {
+        if (isMarked && source.dataset[name]) target.dataset[name] = source.dataset[name];
+        else delete target.dataset[name];
+      }
+    };
+    new MutationObserver(copy).observe(source, { attributeFilter: ["class", "data-tooltip-html"] });
+  }
+}
+
 /** The palette menu's entries, by heading. */
 const themeMenu = () =>
   Object.entries(THEME_GROUPS).map(([group, slugs]) => ({
@@ -867,6 +897,7 @@ function registerNPCSheet(phase) {
         player: playerColour(actor),
         themeGroups: themeMenu(),
         editing: this.isEditable && this.#editing,
+        scale: !!game.modules.get(SCALE_MODULE_ID)?.active,
         hpPct: Math.round(ratio * 100),
         hpLow: hp.max > 0 && ratio <= 0.25,
         isDown: hp.max > 0 && hp.value <= 0,
@@ -895,6 +926,7 @@ function registerNPCSheet(phase) {
 
       activatePortrait(this, html);
       activateEffectChips(html);
+      mirrorScaleMarks(html);
       activateThemeMenu(this, html, (choice) => {
         game.settings.set(MODULE_ID, "npcTheme", choice.dataset.pssChoice);
       });

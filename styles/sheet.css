@@ -2269,6 +2269,39 @@
     }
     tagify-tags { flex: 1 1 14rem; }
   }
+  .pss-traits-row { display: flex; align-items: center; gap: 12px; > .pss-traits { flex: 1; min-width: 0; } }
+
+  /* PF2e See Simple Scale Statistics: its toggle, and its marks */
+  .pss-scale-sources, .pss-scale > a.elite { display: none; }
+  .pss-scale {
+    flex: none;
+    margin: 0;
+    .pf2e-see-simple-scale-statistics-container { gap: 8px; }
+    .pf2e-see-simple-scale-statistics-change-mode {
+      padding: 3px 8px 4px;
+      border: 1px solid var(--pss-line);
+      background: var(--pss-raised);
+      font: 500 0.6875rem var(--sans-serif);
+      color: var(--pss-text-dim);
+      a { color: inherit; }
+      &:hover { color: var(--pss-gold); }
+      &.active { border-color: var(--pss-gold); background: var(--pss-fill); color: var(--pss-bright); }
+    }
+    .pf2e-see-simple-scale-statistics-colors-legend { height: 5px; margin-top: 3px; }
+  }
+  [data-pss-scale] {
+    &[class*="-Terrible-color-"] { --pss-mark: var(--color-pf2e-ssss-terrible); }
+    &[class*="-Low-color-"] { --pss-mark: var(--color-pf2e-ssss-low); }
+    &[class*="-Moderate-color-"] { --pss-mark: var(--color-pf2e-ssss-moderate); }
+    &[class*="-High-color-"] { --pss-mark: var(--color-pf2e-ssss-high); }
+    &[class*="-Extreme-color-"] { --pss-mark: var(--color-pf2e-ssss-extreme); }
+    /* A line as well as that module's glow, which is lost on a light theme. */
+    &[class*="-color-primary"] { box-shadow: 0 2px 0 var(--pss-mark), 0 3px 0 rgb(0 0 0 / 35%); text-shadow: 0 0 10px var(--pss-mark); }
+  }
+  .pss-tile-main > [data-pss-scale][class*="-color-primary"] { box-shadow: inset 0 -1px 0 rgb(0 0 0 / 35%), inset 0 -3px 0 var(--pss-mark); }
+  /* Attacks and spells have their text in the colour itself, which reads only on something
+     dark. Important, because the buttons' own colours come from more specific rules. */
+  .pf2e-ssss[class*="-color-secondary"] { background: #1b1714 !important; }
   /* Dark in every theme, like the system's tags */
   .pss-trait {
     padding: 2px 7px;

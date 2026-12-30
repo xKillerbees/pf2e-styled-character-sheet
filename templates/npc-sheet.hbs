@@ -12,6 +12,9 @@
       3. `modifier` on such an input: keeps the plus sign.
       4. No two fields may share a `name`: Foundry would submit them as an array.
 
+      5. `data-pss-scale` on a number: takes on the mark that PF2e See Simple Scale Statistics
+         puts on the field with that `data-property`, or on that `data-pss-scale-source`.
+
     `pss-play` shows only in play, `pss-edit` only while editing. Both are always rendered.
 --}}
 <form class="{{cssClass}} pss-sheet pss-npc-sheet{{#if pss.editing}} is-editing{{/if}}{{#if pss.smallPortrait}} has-small-portrait{{/if}}{{#if pss.isDown}} is-down{{/if}}"
@@ -102,16 +105,20 @@
                        aria-label="{{localize "PF2E.CharacterNamePlaceholder"}}" />
                 <input class="pss-npc-blurb{{#unless data.details.blurb}} pss-edit{{/unless}}" name="system.details.blurb" type="text" value="{{data.details.blurb}}"
                        placeholder="{{localize "PF2E_STYLED_SHEET.npc.blurb"}}" />
-                <div class="pss-traits pss-play">
-                    {{#if (ne data.traits.rarity "common")}}<span class="pss-trait {{data.traits.rarity}}">{{localize (lookup rarity data.traits.rarity)}}</span>{{/if}}
-                    <span class="pss-trait size">{{localize (lookup actorSizes data.traits.size.value)}}</span>
-                    {{#each pss.traits as |trait|}}<span class="pss-trait"{{#if trait.description}} data-tooltip="{{trait.description}}"{{/if}}>{{localize trait.label}}</span>{{/each}}
-                </div>
-                <div class="pss-traits pss-edit">
-                    <select data-property="system.traits.rarity">{{selectOptions rarity selected=data.traits.rarity localize=true}}</select>
-                    <select data-property="system.traits.size.value">{{selectOptions actorSizes selected=data.traits.size.value localize=true}}</select>
-                    <tagify-tags class="tags paizo-style" name="system.traits.value" value="{{json traitTagifyData}}"
-                        {{#unless data.traits.value.length}}placeholder="{{localize "PF2E.Traits"}}"{{/unless}}></tagify-tags>
+                <div class="pss-traits-row">
+                    <div class="pss-traits pss-play">
+                        {{#if (ne data.traits.rarity "common")}}<span class="pss-trait {{data.traits.rarity}}">{{localize (lookup rarity data.traits.rarity)}}</span>{{/if}}
+                        <span class="pss-trait size">{{localize (lookup actorSizes data.traits.size.value)}}</span>
+                        {{#each pss.traits as |trait|}}<span class="pss-trait"{{#if trait.description}} data-tooltip="{{trait.description}}"{{/if}}>{{localize trait.label}}</span>{{/each}}
+                    </div>
+                    <div class="pss-traits pss-edit">
+                        <select data-property="system.traits.rarity">{{selectOptions rarity selected=data.traits.rarity localize=true}}</select>
+                        <select data-property="system.traits.size.value">{{selectOptions actorSizes selected=data.traits.size.value localize=true}}</select>
+                        <tagify-tags class="tags paizo-style" name="system.traits.value" value="{{json traitTagifyData}}"
+                            {{#unless data.traits.value.length}}placeholder="{{localize "PF2E.Traits"}}"{{/unless}}></tagify-tags>
+                    </div>
+                    {{!-- PF2e See Simple Scale Statistics looks for these two classes to place its toggle --}}
+                    {{#if pss.scale}}<div class="pss-scale adjustments"><a class="elite"></a></div>{{/if}}
                 </div>
             </header>
 
@@ -120,7 +127,7 @@
                 <div class="pss-tiles">
                     <div class="pss-tile" data-tooltip="{{data.attributes.ac.breakdown}}">
                         <div class="pss-tile-main">
-                            <b class="pss-play{{> pssAdjusted stat=data.attributes.ac}}"><i class="pss-stat-icon fa-solid fa-shield" aria-hidden="true"></i>{{data.attributes.ac.value}}</b>
+                            <b class="pss-play{{> pssAdjusted stat=data.attributes.ac}}" data-pss-scale="system.attributes.ac.value"><i class="pss-stat-icon fa-solid fa-shield" aria-hidden="true"></i>{{data.attributes.ac.value}}</b>
                             <input class="pss-edit" type="number" data-property="system.attributes.ac.value" value="{{data.attributes.ac.value}}" placeholder="0" />
                             <span>{{localize "PF2E.ArmorClassShortLabel"}}</span>
                         </div>
@@ -128,7 +135,7 @@
                     {{#each data.saves as |save saveType|}}
                         <div class="pss-tile">
                             <a class="pss-tile-main pss-play" data-action="roll-check" data-statistic="{{saveType}}" data-tooltip="{{save.breakdown}}">
-                                <b class="{{> pssAdjusted stat=save}}"><i class="pss-stat-icon fa-solid {{lookup @root.pss.saveIcons saveType}}" aria-hidden="true"></i>{{numberFormat save.value decimals=0 sign=true}}</b>
+                                <b class="{{> pssAdjusted stat=save}}" data-pss-scale="system.saves.{{saveType}}.value"><i class="pss-stat-icon fa-solid {{lookup @root.pss.saveIcons saveType}}" aria-hidden="true"></i>{{numberFormat save.value decimals=0 sign=true}}</b>
                                 <span>{{localize save.labelShort}}</span>
                             </a>
                             <label class="pss-tile-main pss-edit">
@@ -139,7 +146,7 @@
                     {{/each}}
                     <div class="pss-tile">
                         <a class="pss-tile-main pss-play" data-action="roll-check" data-statistic="perception" data-tooltip="{{data.perception.breakdown}}">
-                            <b class="{{> pssAdjusted stat=data.perception}}"><i class="pss-stat-icon fa-solid fa-eye" aria-hidden="true"></i>{{numberFormat data.perception.mod decimals=0 sign=true}}</b>
+                            <b class="{{> pssAdjusted stat=data.perception}}" data-pss-scale="system.perception.mod"><i class="pss-stat-icon fa-solid fa-eye" aria-hidden="true"></i>{{numberFormat data.perception.mod decimals=0 sign=true}}</b>
                             <span>{{localize "PF2E.PerceptionLabel"}}</span>
                         </a>
                         <label class="pss-tile-main pss-edit">
@@ -168,7 +175,7 @@
                             <span>{{localize "PF2E.HitPointsShortLabel"}}</span>
                             <input name="system.attributes.hp.value" type="text" value="{{data.attributes.hp.value}}" placeholder="0" data-dtype="Number" data-allow-delta />
                             <span>/</span>
-                            <span class="pss-play{{> pssAdjusted stat=data.attributes.hp}}">{{data.attributes.hp.max}}</span>
+                            <span class="pss-play{{> pssAdjusted stat=data.attributes.hp}}" data-pss-scale="system.attributes.hp.max">{{data.attributes.hp.max}}</span>
                             <input class="pss-edit" type="number" data-property="system.attributes.hp.max" value="{{data.attributes.hp.max}}" placeholder="0" />
                         </label>
                     </div>
@@ -207,6 +214,19 @@
                     <input class="{{#unless data.attributes.allSaves.value}}pss-edit{{/unless}}" type="text" name="system.attributes.allSaves.value" value="{{data.attributes.allSaves.value}}" placeholder="{{localize "PF2E.NPC.SavesExtraInfoLabelPlaceholder"}}" data-tooltip="PF2E.SavesHeader" />
                 </div>
             </section>
+
+            {{!-- What PF2e See Simple Scale Statistics marks on PF2e's own sheet and is not here in that form --}}
+            {{#if pss.scale}}
+                <div class="pss-scale-sources">
+                    <div class="skills section-container"><div class="list">
+                        {{#each data.skills as |skill|}}{{#if skill.visible}}<div class="skill-entry" data-statistic="{{skill.slug}}"><a data-pss-scale-source="skill.{{skill.slug}}"></a></div>{{/if}}{{/each}}
+                    </div></div>
+                    <ul>
+                        {{#each data.attributes.weaknesses as |entry|}}<li data-weakness="{{entry.type}}" data-pss-scale-source="weaknesses.{{entry.type}}"></li>{{/each}}
+                        {{#each data.attributes.resistances as |entry|}}<li data-resistance="{{entry.type}}" data-pss-scale-source="resistances.{{entry.type}}"></li>{{/each}}
+                    </ul>
+                </div>
+            {{/if}}
 
             <section class="sheet-body sheet-content pss-body">
                 <section class="tab main" data-group="primary" data-tab="main">
@@ -252,7 +272,7 @@
                                 {{#each data.abilities as |attribute slug|}}
                                     <label data-attribute="{{slug}}" data-tooltip="{{attribute.label}}">
                                         <span>{{localize attribute.shortLabel}}</span>
-                                        <b class="pss-play">{{numberFormat attribute.mod decimals=0 sign=true}}</b>
+                                        <b class="pss-play" data-pss-scale="system.abilities.{{slug}}.mod">{{numberFormat attribute.mod decimals=0 sign=true}}</b>
                                         <input class="modifier pss-edit" type="text" data-dtype="Number" data-property="system.abilities.{{slug}}.mod" value="{{numberFormat attribute.mod decimals=0 sign=true}}" placeholder="0" />
                                     </label>
                                 {{/each}}
@@ -261,7 +281,7 @@
                             {{#each pss.iwr as |iwr|}}
                                 <section class="pss-fact is-{{iwr.slug}}{{#unless iwr.entries.length}} pss-edit{{/unless}}">
                                     <h4>{{localize iwr.title}}{{#if @root.editable}}<a class="pss-edit" data-action="edit-{{iwr.slug}}" data-tooltip="PF2E.Edit" aria-label="{{localize "PF2E.Edit"}}"><i class="fa-solid fa-pen-to-square"></i></a>{{/if}}</h4>
-                                    <div class="pss-tags">{{#each iwr.entries as |entry|}}<span class="pss-tag">{{entry.label}}</span>{{/each}}</div>
+                                    <div class="pss-tags">{{#each iwr.entries as |entry|}}<span class="pss-tag" data-pss-scale="{{iwr.slug}}.{{entry.type}}">{{entry.label}}</span>{{/each}}</div>
                                 </section>
                             {{/each}}
 
@@ -331,7 +351,7 @@
                                     {{#each data.skills as |skill|}}
                                         {{#if skill.visible}}
                                             <li data-statistic="{{skill.slug}}">
-                                                <a data-action="roll-check" data-tooltip="{{skill.breakdown}}"><span>{{skill.label}}{{#if skill.note}} <small>({{skill.note}})</small>{{/if}}</span><b class="{{> pssAdjusted stat=skill}}">{{numberFormat skill.value decimals=0 sign=true}}</b></a>
+                                                <a data-action="roll-check" data-tooltip="{{skill.breakdown}}"><span>{{skill.label}}{{#if skill.note}} <small>({{skill.note}})</small>{{/if}}</span><b class="{{> pssAdjusted stat=skill}}" data-pss-scale="skill.{{skill.slug}}">{{numberFormat skill.value decimals=0 sign=true}}</b></a>
                                                 {{#each skill.special as |special idx|}}<a class="is-special" data-action="roll-check" data-variant="{{idx}}"><span>{{special.label}}</span><b>{{numberFormat special.mod decimals=0 sign=true}}</b></a>{{/each}}
                                             </li>
                                         {{/if}}
