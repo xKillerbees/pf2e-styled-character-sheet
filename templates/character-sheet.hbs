@@ -240,6 +240,18 @@
                                 <div class="pss-tile-main"{{#if pss.speed.breakdown}} data-tooltip="{{pss.speed.breakdown}}"{{/if}}>
                                     <b><i class="pss-stat-icon fa-solid fa-shoe-prints" aria-hidden="true"></i>{{pss.speed.value}}</b><span>{{localize "PF2E.Actor.Speed.Label"}}</span>
                                 </div>
+                                {{!-- The other Speeds, and the rolls to climb and swim without one --}}
+                                {{#if pss.moves.length}}
+                                    <ul class="pss-moves">
+                                        {{#each pss.moves as |speed|}}
+                                            {{#if speed.value}}
+                                                <li data-tooltip="{{speed.breakdown}}">{{localize speed.label}} <b>{{speed.value}}</b></li>
+                                            {{else}}
+                                                <li><a data-action="use-action" data-action-slug="{{speed.action}}">{{localize speed.label}}</a></li>
+                                            {{/if}}
+                                        {{/each}}
+                                    </ul>
+                                {{/if}}
                             </div>
                             <div class="pss-tile">
                                 <a class="pss-tile-main" data-action="roll-initiative" data-tooltip="COMBAT.InitiativeRoll">
@@ -248,19 +260,6 @@
                                 {{> pssModifiers slug="initiative"}}
                             </div>
                         </div>
-
-                        {{!-- The other Speeds, and the rolls to climb and swim without one --}}
-                        {{#if pss.moves.length}}
-                            <ul class="pss-moves" aria-label="{{localize "PF2E.Actor.Speed.Plural"}}">
-                                {{#each pss.moves as |speed|}}
-                                    {{#if speed.value}}
-                                        <li data-tooltip="{{speed.breakdown}}">{{localize speed.label}} <b>{{speed.value}} {{localize "PF2E.TravelSpeed.FeetAcronym"}}</b></li>
-                                    {{else}}
-                                        <li><a data-action="use-action" data-action-slug="{{speed.action}}"><i class="fa-solid fa-dice-d20"></i>{{localize speed.label}}</a></li>
-                                    {{/if}}
-                                {{/each}}
-                            </ul>
-                        {{/if}}
 
                         <div class="pss-abilities">
                             {{#each pss.abilities as |attribute|}}

@@ -1306,21 +1306,23 @@
   .pss-tile > .pss-mods { position: absolute; top: 1px; right: 1px; }
   .pss-tile > .pss-secret { position: absolute; top: 1px; left: 1px; }
 
-  /* Speeds other than the one in the tile */
+  /* In the Speed tile, under the land Speed */
+  .pss-tiles .pss-tile { display: flex; flex-direction: column; justify-content: center; }
+  .pss-tiles a.pss-tile-main { flex: 1; justify-content: center; }
+  .pss-tile-main:has(+ .pss-moves) { padding-bottom: 2px; }
   .pss-moves {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px;
-    margin: -8px 0 0;
-    padding: 0;
+    margin: 0;
+    padding: 0 4px 5px;
     list-style: none;
-    li { margin: 0; border: 1px solid var(--pss-line); background: var(--pss-raised); color: var(--pss-text-dim); }
-    li:not(:has(a)), a { padding: 3px 12px; }
-    a { display: block; color: var(--pss-text); &:hover { color: var(--pss-gold); } }
-    li:has(a:hover) { border-color: var(--pss-gold); }
+    font-size: 0.75rem;
+    line-height: 1.3;
+    li { margin: 0; padding: 1px 6px; white-space: nowrap; color: var(--pss-text-dim); }
     b { color: var(--pss-text); }
-    i { margin-right: 6px; color: var(--pss-gold-soft); }
+    a { color: var(--pss-gold); text-decoration: underline; text-decoration-color: var(--pss-gold-dim); text-underline-offset: 3px; }
+    a:hover { color: var(--pss-bright); text-decoration-color: currentColor; }
   }
 
   /* Attributes */
@@ -1843,7 +1845,7 @@
       .detail h3 { width: 100%; background: var(--tertiary); }
       .deity.selected { min-width: 0; }
     }
-    .subsection:is(.languages, .speeds) { display: none; } /* in the rail, and under the tiles */
+    .subsection:is(.languages, .speeds) { display: none; } /* in the rail, and in the Speed tile */
     .subsection.speeds .speed + .speed { border-left-color: var(--pss-line); }
   }
 }

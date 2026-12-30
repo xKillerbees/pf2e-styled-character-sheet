@@ -222,8 +222,8 @@ rather than wider gaps. The lists of attacks, actions, feats and effects become 
 
 Speeds and languages are at the foot of the navigation. The system's own sections for
 them are hidden, and the one for languages returns below 940px, where the navigation has
-no room. Speeds other than land, with the rolls to climb and swim, are also under the tiles
-at the top of the Character tab.
+no room. Speeds other than land, with the rolls to climb and swim, are also in the
+Speed tile at the top of the Character tab.
 
 The shield in hand is under the hit points. PF2e decides when it is broken from its hit points.
 
