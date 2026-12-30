@@ -156,6 +156,8 @@ A new layout, for running a creature in play.
   edit, add and delete controls; while it is off, empty sections are hidden.
 - Conditions and effects are listed under the hit points on every tab. Click one to open the
   Effects tab. The character sheet lists them on its Character tab.
+- *Show art to players*, the eye button under the tabs, opens the portrait on everyone's screen. Players
+  see the name with it only if they have permission to. GM only.
 - At 0 hit points the bar is hatched and the portrait goes grey.
 - Hit points accept `-12` or `+5` as well as a new total.
 - Attacks and actions have the wide column, with defences, skills and senses beside them.

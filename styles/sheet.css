@@ -1363,7 +1363,8 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    max-width: 14rem;
+    min-width: 0;
+    max-width: 100%;
     height: 24px;
     padding-right: 8px;
     border: 1px solid var(--pss-line);
@@ -1372,6 +1373,7 @@
     white-space: nowrap;
     color: var(--pss-text);
     img { flex: none; width: 22px; height: 22px; border: none; object-fit: cover; }
+    > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     &.is-condition { border-color: color-mix(in srgb, var(--pss-blood-bright) 65%, transparent); }
     &:hover { border-color: var(--pss-gold); color: var(--pss-gold); }
   }
@@ -2198,7 +2200,8 @@
       &.active { box-shadow: inset 2px 0 0 var(--pss-gold); }
     }
   }
-  .pss-tools { padding-right: 8px; }
+  .pss-tools { gap: 5px; padding-right: 8px; }
+  .pss-tool { width: 30px; }
   .pss-portrait-toggle[aria-pressed="true"] > i::before { content: "\f065"; } /* fa-expand */
   .pss-theme-menu.has-own .pss-theme-follow { display: none; }
   .pss-edit-toggle[aria-pressed="true"] { border-color: var(--pss-gold); background: var(--pss-fill); color: var(--pss-bright); }

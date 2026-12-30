@@ -10,6 +10,7 @@
     },
     "npc": {
       "edit": "Edit this creature",
+      "shareArt": "Show art to players",
       "blurb": "Short description",
       "follow": "Same as the character sheet"
     },

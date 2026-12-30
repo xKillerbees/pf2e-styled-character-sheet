@@ -229,6 +229,17 @@ function mirrorScaleMarks(html) {
   }
 }
 
+/**
+ * Opens an actor's art here and for every player. Given the actor's UUID and no choice about
+ * the title, Foundry shows its name only to those with permission to see it.
+ */
+function shareArt(actor) {
+  const title = actor.token?.name ?? actor.prototypeToken?.name ?? actor.name;
+  const popout = new foundry.applications.apps.ImagePopout({ src: actor.img, uuid: actor.uuid, window: { title } });
+  popout.render({ force: true });
+  popout.shareImage();
+}
+
 /** The palette menu's entries, by heading. */
 const themeMenu = () =>
   Object.entries(THEME_GROUPS).map(([group, slugs]) => ({
@@ -897,6 +908,7 @@ function registerNPCSheet(phase) {
         player: playerColour(actor),
         themeGroups: themeMenu(),
         editing: this.isEditable && this.#editing,
+        isGM: game.user.isGM,
         scale: !!game.modules.get(SCALE_MODULE_ID)?.active,
         hpPct: Math.round(ratio * 100),
         hpLow: hp.max > 0 && ratio <= 0.25,
@@ -927,6 +939,7 @@ function registerNPCSheet(phase) {
       activatePortrait(this, html);
       activateEffectChips(html);
       mirrorScaleMarks(html);
+      html.querySelector(".pss-share-art")?.addEventListener("click", () => shareArt(this.actor));
       activateThemeMenu(this, html, (choice) => {
         game.settings.set(MODULE_ID, "npcTheme", choice.dataset.pssChoice);
       });
