@@ -173,7 +173,7 @@
             <div class="pss-nameplate">
                 {{!-- Read-only vitals, for the tabs that do not show the Character panel. --}}
                 <div class="pss-vitals{{#if pss.hpLow}} is-low{{/if}}">
-                    <span data-tooltip="PF2E.ArmorClassLabel"><i class="fa-solid fa-shield-halved"></i>{{data.attributes.ac.value}}</span>
+                    <span data-tooltip="PF2E.ArmorClassLabel"><i class="fa-solid fa-shield"></i>{{data.attributes.ac.value}}</span>
                     <div class="pss-vitals-bar" data-tooltip="PF2E.HitPointsHeader">
                         <b style="width: {{pss.hpPct}}%"></b>
                         <span>{{data.attributes.hp.value}} / {{data.attributes.hp.max}}{{#if data.attributes.hp.temp}} +{{data.attributes.hp.temp}}{{/if}}</span>
@@ -218,12 +218,12 @@
                     <div class="pss-attributes sidebar">
                         <div class="pss-tiles">
                             <div class="pss-tile">
-                                <div class="pss-tile-main"><b>{{data.attributes.ac.value}}</b><span>{{localize "PF2E.ArmorClassShortLabel"}}</span></div>
+                                <div class="pss-tile-main"><b><i class="pss-stat-icon fa-solid fa-shield" aria-hidden="true"></i>{{data.attributes.ac.value}}</b><span>{{localize "PF2E.ArmorClassShortLabel"}}</span></div>
                                 {{> pssModifiers slug="ac"}}
                             </div>
                             <div class="pss-tile">
                                 <a class="pss-tile-main" data-action="roll-check" data-statistic="perception" data-tooltip="PF2E.Check.Specific.Perception.Label">
-                                    <b>{{numberFormat data.perception.value decimals=0 sign=true}}</b><span>{{localize "PF2E.PerceptionLabel"}}</span>
+                                    <b><i class="pss-stat-icon fa-solid fa-eye" aria-hidden="true"></i>{{numberFormat data.perception.value decimals=0 sign=true}}</b><span>{{localize "PF2E.PerceptionLabel"}}</span>
                                 </a>
                                 <a class="pss-secret" data-action="roll-check" data-statistic="perception" data-secret
                                    data-tooltip="PF2E.Check.Specific.Perception.Secret"
@@ -232,12 +232,12 @@
                             </div>
                             <div class="pss-tile">
                                 <div class="pss-tile-main"{{#if pss.speed.breakdown}} data-tooltip="{{pss.speed.breakdown}}"{{/if}}>
-                                    <b>{{pss.speed.value}}</b><span>{{localize "PF2E.Actor.Speed.Label"}}</span>
+                                    <b><i class="pss-stat-icon fa-solid fa-shoe-prints" aria-hidden="true"></i>{{pss.speed.value}}</b><span>{{localize "PF2E.Actor.Speed.Label"}}</span>
                                 </div>
                             </div>
                             <div class="pss-tile">
                                 <a class="pss-tile-main" data-action="roll-initiative" data-tooltip="COMBAT.InitiativeRoll">
-                                    <b>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b><span>{{localize "PF2E.InitiativeLabel"}}</span>
+                                    <b><i class="pss-stat-icon fa-solid fa-dice-d20" aria-hidden="true"></i>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b><span>{{localize "PF2E.InitiativeLabel"}}</span>
                                 </a>
                                 {{> pssModifiers slug="initiative"}}
                             </div>
@@ -275,7 +275,7 @@
                             {{#each data.saves as |save|}}
                                 <div class="pss-tile pss-save" data-rank="{{save.rank}}">
                                     <a class="pss-tile-main" data-action="roll-check" data-statistic="{{save.slug}}">
-                                        <b>{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
+                                        <b><i class="pss-stat-icon fa-solid {{lookup @root.pss.saveIcons save.slug}}" aria-hidden="true"></i>{{numberFormat save.totalModifier decimals=0 sign=true}}</b>
                                         <span>{{localize save.label}}</span>
                                         <em>{{lookup @root.numberToRank save.rank}}</em>
                                     </a>
@@ -285,7 +285,7 @@
                             {{#each classDCs.dcs as |classDC|}}
                                 <div class="pss-tile pss-save" data-rank="{{classDC.rank}}">
                                     <div class="pss-tile-main" data-tooltip="{{classDC.breakdown}}">
-                                        <b>{{classDC.dc}}</b>
+                                        <b><i class="pss-stat-icon fa-solid fa-bullseye" aria-hidden="true"></i>{{classDC.dc}}</b>
                                         <span>{{classDC.label}} {{localize "PF2E.NPC.Spells.DCLabel"}}</span>
                                         <em>{{lookup @root.numberToRank classDC.rank}}</em>
                                     </div>

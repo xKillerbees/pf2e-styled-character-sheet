@@ -119,7 +119,7 @@
                 <div class="pss-tiles">
                     <div class="pss-tile" data-tooltip="{{data.attributes.ac.breakdown}}">
                         <div class="pss-tile-main">
-                            <b class="pss-play{{> pssAdjusted stat=data.attributes.ac}}">{{data.attributes.ac.value}}</b>
+                            <b class="pss-play{{> pssAdjusted stat=data.attributes.ac}}"><i class="pss-stat-icon fa-solid fa-shield" aria-hidden="true"></i>{{data.attributes.ac.value}}</b>
                             <input class="pss-edit" type="number" data-property="system.attributes.ac.value" value="{{data.attributes.ac.value}}" placeholder="0" />
                             <span>{{localize "PF2E.ArmorClassShortLabel"}}</span>
                         </div>
@@ -127,7 +127,7 @@
                     {{#each data.saves as |save saveType|}}
                         <div class="pss-tile">
                             <a class="pss-tile-main pss-play" data-action="roll-check" data-statistic="{{saveType}}" data-tooltip="{{save.breakdown}}">
-                                <b class="{{> pssAdjusted stat=save}}">{{numberFormat save.value decimals=0 sign=true}}</b>
+                                <b class="{{> pssAdjusted stat=save}}"><i class="pss-stat-icon fa-solid {{lookup @root.pss.saveIcons saveType}}" aria-hidden="true"></i>{{numberFormat save.value decimals=0 sign=true}}</b>
                                 <span>{{localize save.labelShort}}</span>
                             </a>
                             <label class="pss-tile-main pss-edit">
@@ -138,7 +138,7 @@
                     {{/each}}
                     <div class="pss-tile">
                         <a class="pss-tile-main pss-play" data-action="roll-check" data-statistic="perception" data-tooltip="{{data.perception.breakdown}}">
-                            <b class="{{> pssAdjusted stat=data.perception}}">{{numberFormat data.perception.mod decimals=0 sign=true}}</b>
+                            <b class="{{> pssAdjusted stat=data.perception}}"><i class="pss-stat-icon fa-solid fa-eye" aria-hidden="true"></i>{{numberFormat data.perception.mod decimals=0 sign=true}}</b>
                             <span>{{localize "PF2E.PerceptionLabel"}}</span>
                         </a>
                         <label class="pss-tile-main pss-edit">
@@ -150,7 +150,7 @@
                     </div>
                     <div class="pss-tile pss-tile-init">
                         <a class="pss-tile-main{{#unless editable}} disabled{{/unless}}" data-action="roll-initiative" data-tooltip="{{data.initiative.breakdown}}">
-                            <b>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b>
+                            <b><i class="pss-stat-icon fa-solid fa-dice-d20" aria-hidden="true"></i>{{numberFormat data.initiative.totalModifier decimals=0 sign=true}}</b>
                             <span>{{localize "PF2E.InitiativeLabel"}}</span>
                         </a>
                         <select name="system.initiative.statistic" data-tooltip="PF2E.InitiativeLabel" aria-label="{{localize "PF2E.InitiativeLabel"}}">

@@ -1281,6 +1281,13 @@
     b { font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--pss-bright); }
     span { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pss-text-dim); }
   }
+  .pss-stat-icon { margin-right: 0.4em; font-size: 0.6em; vertical-align: 0.15em; color: var(--pss-gold-soft); }
+  /* In a narrow tile, keep the number and its icon clear of the corner buttons. */
+  .pss-tile { container: pss-tile / inline-size; }
+  @container pss-tile (max-width: 112px) {
+    .pss-tile-main b { font-size: 1.3rem; }
+    .pss-stat-icon { margin-right: 0.25em; font-size: 0.55em; }
+  }
   a.pss-tile-main:not(.disabled):hover {
     background: color-mix(in srgb, var(--pss-gold) 12%, transparent);
     b { color: var(--pss-gold); }

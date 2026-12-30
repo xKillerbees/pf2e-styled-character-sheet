@@ -32,6 +32,9 @@ const NPC_SHEET_ID = `${MODULE_ID}.StyledNPCSheetPF2e`;
  */
 const STYLESHEETS = ["styles/sheet.css"];
 
+/** Icons on the saving throw tiles: the ones PF2e HUD uses. The other tiles have theirs in the templates. */
+const SAVE_ICONS = { fortitude: "fa-chess-rook", reflex: "fa-person-running", will: "fa-brain" };
+
 /** Conditions tracked on the Character tab, with the icon used for each pip. */
 const CONDITION_ICONS = {
   dying: "fa-skull",
@@ -660,6 +663,7 @@ function registerSheet(phase) {
       const land = data.speeds?.find((s) => s.slug === "land");
 
       data.pss = {
+        saveIcons: SAVE_ICONS,
         theme: sheetTheme(actor),
         own: ownTheme(this),
         smallPortrait: hasSmallPortrait(actor.type),
@@ -790,6 +794,7 @@ function registerNPCSheet(phase) {
       const ratio = hp.max ? Math.min(Math.max(hp.value / hp.max, 0), 1) : 0;
 
       data.pss = {
+        saveIcons: SAVE_ICONS,
         theme: sheetTheme(actor),
         own: ownTheme(this),
         follows: !actorTheme(actor) && !currentNPCTheme(),
