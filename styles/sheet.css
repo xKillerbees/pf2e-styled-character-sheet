@@ -1095,7 +1095,7 @@
     border: 1px solid var(--pss-line);
     background: color-mix(in srgb, var(--pss-black) 92%, transparent); /* over any portrait */
     font-size: 0.95rem;
-    color: var(--pss-off);
+    color: var(--pss-gold-soft);
 
     .filled { color: var(--pss-star); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pss-ember) 75%, transparent)); }
   }
@@ -1137,6 +1137,7 @@
 
   .pss-vitals {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     margin-bottom: 12px;
@@ -1144,6 +1145,13 @@
     font-weight: 600;
     > span { color: var(--pss-text); }
     i { margin-right: 5px; color: var(--pss-gold-soft); }
+  }
+  .pss-vitals-shield {
+    flex: 1 0 100%;
+    margin-top: -4px;
+    text-align: start;
+    em { font-style: normal; }
+    &.is-broken, &.is-broken i { color: var(--pss-alert); }
   }
   .pss-vitals-bar {
     position: relative;
@@ -1297,6 +1305,23 @@
 
   .pss-tile > .pss-mods { position: absolute; top: 1px; right: 1px; }
   .pss-tile > .pss-secret { position: absolute; top: 1px; left: 1px; }
+
+  /* Speeds other than the one in the tile */
+  .pss-moves {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin: -8px 0 0;
+    padding: 0;
+    list-style: none;
+    li { margin: 0; border: 1px solid var(--pss-line); background: var(--pss-raised); color: var(--pss-text-dim); }
+    li:not(:has(a)), a { padding: 3px 12px; }
+    a { display: block; color: var(--pss-text); &:hover { color: var(--pss-gold); } }
+    li:has(a:hover) { border-color: var(--pss-gold); }
+    b { color: var(--pss-text); }
+    i { margin-right: 6px; color: var(--pss-gold-soft); }
+  }
 
   /* Attributes */
   .pss-abilities {
@@ -1566,10 +1591,31 @@
   .pss-shield {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
-    span { color: var(--pss-text-dim); }
-    b { color: var(--pss-text); }
-    em { font-style: normal; color: var(--pss-alert); }
+    align-items: center;
+    gap: 6px 14px;
+    padding: 6px 10px;
+    border: 1px solid var(--pss-line);
+    > span { color: var(--pss-text-dim); b { color: var(--pss-text); } }
+    > .pss-shield-name { font-weight: 600; color: var(--pss-text); i { margin-right: 6px; color: var(--pss-gold-soft); } }
+    > em { padding: 1px 8px; border: 1px solid currentColor; font-style: normal; font-weight: 700; text-transform: uppercase; color: var(--pss-alert); }
+    .pss-bar {
+      flex: 1 1 10rem;
+      height: 24px;
+      > b { background: linear-gradient(var(--pss-gold-soft), var(--pss-gold-dim)); }
+    }
+    /* At or below this mark, the shield is broken. */
+    .pss-threshold {
+      position: absolute;
+      inset-block: 0;
+      width: 2px;
+      /* Clear of the number, which is often right over it */
+      background: linear-gradient(var(--pss-alert) 4px, transparent 0 calc(100% - 4px), var(--pss-alert) 0);
+    }
+    &.is-broken {
+      border-color: color-mix(in srgb, var(--pss-blood-bright) 70%, transparent);
+      background: color-mix(in srgb, var(--pss-wound) 45%, transparent);
+      .pss-bar > b { background: linear-gradient(var(--pss-blood-bright), var(--pss-blood)); }
+    }
   }
 }
 
@@ -1606,6 +1652,25 @@
   /* Names under the pointer: the system's colours for this are for its own parchment, and its glow blurs them. */
   a:hover, button:hover { text-shadow: none; }
   :is(h3, h4, .name, .item-name) > a:not(.content-link, .inline-roll):hover { color: var(--pss-gold); }
+
+  /* PF2e Unified Spellbook: its filters are made for light sheets. Those in use keep its colours. */
+  .usb-filter-bar {
+    border-color: var(--pss-line);
+    border-radius: 0;
+    background: none;
+    .usb-pill-group { border-color: var(--pss-gold-dim); border-radius: 0; }
+    button.usb-pill-btn {
+      border-color: var(--pss-gold-dim);
+      border-radius: 0;
+      &:not(.active) { background: var(--pss-raised); color: var(--pss-text); }
+      &:not(.active):hover { background: var(--pss-fill); color: var(--pss-bright); }
+    }
+    input.usb-search-input { border-color: var(--pss-gold-dim); background: var(--pss-black); color: var(--pss-text); }
+    .usb-search-wrap i { color: var(--pss-gold-soft); }
+    button.usb-clear-btn { border-color: var(--pss-gold-dim); border-radius: 0; background: var(--pss-raised); color: var(--pss-alert); }
+    button.usb-clear-btn:hover { background: var(--pss-fill); color: var(--pss-bright); }
+  }
+  .unified-spell-list .usb-defense-badge { color: var(--pss-text); }
 
   /* Encounter / Exploration / Downtime, and the spell collections */
   nav.sub-nav {
@@ -1778,7 +1843,7 @@
       .detail h3 { width: 100%; background: var(--tertiary); }
       .deity.selected { min-width: 0; }
     }
-    .subsection:is(.languages, .speeds) { display: none; } /* in the rail */
+    .subsection:is(.languages, .speeds) { display: none; } /* in the rail, and under the tiles */
     .subsection.speeds .speed + .speed { border-left-color: var(--pss-line); }
   }
 }
@@ -1884,7 +1949,7 @@
 
 /*
  * First the portrait moves under the navigation, perception under the content, and the
- * speeds and languages back into the Character tab.
+ * languages back into the Character tab.
  */
 @container pss (max-width: 940px) {
   .pf2e-styled-sheet form.pss-sheet {
@@ -1896,7 +1961,7 @@
       > .pss-perception { grid-area: 3 / 2; }
     }
     .pss-rail .pss-facts { display: none; }
-    .sheet-content > .tab.character .subsection:is(.languages, .speeds) { display: block; }
+    .sheet-content > .tab.character .subsection.languages { display: block; }
     .pss-perception { padding-block: 8px; }
     .pss-perception .pss-tags { flex: 0 1 auto; }
     .pss-rail {
@@ -1929,7 +1994,7 @@
       > .pss-perception { grid-area: 3 / 2; }
     }
     .pss-rail .pss-facts { display: none; }
-    .sheet-content > .tab.character .subsection:is(.languages, .speeds) { display: block; }
+    .sheet-content > .tab.character .subsection.languages { display: block; }
     .pss-perception { padding-block: 8px; }
     .pss-perception .pss-tags { flex: 0 1 auto; }
     .pss-rail {

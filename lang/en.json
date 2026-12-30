@@ -4,6 +4,7 @@
     "npcSheetName": "PF2e Styled NPC Sheet",
     "editBoosts": "Edit Attribute Boosts",
     "smallPortrait": "Small portrait",
+    "shieldNotHeld": "Not held",
     "ownTheme": {
       "character": "Own theme for this character, seen by everyone",
       "npc": "Own theme for this NPC, seen by everyone"

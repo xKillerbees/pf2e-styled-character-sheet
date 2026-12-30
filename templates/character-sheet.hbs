@@ -166,7 +166,7 @@
                 {{#if resource.max}}
                     <a class="pss-hero" data-action="adjust-resource" data-resource="{{resource.slug}}"
                        data-tooltip="{{localize "PF2E.Actor.ResourceRatio" value=resource.value max=resource.max resource=(localize resource.label)}}">
-                        {{#times resource.max as |idx|}}<i class="fa-solid fa-star{{#if (gt resource.value idx)}} filled{{/if}}"></i>{{/times}}
+                        {{#times resource.max as |idx|}}<i class="{{#if (gt resource.value idx)}}fa-solid {{resource.icon}} filled{{else}}fa-regular fa-circle{{/if}}"></i>{{/times}}
                     </a>
                 {{/if}}
             {{/with}}
@@ -179,6 +179,11 @@
                         <b style="width: {{pss.hpPct}}%"></b>
                         <span>{{data.attributes.hp.value}} / {{data.attributes.hp.max}}{{#if data.attributes.hp.temp}} +{{data.attributes.hp.temp}}{{/if}}</span>
                     </div>
+                    {{#with data.attributes.shield as |shield|}}
+                        {{#if shield.hp.max}}
+                            <span class="pss-vitals-shield{{#if (or shield.broken shield.destroyed)}} is-broken{{/if}}" data-tooltip="{{shield.name}}"><i class="fa-solid fa-shield-halved"></i>{{shield.hp.value}} / {{shield.hp.max}}{{#if shield.destroyed}} <em>{{localize "PF2E.Item.Physical.Destroyed"}}</em>{{else if shield.broken}} <em>{{localize "PF2E.Item.Physical.Broken"}}</em>{{/if}}</span>
+                        {{/if}}
+                    {{/with}}
                 </div>
                 <div class="pss-ornament"></div>
                 <textarea class="pss-name" name="name" rows="1" spellcheck="false"
@@ -243,6 +248,19 @@
                                 {{> pssModifiers slug="initiative"}}
                             </div>
                         </div>
+
+                        {{!-- The other Speeds, and the rolls to climb and swim without one --}}
+                        {{#if pss.moves.length}}
+                            <ul class="pss-moves" aria-label="{{localize "PF2E.Actor.Speed.Plural"}}">
+                                {{#each pss.moves as |speed|}}
+                                    {{#if speed.value}}
+                                        <li data-tooltip="{{speed.breakdown}}">{{localize speed.label}} <b>{{speed.value}} {{localize "PF2E.TravelSpeed.FeetAcronym"}}</b></li>
+                                    {{else}}
+                                        <li><a data-action="use-action" data-action-slug="{{speed.action}}"><i class="fa-solid fa-dice-d20"></i>{{localize speed.label}}</a></li>
+                                    {{/if}}
+                                {{/each}}
+                            </ul>
+                        {{/if}}
 
                         <div class="pss-abilities">
                             {{#each pss.abilities as |attribute|}}
@@ -350,6 +368,31 @@
                         </div>
                         </div>
 
+                        {{!-- The shield in hand. PF2e works out broken and destroyed from its hit points. --}}
+                        {{#with data.attributes.shield as |shield|}}
+                            {{#if shield.hp.max}}
+                                <div class="pss-shield{{#if (or shield.broken shield.destroyed)}} is-broken{{/if}}">
+                                    <span class="pss-shield-name"><i class="fa-solid fa-shield-halved"></i>{{shield.name}}</span>
+                                    <div class="pss-bar">
+                                        <b style="width: {{@root.pss.shield.pct}}%"></b>
+                                        <i class="pss-threshold" style="left: {{@root.pss.shield.thresholdPct}}%"></i>
+                                        <label>
+                                            <span>{{localize "PF2E.HitPointsShortLabel"}}</span>
+                                            <input name="system.attributes.shield.hp.value" type="text" value="{{shield.hp.value}}" placeholder="0"
+                                                   data-dtype="Number" data-allow-delta data-min="0" data-max="{{shield.hp.max}}" />
+                                            <span>/ {{shield.hp.max}}</span>
+                                        </label>
+                                    </div>
+                                    {{#if shield.destroyed}}<em>{{localize "PF2E.Item.Physical.Destroyed"}}</em>{{else if shield.broken}}<em>{{localize "PF2E.Item.Physical.Broken"}}</em>{{/if}}
+                                    <span data-tooltip="PF2E.Actor.Creature.Shield.ACBonus">{{localize "PF2E.ArmorClassShortLabel"}} <b>{{numberFormat shield.ac decimals=0 sign=true}}</b></span>
+                                    <span data-tooltip="PF2E.Actor.Creature.Shield.Hardness.Hint">{{localize "PF2E.HardnessLabel"}} <b>{{shield.hardness}}</b></span>
+                                    <span data-tooltip="PF2E.Actor.Creature.Shield.BrokenThreshold">{{localize "PF2E.Item.Physical.BrokenThreshold.ShortLabel"}} <b>{{shield.brokenThreshold}}</b></span>
+                                </div>
+                            {{else if @root.pss.shield.carried}}
+                                <div class="pss-shield"><span class="pss-shield-name"><i class="fa-solid fa-shield-halved"></i>{{@root.pss.shield.carried}}</span> <span>{{localize "PF2E_STYLED_SHEET.shieldNotHeld"}}</span></div>
+                            {{/if}}
+                        {{/with}}
+
                         {{#if pss.effects.length}}
                             <div class="pss-chips">
                                 {{#each pss.effects as |effect|}}
@@ -371,23 +414,6 @@
 
                         <h3 class="pss-heading">{{localize "PF2E.Actor.Character.Proficiency.Defense.Title"}}</h3>
                         <div class="pss-rows">
-                            {{#with data.attributes.shield as |shield|}}
-                                {{#if shield.hp.max}}
-                                    <div class="pss-field">
-                                        <span>{{localize "PF2E.ShieldLabel"}}</span>
-                                        <div class="pss-shield{{#if (or shield.broken shield.destroyed)}} is-broken{{/if}}">
-                                            <label>{{localize "PF2E.HitPointsShortLabel"}}
-                                                <input name="system.attributes.shield.hp.value" type="text" value="{{shield.hp.value}}" placeholder="0"
-                                                       data-dtype="Number" data-allow-delta data-max="{{shield.hp.max}}" /> / {{shield.hp.max}}
-                                            </label>
-                                            <span data-tooltip="PF2E.Actor.Creature.Shield.ACBonus">{{localize "PF2E.ArmorClassShortLabel"}} <b>{{numberFormat shield.ac decimals=0 sign=true}}</b></span>
-                                            <span data-tooltip="PF2E.Actor.Creature.Shield.Hardness.Hint">{{localize "PF2E.HardnessLabel"}} <b>{{shield.hardness}}</b></span>
-                                            <span data-tooltip="PF2E.Actor.Creature.Shield.BrokenThreshold">{{localize "PF2E.Item.Physical.BrokenThreshold.ShortLabel"}} <b>{{shield.brokenThreshold}}</b></span>
-                                            {{#if shield.destroyed}}<em>{{localize "PF2E.Item.Physical.Destroyed"}}</em>{{else if shield.broken}}<em>{{localize "PF2E.Item.Physical.Broken"}}</em>{{/if}}
-                                        </div>
-                                    </div>
-                                {{/if}}
-                            {{/with}}
                             <div class="pss-fields">
                             {{#each pss.iwr as |iwr|}}
                                 <div class="pss-field">

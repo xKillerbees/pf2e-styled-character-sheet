@@ -764,6 +764,9 @@ function registerSheet(phase) {
       const hp = attributes.hp;
       const hpRatio = hp.max ? hp.value / hp.max : 0;
       const land = data.speeds?.find((s) => s.slug === "land");
+      const shield = attributes.shield;
+      const shieldPct = (value) =>
+        shield?.hp?.max ? Math.round(Math.min(Math.max(value / shield.hp.max, 0), 1) * 100) : 0;
 
       data.pss = {
         saveIcons: SAVE_ICONS,
@@ -777,6 +780,12 @@ function registerSheet(phase) {
         hpPct: Math.round(Math.min(Math.max(hpRatio, 0), 1) * 100),
         hpLow: hp.max > 0 && hpRatio <= 0.25,
         speed: { value: land?.value ?? 0, breakdown: land?.breakdown ?? "" },
+        moves: data.speeds?.filter((s) => s !== land && (s.value || s.action)) ?? [],
+        shield: {
+          pct: shieldPct(shield?.hp?.value ?? 0),
+          thresholdPct: shieldPct(shield?.brokenThreshold ?? 0),
+          carried: actor.itemTypes?.shield?.[0]?.name,
+        },
 
         // PF2e stores only modifiers; the score shown above each is 10 + twice that.
         abilities: Object.entries(abilities).map(([slug, { mod, label, shortLabel }]) => ({

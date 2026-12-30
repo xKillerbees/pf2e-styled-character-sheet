@@ -221,7 +221,11 @@ Its parts sit side by side and wrap when they run out of room, so a wide window 
 rather than wider gaps. The lists of attacks, actions, feats and effects become two columns.
 
 Speeds and languages are at the foot of the navigation. The system's own sections for
-them are hidden, and return below 940px, where the navigation has no room.
+them are hidden, and the one for languages returns below 940px, where the navigation has
+no room. Speeds other than land, with the rolls to climb and swim, are also under the tiles
+at the top of the Character tab.
+
+The shield in hand is under the hit points. PF2e decides when it is broken from its hit points.
 
 Controls carry the system's own hooks, such as `data-action="roll-check"` with a
 `data-statistic`, so the inherited handlers run them. **If you add one, copy its hook
