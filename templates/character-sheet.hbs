@@ -388,8 +388,6 @@
                                     <span data-tooltip="PF2E.Actor.Creature.Shield.Hardness.Hint">{{localize "PF2E.HardnessLabel"}} <b>{{shield.hardness}}</b></span>
                                     <span data-tooltip="PF2E.Actor.Creature.Shield.BrokenThreshold">{{localize "PF2E.Item.Physical.BrokenThreshold.ShortLabel"}} <b>{{shield.brokenThreshold}}</b></span>
                                 </div>
-                            {{else if @root.pss.shield.carried}}
-                                <div class="pss-shield"><span class="pss-shield-name"><i class="fa-solid fa-shield-halved"></i>{{@root.pss.shield.carried}}</span> <span>{{localize "PF2E_STYLED_SHEET.shieldNotHeld"}}</span></div>
                             {{/if}}
                         {{/with}}
 

@@ -784,7 +784,6 @@ function registerSheet(phase) {
         shield: {
           pct: shieldPct(shield?.hp?.value ?? 0),
           thresholdPct: shieldPct(shield?.brokenThreshold ?? 0),
-          carried: actor.itemTypes?.shield?.[0]?.name,
         },
 
         // PF2e stores only modifiers; the score shown above each is 10 + twice that.
