@@ -13,7 +13,19 @@
       "blurb": "Short description",
       "follow": "Same as the character sheet"
     },
+    "standardSheet": {
+      "label": "Go back to PF2e's standard sheet",
+      "done": "You now have PF2e's standard sheet. To get the styled one back: Configure Settings, PF2e Styled Character Sheet."
+    },
     "settings": {
+      "useCharacterSheet": {
+        "name": "Styled character sheets",
+        "hint": "Untick this to see PF2e's standard character sheet instead, on every character. Applies to you only, and changes straight away."
+      },
+      "useNPCSheet": {
+        "name": "Styled NPC sheets",
+        "hint": "Untick this to see PF2e's standard NPC sheet instead, on every NPC and without any NPC theme. Applies to you only, and changes straight away."
+      },
       "theme": {
         "name": "Sheet theme",
         "hint": "Colours of the styled character sheet. Applies to you only, and can also be changed from the palette button on the sheet."
@@ -29,7 +41,7 @@
       },
       "syncChat": {
         "name": "Use the same theme for chat",
-        "hint": "Choosing a sheet theme also sets the theme of PF2e Styled Chat. Applies to you only."
+        "hint": "Choosing a sheet theme also sets the theme of PF2e Styled Chat, unless that is set to None. Applies to you only."
       },
       "makeDefault": {
         "name": "Use as default character sheet",

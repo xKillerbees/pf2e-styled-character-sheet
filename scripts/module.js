@@ -77,6 +77,43 @@ function currentNPCTheme() {
   return theme in THEMES ? theme : null;
 }
 
+/** The setting, per kind of actor, for whether this user wants the styled sheet at all. */
+const USE_SETTINGS = { character: "useCharacterSheet", npc: "useNPCSheet" };
+const usesStyledSheet = (type) => getSetting(USE_SETTINGS[type], true);
+
+/** The styled and the system's own sheet class for each kind of actor, once registered. */
+const sheetPairs = {};
+
+/**
+ * Has the styled sheet's registry entry open the system's own sheet, for a user who prefers it.
+ *
+ * Which sheet an actor uses is stored in the world, as its default or on the actor, so it is
+ * the same for everyone. The registry is this browser's own, and both of those lead to it.
+ */
+function applySheetChoice(type) {
+  const pair = sheetPairs[type];
+  const entry = CONFIG.Actor.sheetClasses?.[type]?.[pair?.id];
+  if (entry) entry.cls = usesStyledSheet(type) ? pair.styled : pair.system;
+}
+
+/** Actors whose sheet has been open. Includes those of unlinked tokens, which no collection lists. */
+const shownActors = new Set();
+
+/** Applies a changed choice of sheet, swapping any that are open. */
+async function onSheetChoiceChange(type) {
+  applySheetChoice(type);
+  // An actor keeps its sheet once made. Foundry's own method for a changed sheet discards
+  // it, and opens the new one if the old one was open.
+  for (const actor of new Set([...game.actors, ...shownActors])) {
+    if (actor.type !== type || actor._sheet === null) continue;
+    try {
+      await actor._onSheetChange();
+    } catch (err) {
+      console.error(`${MODULE_ID} | could not change the sheet of ${actor.name}; reload to finish.`, err);
+    }
+  }
+}
+
 /** The styled NPC sheet always needs a theme, so without one for NPCs it uses the character sheet's. */
 const styledNPCTheme = () => currentNPCTheme() ?? currentTheme();
 
@@ -226,6 +263,11 @@ function activateThemeMenu(app, html, onChoose) {
       actor.setFlag(MODULE_ID, "theme", own.active ? NO_THEME : sheetTheme(actor));
       return true;
     }
+    if (choice.matches(".pss-theme-off")) {
+      game.settings.set(MODULE_ID, USE_SETTINGS[actor.type], false);
+      ui.notifications.info(game.i18n.localize("PF2E_STYLED_SHEET.standardSheet.done"), { permanent: true });
+      return;
+    }
     if (choice.matches(".pss-theme-ignore")) {
       game.settings.set(MODULE_ID, "actorThemes", !own.use);
       return true;
@@ -280,12 +322,17 @@ function playerColour(actor) {
 
 const isChatActive = () => !!game.modules.get(CHAT_MODULE_ID)?.active;
 
-/** Gives PF2e Styled Chat the sheet's theme, if the user wants that and it has one by that name. */
-function syncChat() {
+/**
+ * Gives PF2e Styled Chat the sheet's theme, if the user wants that and it has one by that name.
+ * Chat that has been set to no theme is left that way, unless the user has just asked for the sync.
+ */
+function syncChat({ force = false } = {}) {
   if (!isChatActive() || !getSetting("syncChat", true)) return;
   const theme = currentTheme();
   const choices = game.settings.settings.get(`${CHAT_MODULE_ID}.theme`)?.choices ?? {};
-  if (theme in choices && game.settings.get(CHAT_MODULE_ID, "theme") !== theme) {
+  const current = game.settings.get(CHAT_MODULE_ID, "theme");
+  if (current === NO_THEME && !force) return;
+  if (theme in choices && current !== theme) {
     game.settings.set(CHAT_MODULE_ID, "theme", theme);
   }
 }
@@ -329,7 +376,7 @@ function applyNPCTheme(app) {
   const isStyled = !!content.querySelector(":scope > form.pss-sheet");
   // An actor's own theme belongs to the styled sheet, so PF2e's own sheets do not show it.
   const isOurs = app.options?.classes?.includes("pf2e-styled-sheet");
-  const theme = isStyled ? null : ((isOurs ? actorTheme(app.actor) : null) ?? currentNPCTheme());
+  const theme = isStyled ? null : ((isOurs ? actorTheme(app.actor) : null) ?? (usesStyledSheet("npc") ? currentNPCTheme() : null));
   el.classList.toggle("pf2e-styled-sheet", isStyled || !!theme);
   content.classList.toggle("pss-npc", !!theme);
   if (!theme) {
@@ -414,6 +461,18 @@ function getSetting(key, fallback) {
  * which is a worse experience than being told to reload.
  */
 function registerSettings() {
+  // Per client, so that anyone can go back to the system's sheets without changing them for others.
+  for (const [type, key] of Object.entries(USE_SETTINGS)) {
+    game.settings.register(MODULE_ID, key, {
+      name: `PF2E_STYLED_SHEET.settings.${key}.name`,
+      hint: `PF2E_STYLED_SHEET.settings.${key}.hint`,
+      scope: "client",
+      config: true,
+      type: Boolean,
+      default: true,
+      onChange: () => onSheetChoiceChange(type),
+    });
+  }
   // Per client: a player's choice of colours is theirs. The sheet's palette button sets
   // the same setting.
   game.settings.register(MODULE_ID, "theme", {
@@ -467,7 +526,10 @@ function registerSettings() {
     config: isChatActive(),
     type: Boolean,
     default: true,
-    onChange: onThemeChange,
+    onChange: () => {
+      refreshSheets();
+      syncChat({ force: true });
+    },
   });
   game.settings.register(MODULE_ID, "makeDefault", {
     name: "PF2E_STYLED_SHEET.settings.makeDefault.name",
@@ -730,6 +792,8 @@ function registerSheet(phase) {
   }
 
   sheetRegistered = !!CONFIG.Actor.sheetClasses?.character?.[SHEET_ID];
+  sheetPairs.character = { id: SHEET_ID, styled: StyledCharacterSheetPF2e, system: SystemSheet };
+  applySheetChoice("character");
   console.log(
     `${MODULE_ID} | registered=${sheetRegistered} as "${SHEET_ID}" ` +
       `(phase: ${phase}, makeDefault: ${makeDefault})\n` +
@@ -856,6 +920,8 @@ function registerNPCSheet(phase) {
     return;
   }
   npcSheetRegistered = !!CONFIG.Actor.sheetClasses?.npc?.[NPC_SHEET_ID];
+  sheetPairs.npc = { id: NPC_SHEET_ID, styled: StyledNPCSheetPF2e, system: SystemSheet };
+  applySheetChoice("npc");
 }
 
 Hooks.on("updateUser", (_user, changes) => {
@@ -864,7 +930,10 @@ Hooks.on("updateUser", (_user, changes) => {
 });
 
 // Called for every subclass of ActorSheet, on each render.
-Hooks.on("renderActorSheet", (app) => applyNPCTheme(app));
+Hooks.on("renderActorSheet", (app) => {
+  if (app.actor?.type in USE_SETTINGS) shownActors.add(app.actor);
+  applyNPCTheme(app);
+});
 
 Hooks.on("closeActorSheet", (app) => openMenus.delete(app));
 
@@ -894,7 +963,8 @@ Hooks.on("renderSettingsConfig", (_app, element) => {
   const sync = root.querySelector(`[name="${MODULE_ID}.syncChat"]`);
   const chat = root.querySelector(`select[name="${CHAT_MODULE_ID}.theme"]`);
   if (!sync || !chat) return;
-  const follow = () => {
+  const follow = (event) => {
+    if (chat.value === NO_THEME && event.currentTarget !== sync) return;
     if (sync.checked && [...chat.options].some((option) => option.value === select.value)) chat.value = select.value;
   };
   select.addEventListener("change", follow);

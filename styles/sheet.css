@@ -1008,6 +1008,7 @@
     &:hover { color: var(--pss-gold); }
   }
   .pss-theme-sync { margin-top: 4px; padding: 6px 8px 4px; border-top: 1px solid var(--pss-line); font-size: inherit; }
+  .pss-theme-off { margin-top: 4px; padding: 6px 8px 4px; border-top: 1px solid var(--pss-line); font-size: inherit; &::before { content: "\21A9"; } }
   .pss-theme-own, .pss-theme-ignore { margin-bottom: 4px; border-bottom: 1px solid var(--pss-line); }
   /* The actor's own theme is showing and this user cannot change it. */
   .is-locked :is(.pss-theme, .pss-theme-follow) { opacity: 0.45; pointer-events: none; }

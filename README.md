@@ -30,6 +30,10 @@ Characters and NPCs then use the styled sheets, except those that already have a
 
 - **One actor:** open the sheet → the ⚙ *Sheet* button in the window header → *PF2e Styled
   Character Sheet*, *PF2e Styled NPC Sheet*, or PF2e's own.
+- **Only you:** if you don't like the styled sheets, choose *Go back to PF2e's standard sheet* at the
+  bottom of the palette menu, or untick *Styled character sheets* or *Styled NPC sheets* in this
+  module's settings. That applies to every character or NPC, at once, and changes nothing for anyone
+  else. Tick them to come back.
 - **Everyone:** to keep PF2e's sheets as the default, untick *Use as default character sheet* or
   *Use as default NPC sheet* in this module's settings, and reload.
 
@@ -109,7 +113,8 @@ moves under the navigation; below 660px it is hidden and the navigation becomes 
 
 These are the themes of [PF2e Styled Chat](https://github.com/xKillerbees/pf2e-styled-chat), under the same names.
 If that module is active, picking a sheet theme sets the chat theme too. To choose them
-separately, untick *Use the same theme for chat* in the palette menu or the settings.
+separately, untick *Use the same theme for chat* in the palette menu or the settings. Chat set to
+*None* stays that way.
 
 Pick one from the palette button at the foot of the sheet's navigation, or in *Game Settings → Configure
 Settings → PF2e Styled Character Sheet → Sheet theme*. They are the same setting, kept
